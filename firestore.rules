@@ -60,8 +60,9 @@ service cloud.firestore {
      * Validates a user document on update.
      * Enforces that the ownership link (`id` field) is immutable.
      */
-    function isUserUpdateValid() {
-      return request.resource.data.id == resource.data.id;
+    function isUserUpdateValid(userId) {
+      // The user can't change their own ID. It must always match the document's ID.
+      return request.resource.data.id == userId;
     }
 
     /**
@@ -76,8 +77,9 @@ service cloud.firestore {
      * Validates a scan history document on update.
      * Enforces that the ownership link (`userId` field) is immutable.
      */
-    function isScanHistoryUpdateValid() {
-      return request.resource.data.userId == resource.data.userId;
+    function isScanHistoryUpdateValid(userId) {
+      // The 'userId' foreign key must always match the parent user document's ID.
+      return request.resource.data.userId == userId;
     }
 
     /**
@@ -95,8 +97,9 @@ service cloud.firestore {
      * Validates an update to a leaderboard entry.
      * The user's ID must remain unchanged.
      */
-    function isLeaderboardUpdateValid() {
-      return request.resource.data.userId == resource.data.userId;
+    function isLeaderboardUpdateValid(userId) {
+      // The 'userId' must remain unchanged and match the document's ID.
+      return request.resource.data.userId == userId;
     }
 
 
@@ -117,7 +120,7 @@ service cloud.firestore {
       allow get: if isOwner(userId);
       allow list: if false;
       allow create: if isOwner(userId) && isNewUserValid(userId);
-      allow update: if isExistingOwner(userId) && isUserUpdateValid();
+      allow update: if isExistingOwner(userId) && isUserUpdateValid(userId);
       allow delete: if false;
     }
 
@@ -134,7 +137,7 @@ service cloud.firestore {
       allow get: if isOwner(userId);
       allow list: if isOwner(userId);
       allow create: if isOwner(userId) && isNewScanHistoryValid(userId);
-      allow update: if isExistingOwner(userId) && isScanHistoryUpdateValid();
+      allow update: if isExistingOwner(userId) && isScanHistoryUpdateValid(userId);
       allow delete: if isExistingOwner(userId);
     }
 
@@ -151,7 +154,7 @@ service cloud.firestore {
       allow get: if true;
       allow list: if true;
       allow create: if isOwner(userId) && isNewLeaderboardEntryValid(userId);
-      allow update: if isOwner(userId) && isLeaderboardUpdateValid();
+      allow update: if isOwner(userId) && isLeaderboardUpdateValid(userId);
       allow delete: if false;
     }
 
