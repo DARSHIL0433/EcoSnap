@@ -77,7 +77,7 @@ service cloud.firestore {
      * Enforces that the ownership link (`userId` field) is immutable.
      */
     function isScanHistoryUpdateValid() {
-      return request.resource.data.userId == resource.data.id;
+      return request.resource.data.userId == resource.data.userId;
     }
 
     /**

@@ -60,6 +60,7 @@ export default function ScanView() {
             
             const userRef = doc(firestore, 'users', user.uid);
             const userUpdateData = {
+              id: user.uid,
               totalPoints: increment(pointsEarned),
               totalScans: increment(1)
             };
@@ -76,6 +77,7 @@ export default function ScanView() {
 
             const leaderboardRef = doc(firestore, 'leaderboard', user.uid);
             const leaderboardUpdateData = {
+              userId: user.uid,
               points: increment(pointsEarned),
               totalScans: increment(1)
             };
