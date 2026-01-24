@@ -53,7 +53,7 @@ const prompt = ai.definePrompt({
   Product Description: {{{productDescription}}}
 
   For each alternative, include:
-  - An image URL (image)
+  - An image URL (image). This must be a real, publicly accessible image URL from a known domain. Do not use placeholder domains like example.com. You can use images.unsplash.com or picsum.photos.
   - The product name (name)
   - An Eco Score (0-100) (ecoScore)
   - A brief reason why it is a better eco-friendly choice (reason)
