@@ -4,6 +4,7 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { CheckCircle, Leaf, ScanLine, Search, Trophy } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { LandingHeader } from '@/components/landing-header';
 
 function Logo() {
   return (
@@ -13,26 +14,6 @@ function Logo() {
         EcoSnap
       </span>
     </Link>
-  );
-}
-
-function Header() {
-  return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-16 items-center">
-        <Logo />
-        <div className="flex flex-1 items-center justify-end space-x-4">
-          <nav className="flex items-center space-x-2">
-            <Button asChild variant="ghost">
-              <Link href="/login">Login</Link>
-            </Button>
-            <Button asChild>
-              <Link href="/dashboard">Get Started</Link>
-            </Button>
-          </nav>
-        </div>
-      </div>
-    </header>
   );
 }
 
@@ -55,7 +36,7 @@ export default function Home() {
   const heroImage = PlaceHolderImages.find((img) => img.id === 'landing-hero');
   return (
     <div className="flex min-h-screen flex-col">
-      <Header />
+      <LandingHeader />
       <main className="flex-1">
         <section className="relative">
           <div className="container relative z-10 flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center gap-6 text-center">
