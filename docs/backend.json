@@ -1,0 +1,308 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the EcoSnap application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "User's full name."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "profileImage": {
+          "type": "string",
+          "description": "URL of the user's profile image.",
+          "format": "uri"
+        },
+        "totalScans": {
+          "type": "number",
+          "description": "Total number of product scans performed by the user."
+        },
+        "totalPoints": {
+          "type": "number",
+          "description": "Total points earned by the user through gamification."
+        },
+        "rank": {
+          "type": "number",
+          "description": "User's current rank on the leaderboard."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "email"
+      ]
+    },
+    "ScanHistory": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ScanHistory",
+      "type": "object",
+      "description": "Represents a single product scan performed by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the scan history entry."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N ScanHistory)"
+        },
+        "productName": {
+          "type": "string",
+          "description": "Name of the product scanned."
+        },
+        "ecoScore": {
+          "type": "number",
+          "description": "Eco score of the scanned product."
+        },
+        "scannedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the product was scanned.",
+          "format": "date-time"
+        },
+        "pointsEarned": {
+          "type": "number",
+          "description": "Points earned by the user for scanning the product."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "productName",
+        "ecoScore",
+        "scannedAt",
+        "pointsEarned"
+      ]
+    },
+    "LeaderboardEntry": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "LeaderboardEntry",
+      "type": "object",
+      "description": "Represents an entry on the EcoSnap leaderboard.",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:1 LeaderboardEntry)"
+        },
+        "username": {
+          "type": "string",
+          "description": "Username of the user on the leaderboard."
+        },
+        "points": {
+          "type": "number",
+          "description": "Total points earned by the user."
+        }
+      },
+      "required": [
+        "userId",
+        "username",
+        "points"
+      ]
+    },
+    "Product": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Product",
+      "type": "object",
+      "description": "Represents a product in the EcoSnap database.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the product."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the product."
+        },
+        "brand": {
+          "type": "string",
+          "description": "Brand of the product."
+        },
+        "ecoScore": {
+          "type": "number",
+          "description": "Eco score of the product (0-100)."
+        },
+        "carbonFootprint": {
+          "type": "string",
+          "description": "Estimated carbon footprint of the product."
+        },
+        "recyclabilityLevel": {
+          "type": "string",
+          "description": "Level of recyclability of the product."
+        },
+        "packagingType": {
+          "type": "string",
+          "description": "The type of packaging the product uses."
+        },
+        "ingredientsSafety": {
+          "type": "string",
+          "description": "Safety information of the product ingredients."
+        },
+        "sustainabilityRating": {
+          "type": "string",
+          "description": "Overall sustainability rating of the product."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "brand",
+        "ecoScore"
+      ]
+    },
+    "AlternativeProduct": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AlternativeProduct",
+      "type": "object",
+      "description": "Represents an eco-friendly alternative product recommendation.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the alternative product."
+        },
+        "productId": {
+          "type": "string",
+          "description": "Reference to Product. (Relationship: Product 1:N AlternativeProduct)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the alternative product."
+        },
+        "ecoScore": {
+          "type": "number",
+          "description": "Eco score of the alternative product."
+        },
+        "image": {
+          "type": "string",
+          "description": "URL of the alternative product's image.",
+          "format": "uri"
+        },
+        "whyBetter": {
+          "type": "string",
+          "description": "Explanation of why this product is a better eco-friendly alternative."
+        },
+        "buyLink": {
+          "type": "string",
+          "description": "URL to purchase the alternative product.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "productId",
+        "name",
+        "ecoScore",
+        "whyBetter",
+        "buyLink"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles. Access is restricted to the user themselves.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/scanHistory/{scanHistoryId}",
+        "definition": {
+          "entityName": "ScanHistory",
+          "schema": {
+            "$ref": "#/backend/entities/ScanHistory"
+          },
+          "description": "Stores scan history entries for each user. Access is restricted to the user themselves.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "scanHistoryId",
+              "description": "The unique identifier of the scan history entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/leaderboard/{leaderboardEntryId}",
+        "definition": {
+          "entityName": "LeaderboardEntry",
+          "schema": {
+            "$ref": "#/backend/entities/LeaderboardEntry"
+          },
+          "description": "Stores leaderboard entries. Publicly accessible.",
+          "params": [
+            {
+              "name": "leaderboardEntryId",
+              "description": "The unique identifier of the leaderboard entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/products/{productId}",
+        "definition": {
+          "entityName": "Product",
+          "schema": {
+            "$ref": "#/backend/entities/Product"
+          },
+          "description": "Stores product information. Publicly accessible.",
+          "params": [
+            {
+              "name": "productId",
+              "description": "The unique identifier of the product."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/products/{productId}/alternativeProducts/{alternativeProductId}",
+        "definition": {
+          "entityName": "AlternativeProduct",
+          "schema": {
+            "$ref": "#/backend/entities/AlternativeProduct"
+          },
+          "description": "Stores alternative product recommendations for a given product. Publicly accessible.",
+          "params": [
+            {
+              "name": "productId",
+              "description": "The unique identifier of the product."
+            },
+            {
+              "name": "alternativeProductId",
+              "description": "The unique identifier of the alternative product."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure security, scalability, and debuggability, adhering to the core principles of Authorization Independence, Clarity of Intent, DBAC (Database-Based Access Control), and QAPs (Rules are not Filters). Authorization Independence is achieved through denormalization, specifically by including relevant user data within subcollections where access control is necessary. Structural Segregation ensures that each collection has a homogeneous security posture. Access Modeling standardizes authorization patterns using path-based ownership for user-specific data and membership maps where collaboration is required.\n\n*   `/users/{userId}`: Stores user profiles. This collection is straightforward, with each user document directly accessible via their `userId`.\n*   `/users/{userId}/scanHistory/{scanHistoryId}`:  Stores scan history for each user. The `scanHistory` subcollection is nested under each user, ensuring that access control is based on the user's `userId`. This structure supports QAPs because listing scan history requires knowing the `userId`, preventing unauthorized listing of all scan histories.\n*   `/leaderboard/{leaderboardEntryId}`: Stores leaderboard entries.  Since leaderboard data is aggregated and potentially public, no specific authorization context is required.\n*   `/products/{productId}`: Stores product information. Products are globally accessible.\n*   `/products/{productId}/alternativeProducts/{alternativeProductId}`: Stores alternative product recommendations. Nested under each product, but does not require specific authorization logic.\n\nThis structure prioritizes Authorization Independence and simplifies security rules by avoiding complex `get()` calls to parent documents. By using path-based ownership for user-related data, access control becomes more explicit and easier to manage. The segregation of data based on access requirements further enhances security and scalability."
+  }
+}
