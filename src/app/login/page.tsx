@@ -103,6 +103,9 @@ export default function LoginPage() {
       case 'auth/invalid-email':
         description = 'The email address is not valid.';
         break;
+      case 'auth/invalid-credential':
+        description = 'The email or password you entered is incorrect.';
+        break;
       default:
         description = error.message;
         break;
