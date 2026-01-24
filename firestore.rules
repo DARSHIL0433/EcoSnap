@@ -1,16 +1,17 @@
 /**
  * Core Philosophy: This ruleset enforces a strict user-ownership model for personal data and a public-read model for global data.
  * All user-specific information, like profiles and scan histories, is isolated and accessible only by the owning user.
- * Global data, such as the product catalog and the leaderboard, is publicly readable by anyone but write-protected to be managed exclusively by a trusted backend service.
+ * Global data, such as the product catalog and the leaderboard, is publicly readable by anyone but write-protected to be managed exclusively by a trusted backend service or by the users themselves for their own data.
  *
  * Data Structure:
  * The data is organized into two main categories:
  * 1. User-Private Data: Nested under `/users/{userId}`, this structure ensures that all data related to a specific user (e.g., `/users/{userId}/scanHistory`) is contained within their personal data tree, simplifying ownership-based security rules.
- * 2. Global Public Data: Stored in top-level collections like `/products` and `/leaderboard`. This separation makes it easy to apply broad read permissions for all users while locking down write access.
+ * 2. Global Public Data: Stored in top-level collections like `/products` and `/leaderboard`. This separation makes it easy to apply broad read permissions for all users while locking down write access where necessary.
  *
  * Key Security Decisions:
  * - User Enumeration Disabled: Listing the top-level `/users` collection is explicitly forbidden to protect user privacy.
- * - Backend-Managed Writes: Writes to public collections (`/products`, `/leaderboard`) are disabled for all clients. This is a critical security measure to prevent data tampering and ensure data integrity. These collections are expected to be populated and updated by a trusted server-side process.
+ * - Backend-Managed Writes for Products: Writes to public collection `/products` are disabled for all clients. This is a critical security measure to prevent data tampering and ensure data integrity. These collections are expected to be populated and updated by a trusted server-side process.
+ * - User-Managed Writes for Leaderboard: Users can create and update their own entry in the `/leaderboard` collection, identified by their UID. This empowers real-time updates from the client.
  * - Path-Based Authorization: All access control for user-specific data relies on the `{userId}` wildcard in the document path, making rules efficient and easy to understand without needing extra database reads.
  * - Relational Integrity: On creation of user-owned documents, rules validate that an internal `userId` field matches the `userId` in the path, ensuring data consistency from the start. This field is then enforced as immutable on updates.
  */
@@ -79,6 +80,26 @@ service cloud.firestore {
       return request.resource.data.userId == resource.data.id;
     }
 
+    /**
+     * Validates a new leaderboard entry.
+     * The user's ID must match the document ID, and initial points must be 0.
+     */
+    function isNewLeaderboardEntryValid(userId) {
+      let data = request.resource.data;
+      return data.userId == userId &&
+             data.points == 0 &&
+             data.totalScans == 0;
+    }
+
+    /**
+     * Validates an update to a leaderboard entry.
+     * The user's ID must remain unchanged.
+     */
+    function isLeaderboardUpdateValid() {
+      return request.resource.data.userId == resource.data.userId;
+    }
+
+
     // ----------------------------------------------------------------------
     // Collection Rules
     // ----------------------------------------------------------------------
@@ -119,16 +140,18 @@ service cloud.firestore {
 
     /**
      * @description Controls access to the global leaderboard.
-     * @path /leaderboard/{leaderboardEntryId}
+     * @path /leaderboard/{userId}
      * @allow Any user, authenticated or not, can (get) or (list) leaderboard entries.
-     * @deny Any client tries to (create), (update), or (delete) a leaderboard entry.
-     * @principle Defines a collection as public read-only. Writes must be handled by a trusted backend to ensure data integrity and prevent cheating.
+     * @allow A user (create)s their own leaderboard entry with 0 points.
+     * @allow A user (update)s their own entry.
+     * @deny Any client tries to (delete) a leaderboard entry.
+     * @principle Publicly readable, but writes are restricted to the document owner.
      */
-    match /leaderboard/{leaderboardEntryId} {
+    match /leaderboard/{userId} {
       allow get: if true;
       allow list: if true;
-      allow create: if false;
-      allow update: if false;
+      allow create: if isOwner(userId) && isNewLeaderboardEntryValid(userId);
+      allow update: if isOwner(userId) && isLeaderboardUpdateValid();
       allow delete: if false;
     }
 

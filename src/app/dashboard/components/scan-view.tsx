@@ -17,6 +17,8 @@ import Image from 'next/image';
 import EcoAnalysisCard from './eco-analysis-card';
 import RecommendationsCard from './recommendations-card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useFirestore, useUser, errorEmitter, FirestorePermissionError } from '@/firebase';
+import { doc, increment, updateDoc } from 'firebase/firestore';
 
 const toBase64 = (file: File) =>
   new Promise<string>((resolve, reject) => {
@@ -35,6 +37,8 @@ export default function ScanView() {
     useState<GetEcoFriendlyRecommendationsOutput | null>(null);
 
   const { toast } = useToast();
+  const { user } = useUser();
+  const firestore = useFirestore();
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -50,6 +54,43 @@ export default function ScanView() {
             photoDataUri: dataUri,
           });
           setAnalysis(analysisResult);
+
+          if (user && firestore) {
+            const pointsEarned = 10 + Math.floor(analysisResult.ecoScore / 10);
+            
+            const userRef = doc(firestore, 'users', user.uid);
+            const userUpdateData = {
+              totalPoints: increment(pointsEarned),
+              totalScans: increment(1)
+            };
+            updateDoc(userRef, userUpdateData).catch(
+              async (serverError) => {
+                const permissionError = new FirestorePermissionError({
+                  path: userRef.path,
+                  operation: 'update',
+                  requestResourceData: userUpdateData,
+                });
+                errorEmitter.emit('permission-error', permissionError);
+              }
+            );
+
+            const leaderboardRef = doc(firestore, 'leaderboard', user.uid);
+            const leaderboardUpdateData = {
+              points: increment(pointsEarned),
+              totalScans: increment(1)
+            };
+            updateDoc(leaderboardRef, leaderboardUpdateData).catch(
+              async (serverError) => {
+                const permissionError = new FirestorePermissionError({
+                  path: leaderboardRef.path,
+                  operation: 'update',
+                  requestResourceData: leaderboardUpdateData,
+                });
+                errorEmitter.emit('permission-error', permissionError);
+              }
+            );
+          }
+
 
           if (analysisResult.productName) {
             const recommendationsResult = await getEcoFriendlyRecommendations({

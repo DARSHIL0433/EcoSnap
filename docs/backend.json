@@ -101,12 +101,23 @@
         "points": {
           "type": "number",
           "description": "Total points earned by the user."
+        },
+        "totalScans": {
+          "type": "number",
+          "description": "Total number of scans by the user."
+        },
+        "avatar": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL of the user's profile image."
         }
       },
       "required": [
         "userId",
         "username",
-        "points"
+        "points",
+        "totalScans",
+        "avatar"
       ]
     },
     "Product": {
@@ -251,17 +262,17 @@
         }
       },
       {
-        "path": "/leaderboard/{leaderboardEntryId}",
+        "path": "/leaderboard/{userId}",
         "definition": {
           "entityName": "LeaderboardEntry",
           "schema": {
             "$ref": "#/backend/entities/LeaderboardEntry"
           },
-          "description": "Stores leaderboard entries. Publicly accessible.",
+          "description": "Stores leaderboard entries. Publicly readable, but each user can only write to their own entry.",
           "params": [
             {
-              "name": "leaderboardEntryId",
-              "description": "The unique identifier of the leaderboard entry."
+              "name": "userId",
+              "description": "The unique identifier of the user, matching the document ID."
             }
           ]
         }

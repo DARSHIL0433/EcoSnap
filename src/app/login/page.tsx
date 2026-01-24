@@ -34,11 +34,15 @@ import {
   initiateEmailSignIn,
   initiateEmailSignUp,
   initiateAnonymousSignIn,
+  useFirestore,
+  errorEmitter,
+  FirestorePermissionError,
 } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { Leaf } from 'lucide-react';
 import Link from 'next/link';
 import { FirebaseError } from 'firebase/app';
+import { doc, setDoc } from 'firebase/firestore';
 
 const signUpSchema = z.object({
   email: z.string().email({ message: 'Invalid email address.' }),
@@ -66,6 +70,7 @@ function Logo() {
 export default function LoginPage() {
   const [isPending, setIsPending] = useState(false);
   const auth = useAuth();
+  const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
   const router = useRouter();
   const { toast } = useToast();
@@ -121,7 +126,51 @@ export default function LoginPage() {
   const onSignUp = async (values: z.infer<typeof signUpSchema>) => {
     setIsPending(true);
     try {
-      await initiateEmailSignUp(auth, values.email, values.password);
+      const userCredential = await initiateEmailSignUp(auth, values.email, values.password);
+      if (userCredential.user) {
+        const user = userCredential.user;
+        const username = user.email?.split('@')[0] || `user_${user.uid.substring(0, 5)}`;
+        const avatar = `https://picsum.photos/seed/${user.uid}/100`;
+
+        // Create user profile
+        const userRef = doc(firestore, 'users', user.uid);
+        const userData = {
+          id: user.uid,
+          name: username,
+          email: user.email,
+          profileImage: avatar,
+          totalScans: 0,
+          totalPoints: 0,
+          rank: 0,
+        };
+        setDoc(userRef, userData, { merge: true }).catch(async (serverError) => {
+          const permissionError = new FirestorePermissionError({
+            path: userRef.path,
+            operation: 'create',
+            requestResourceData: userData,
+          });
+          errorEmitter.emit('permission-error', permissionError);
+        });
+
+
+        // Create leaderboard entry
+        const leaderboardRef = doc(firestore, 'leaderboard', user.uid);
+        const leaderboardData = {
+          userId: user.uid,
+          username: username,
+          points: 0,
+          totalScans: 0,
+          avatar: avatar,
+        };
+        setDoc(leaderboardRef, leaderboardData, { merge: true }).catch(async (serverError) => {
+          const permissionError = new FirestorePermissionError({
+            path: leaderboardRef.path,
+            operation: 'create',
+            requestResourceData: leaderboardData,
+          });
+          errorEmitter.emit('permission-error', permissionError);
+        });
+      }
     } catch (e) {
       handleAuthError(e as FirebaseError);
     } finally {
