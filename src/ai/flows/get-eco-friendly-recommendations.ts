@@ -68,16 +68,16 @@ const prompt = ai.definePrompt({
   output: {schema: GetEcoFriendlyRecommendationsOutputSchema},
   prompt: `You are an AI assistant designed to provide users with eco-friendly alternative product recommendations.
 
-  Based on the following product description, suggest 3-5 alternative products that are more sustainable.
+  Based on the following product description, suggest 5-7 alternative products that are more sustainable.
 
   Product Description: {{{productDescription}}}
 
   For each alternative, include:
-  - An image URL (image). This must be a real, publicly accessible image URL from a known domain. Do not use placeholder domains like example.com. You can use images.unsplash.com or picsum.photos.
+  - An image URL (image). This must be a real, publicly accessible, and high-quality image URL from a known domain like images.unsplash.com or picsum.photos. Ensure the image is relevant to the product. Do not use placeholder domains or broken links.
   - The product name (name)
   - An Eco Score (0-100) (ecoScore)
   - A brief reason why it is a better eco-friendly choice (reason)
-  - A list of price comparisons from 2-3 different major online shopping platforms (e.g., Amazon, Walmart, Target). For each platform, provide the platform name, the price as a string (e.g., "$19.99"), and a direct link to the product page.
+  - A list of price comparisons from 2-3 different major online shopping platforms (e.g., Amazon, Walmart, Target, Flipkart). For each platform, provide the platform name, the price as a string (e.g., "$19.99"), and a direct link to the product page.
 
   Ensure that the Eco Score is a number between 0 and 100.
   Prioritize products with higher Eco Scores and clearly articulate the environmental benefits of each suggested alternative.
