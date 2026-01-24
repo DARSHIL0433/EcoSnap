@@ -57,11 +57,24 @@ export default function RecommendationsCard({
                           {item.reason}
                         </p>
                       </div>
-                      <Button asChild className="w-full">
-                        <Link href={item.buyLink} target="_blank">
-                          Buy Now
-                        </Link>
-                      </Button>
+                      <div className="w-full space-y-2 pt-2 self-end">
+                        <h5 className="text-left text-sm font-semibold text-muted-foreground">
+                          Price Comparison:
+                        </h5>
+                        {item.priceComparisons && item.priceComparisons.map((comp, compIndex) => (
+                          <Button
+                            asChild
+                            key={compIndex}
+                            variant="secondary"
+                            className="w-full justify-between"
+                          >
+                            <Link href={comp.link} target="_blank" rel="noopener noreferrer">
+                              <span>{comp.platform}</span>
+                              <span className="font-bold">{comp.price}</span>
+                            </Link>
+                          </Button>
+                        ))}
+                      </div>
                     </CardContent>
                   </Card>
                 </div>

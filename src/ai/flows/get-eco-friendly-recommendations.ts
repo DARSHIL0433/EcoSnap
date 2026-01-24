@@ -25,13 +25,33 @@ export type GetEcoFriendlyRecommendationsInput = z.infer<
   typeof GetEcoFriendlyRecommendationsInputSchema
 >;
 
-const GetEcoFriendlyRecommendationsOutputSchema = z.array(z.object({
-  image: z.string().describe('URL of the alternative product image.'),
-  name: z.string().describe('Name of the alternative product.'),
-  ecoScore: z.number().describe('Eco Score of the alternative product (0-100).'),
-  reason: z.string().describe('Why this product is a better eco-friendly choice.'),
-  buyLink: z.string().describe('Direct purchase link for the alternative product.'),
-}));
+const GetEcoFriendlyRecommendationsOutputSchema = z.array(
+  z.object({
+    image: z.string().describe('URL of the alternative product image.'),
+    name: z.string().describe('Name of the alternative product.'),
+    ecoScore: z
+      .number()
+      .describe('Eco Score of the alternative product (0-100).'),
+    reason: z
+      .string()
+      .describe('Why this product is a better eco-friendly choice.'),
+    priceComparisons: z
+      .array(
+        z.object({
+          platform: z
+            .string()
+            .describe('Name of the shopping platform (e.g., Amazon, Walmart).'),
+          price: z
+            .string()
+            .describe('Price of the product on the platform (e.g., "$19.99").'),
+          link: z
+            .string()
+            .describe('Direct link to the product on the platform.'),
+        })
+      )
+      .describe('A list of prices from different shopping platforms.'),
+  })
+);
 export type GetEcoFriendlyRecommendationsOutput = z.infer<
   typeof GetEcoFriendlyRecommendationsOutputSchema
 >;
@@ -57,7 +77,7 @@ const prompt = ai.definePrompt({
   - The product name (name)
   - An Eco Score (0-100) (ecoScore)
   - A brief reason why it is a better eco-friendly choice (reason)
-  - A direct purchase link (buyLink)
+  - A list of price comparisons from 2-3 different major online shopping platforms (e.g., Amazon, Walmart, Target). For each platform, provide the platform name, the price as a string (e.g., "$19.99"), and a direct link to the product page.
 
   Ensure that the Eco Score is a number between 0 and 100.
   Prioritize products with higher Eco Scores and clearly articulate the environmental benefits of each suggested alternative.
