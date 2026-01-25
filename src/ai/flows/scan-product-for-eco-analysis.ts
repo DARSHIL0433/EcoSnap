@@ -41,7 +41,7 @@ const ScanProductForEcoAnalysisOutputSchema = z.object({
           price: z.string().describe('Price of the product on the platform (e.g., "$19.99").'),
           link: z.string().describe('Direct link to the product on the platform.'),
         })
-      ).describe('A list of prices from 2 different major online shopping platforms.'),
+      ).describe('A list of prices from one major online shopping platform.'),
     })
   ).describe('A list containing one eco-friendly alternative product recommendation.')
 });
@@ -75,7 +75,7 @@ const prompt = ai.definePrompt({
   - The product name (name).
   - An Eco Score (0-100) (ecoScore).
   - A brief reason why it is a better eco-friendly choice (reason).
-  - A list of price comparisons from up to 2 different major online shopping platforms (e.g., Amazon, Walmart, Target, Flipkart). For each platform, provide the platform name, the price as a string (e.g., "$19.99"), and a direct link to the product page.
+  - A list of price comparisons from up to 1 major online shopping platform (e.g., Amazon, Walmart, Target, Flipkart). For each platform, provide the platform name, the price as a string (e.g., "$19.99"), and a direct link to the product page.
 
   Provide your full response as a single JSON object that matches the output schema.
 
