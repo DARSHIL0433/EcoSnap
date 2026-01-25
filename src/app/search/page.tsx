@@ -98,10 +98,9 @@ export default function SearchPage() {
                 </CardHeader>
                 <CardContent>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <SkeletonCard />
-                        <SkeletonCard />
-                        <SkeletonCard />
-                        <SkeletonCard />
+                        {Array.from({ length: 8 }).map((_, i) => (
+                           <SkeletonCard key={i} />
+                        ))}
                     </div>
                 </CardContent>
             </Card>

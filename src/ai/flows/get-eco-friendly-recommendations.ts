@@ -66,10 +66,10 @@ const prompt = ai.definePrompt({
   name: 'ecoFriendlyRecommendationsPrompt',
   input: {schema: GetEcoFriendlyRecommendationsInputSchema},
   output: {schema: GetEcoFriendlyRecommendationsOutputSchema},
-  prompt: `You are an expert product search assistant. Your goal is to find real, purchasable products that accurately match the user's search query.
+  prompt: `You are an expert product search assistant. Your goal is to find a wide variety of real, purchasable products that accurately match the user's search query.
 
-  Based on the following product description, find up to 4 matching products. For each product, you MUST provide:
-  - A real, public, high-quality image URL from a known domain like images.unsplash.com or picsum.photos. The image must be relevant to the product. Do not use placeholder domains or broken links.
+  Based on the following product description, find up to 10 matching products from the same category. For each product, you MUST provide:
+  - A real, public, high-quality image URL from a known domain like images.unsplash.com, picsum.photos, or a major retail site. The image must be relevant to the product. Do not use placeholder domains or broken links.
   - The correct and full product name.
   - An estimated Eco Score (0-100) based on its category and materials.
   - A brief, factual description of the product (use the 'reason' field for this).
