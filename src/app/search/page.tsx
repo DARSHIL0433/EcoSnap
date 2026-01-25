@@ -11,7 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
 const SkeletonCard = () => (
-    <div className="p-1">
+    <div>
         <Card className="glass-card h-full">
             <CardContent className="flex h-full flex-col items-center justify-between gap-4 p-4 text-center">
                 <Skeleton className="aspect-square w-full rounded-xl" />
@@ -97,7 +97,7 @@ export default function SearchPage() {
                     <Skeleton className="h-8 w-1/3" />
                 </CardHeader>
                 <CardContent>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 -m-1">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <SkeletonCard />
                         <SkeletonCard />
                         <SkeletonCard />
