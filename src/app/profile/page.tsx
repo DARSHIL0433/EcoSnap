@@ -41,6 +41,7 @@ import {
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -61,12 +62,22 @@ interface UserProfile {
 
 const profileFormSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
-  profileImage: z
-    .string()
-    .url({ message: 'Please enter a valid URL.' })
+  profileImageFile: z
+    .instanceof(File)
     .optional()
-    .or(z.literal('')),
+    .refine(
+      (file) => !file || file.size <= 1 * 1024 * 1024, // 1MB max
+      `Max file size is 1MB.`
+    ),
 });
+
+const toBase64 = (file: File) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = (error) => reject(error);
+  });
 
 export default function ProfilePage() {
   const { user, isUserLoading } = useUser();
@@ -88,7 +99,7 @@ export default function ProfilePage() {
     resolver: zodResolver(profileFormSchema),
     defaultValues: {
       name: '',
-      profileImage: '',
+      profileImageFile: undefined,
     },
   });
 
@@ -96,7 +107,6 @@ export default function ProfilePage() {
     if (userProfile) {
       form.reset({
         name: userProfile.name,
-        profileImage: userProfile.profileImage,
       });
     }
   }, [userProfile, form]);
@@ -117,9 +127,13 @@ export default function ProfilePage() {
     setIsUpdating(true);
 
     const newName = values.name;
-    const newImage = values.profileImage || userProfile.profileImage;
+    let newImage = userProfile.profileImage;
 
     try {
+      if (values.profileImageFile) {
+        newImage = await toBase64(values.profileImageFile);
+      }
+
       // 1. Update Firebase Auth profile
       await updateProfile(user, {
         displayName: newName,
@@ -246,16 +260,24 @@ export default function ProfilePage() {
                           />
                           <FormField
                             control={form.control}
-                            name="profileImage"
+                            name="profileImageFile"
                             render={({ field }) => (
                               <FormItem>
-                                <FormLabel>Profile Image URL</FormLabel>
+                                <FormLabel>Profile Image</FormLabel>
                                 <FormControl>
                                   <Input
-                                    placeholder="https://example.com/image.png"
-                                    {...field}
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={(e) =>
+                                      field.onChange(
+                                        e.target.files ? e.target.files[0] : undefined
+                                      )
+                                    }
                                   />
                                 </FormControl>
+                                <FormDescription>
+                                  Upload a new profile picture. Max 1MB.
+                                </FormDescription>
                                 <FormMessage />
                               </FormItem>
                             )}
