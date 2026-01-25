@@ -68,7 +68,7 @@ const prompt = ai.definePrompt({
   output: {schema: GetEcoFriendlyRecommendationsOutputSchema},
   prompt: `You are an AI assistant designed to provide users with eco-friendly alternative product recommendations.
 
-  Based on the following product description, suggest 5-7 alternative products that are more sustainable.
+  Based on the following product description, suggest 3-4 alternative products that are more sustainable.
 
   Product Description: {{{productDescription}}}
 
