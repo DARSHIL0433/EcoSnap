@@ -7,7 +7,6 @@ import {
   Recycle,
   ShieldCheck,
   Star,
-  Thermometer,
 } from 'lucide-react';
 
 interface EcoAnalysisCardProps {
@@ -15,11 +14,19 @@ interface EcoAnalysisCardProps {
 }
 
 const getEcoScoreColor = (score: number) => {
-  if (score > 75) return 'bg-green-500';
-  if (score > 50) return 'bg-yellow-500';
-  if (score > 25) return 'bg-orange-500';
+  if (score > 75) return 'bg-green-400';
+  if (score > 50) return 'bg-yellow-400';
+  if (score > 25) return 'bg-orange-400';
   return 'bg-red-500';
 };
+
+const getEcoScoreTextColor = (score: number) => {
+  if (score > 75) return 'text-green-400';
+  if (score > 50) return 'text-yellow-400';
+  if (score > 25) return 'text-orange-400';
+  return 'text-red-500';
+};
+
 
 const InfoItem = ({
   icon: Icon,
@@ -30,8 +37,8 @@ const InfoItem = ({
   label: string;
   value: string;
 }) => (
-  <div className="flex flex-col gap-2 rounded-lg border bg-secondary/50 p-4">
-    <div className="flex items-center gap-2">
+  <div className="flex flex-col gap-2 rounded-xl border border-white/10 bg-white/5 p-4">
+    <div className="flex items-center gap-3">
       <Icon className="h-5 w-5 text-muted-foreground" />
       <h4 className="font-semibold text-muted-foreground">{label}</h4>
     </div>
@@ -41,22 +48,23 @@ const InfoItem = ({
 
 export default function EcoAnalysisCard({ analysis }: EcoAnalysisCardProps) {
   const ecoScoreColor = getEcoScoreColor(analysis.ecoScore);
+  const ecoScoreTextColor = getEcoScoreTextColor(analysis.ecoScore);
 
   return (
-    <Card className="bg-card/70 backdrop-blur-sm">
+    <Card className="glass-card">
       <CardHeader>
-        <CardTitle className="font-headline text-2xl">{analysis.productName}</CardTitle>
-        <p className="text-muted-foreground">by {analysis.brand}</p>
+        <CardTitle className="font-headline text-3xl">{analysis.productName}</CardTitle>
+        <p className="text-muted-foreground text-lg">by {analysis.brand}</p>
       </CardHeader>
       <CardContent className="space-y-6">
         <div>
           <div className="flex items-baseline justify-between">
             <h3 className="mb-2 font-headline text-lg font-semibold">Eco Score</h3>
             <span
-              className={`font-headline text-3xl font-bold ${ecoScoreColor.replace('bg-', 'text-')}`}
+              className={`font-headline text-4xl font-bold ${ecoScoreTextColor}`}
             >
               {analysis.ecoScore}
-              <span className="text-xl">/100</span>
+              <span className="text-xl text-muted-foreground">/100</span>
             </span>
           </div>
           <Progress value={analysis.ecoScore} indicatorClassName={ecoScoreColor} />

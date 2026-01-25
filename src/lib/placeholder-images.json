@@ -2,15 +2,21 @@
   "placeholderImages": [
     {
       "id": "landing-hero",
-      "description": "A lush, green landscape with a focus on sustainability and nature.",
-      "imageUrl": "https://images.unsplash.com/photo-1531168556467-80aace0d0144?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxncmVlbiUyMGxhbmRzY2FwZXxlbnwwfHx8fDE3NjkyMDcxODB8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "green landscape"
+      "description": "A futuristic 3D render of a smartphone scanning a product, with abstract eco-themed particles floating around it.",
+      "imageUrl": "https://images.unsplash.com/photo-1639762681485-074b7f938ba0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxmdXR1cmlzdGljJTIwcGhvbmUlMjBzY2FufGVufDB8fHx8MTcyMTM0NTgyMnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "futuristic phone scan"
     },
     {
       "id": "product-placeholder",
       "description": "A generic placeholder for a product.",
       "imageUrl": "https://images.unsplash.com/photo-1664216294580-079bc527ae49?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxwcm9kdWN0JTIwcGFja2FnZXxlbnwwfHx8fDE3NjkyODc4NTd8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "product package"
+    },
+    {
+      "id": "how-it-works",
+      "description": "A sleek, modern image showing a phone interface analyzing a product's eco score.",
+      "imageUrl": "https://images.unsplash.com/photo-1554672408-730436b60dde?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxtb2JpbGUlMjBVSXxlbnwwfHx8fDE3MjEzNDU5ODl8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "phone scanning product"
     }
   ]
 }

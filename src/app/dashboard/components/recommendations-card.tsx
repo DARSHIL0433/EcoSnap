@@ -20,9 +20,9 @@ export default function RecommendationsCard({
   recommendations,
 }: RecommendationsCardProps) {
   return (
-    <Card className="bg-card/70 backdrop-blur-sm">
+    <Card className="glass-card">
       <CardHeader>
-        <CardTitle className="font-headline text-2xl">
+        <CardTitle className="font-headline text-3xl">
           Greener Alternatives
         </CardTitle>
       </CardHeader>
@@ -33,26 +33,26 @@ export default function RecommendationsCard({
           }}
           className="w-full"
         >
-          <CarouselContent>
+          <CarouselContent className="-ml-2">
             {recommendations.map((item, index) => (
-              <CarouselItem key={index} className="md:basis-1/2">
+              <CarouselItem key={index} className="pl-2 md:basis-1/2">
                 <div className="p-1">
-                  <Card className="h-full">
+                  <Card className="glass-card h-full transition-transform duration-300 hover:-translate-y-2 hover:shadow-2xl hover:shadow-primary/10">
                     <CardContent className="flex h-full flex-col items-center justify-between gap-4 p-4 text-center">
                       <div className="relative w-full aspect-square">
                         <Image
                           src={item.image}
                           alt={item.name}
                           fill
-                          className="rounded-md object-cover"
+                          className="rounded-xl object-cover"
                         />
-                        <div className="absolute top-2 right-2 flex items-center gap-1 rounded-full bg-primary/80 px-2 py-1 text-xs font-bold text-primary-foreground backdrop-blur-sm">
-                          <Star className="h-3 w-3" />
+                        <div className="absolute top-2 right-2 flex items-center gap-1 rounded-full bg-background/70 px-3 py-1 text-sm font-bold text-primary backdrop-blur-sm border border-primary/50">
+                          <Star className="h-4 w-4" />
                           <span>{item.ecoScore}</span>
                         </div>
                       </div>
                       <div className="flex-1">
-                        <h4 className="font-headline font-semibold">{item.name}</h4>
+                        <h4 className="font-headline text-lg font-semibold">{item.name}</h4>
                         <p className="mt-2 text-sm text-muted-foreground">
                           {item.reason}
                         </p>

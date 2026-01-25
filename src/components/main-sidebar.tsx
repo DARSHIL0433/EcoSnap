@@ -17,11 +17,9 @@ import {
   LayoutDashboard,
   Leaf,
   LogOut,
-  ScanLine,
   Search,
-  Settings,
   Trophy,
-  User,
+  User as UserIcon,
 } from 'lucide-react';
 import { Separator } from './ui/separator';
 import { useAuth, useUser } from '@/firebase';
@@ -42,11 +40,6 @@ const menuItems = [
     href: '/leaderboard',
     label: 'Leaderboard',
     icon: Trophy,
-  },
-  {
-    href: '/profile',
-    label: 'Profile',
-    icon: User,
   },
 ];
 
@@ -71,11 +64,11 @@ export function MainSidebar() {
   }
 
   return (
-    <Sidebar collapsible="icon">
-      <SidebarHeader className="h-16 justify-center">
+    <Sidebar collapsible="icon" variant="floating" side="left" className="border-r-0">
+      <SidebarHeader className="h-20 justify-center">
         <Link href="/dashboard" className="flex items-center gap-2">
-          <Leaf className="size-7 text-sidebar-primary" />
-          <span className="font-headline text-2xl font-bold text-sidebar-foreground group-data-[collapsible=icon]:hidden">
+          <Leaf className="size-8 text-primary" />
+          <span className="font-headline text-2xl font-bold text-foreground group-data-[collapsible=icon]:hidden">
             EcoSnap
           </span>
         </Link>
@@ -88,6 +81,7 @@ export function MainSidebar() {
                 asChild
                 isActive={pathname.startsWith(item.href)}
                 tooltip={{ children: item.label }}
+                className="justify-center md:justify-start"
               >
                 <Link href={item.href}>
                   <item.icon />
@@ -98,36 +92,39 @@ export function MainSidebar() {
           ))}
         </SidebarMenu>
       </SidebarContent>
-      <SidebarFooter className="flex-col gap-2 p-2">
-        <Separator className="bg-sidebar-border" />
-        <SidebarMenuButton tooltip={{ children: 'Logout' }} onClick={handleSignOut}>
-          <LogOut />
-          <span>Logout</span>
-        </SidebarMenuButton>
-        <div className="flex w-full items-center gap-2 rounded-md p-2 text-left text-sm">
-          {isUserLoading ? (
-            <>
-              <Skeleton className="h-8 w-8 rounded-full" />
-              <div className="flex flex-col gap-1 truncate group-data-[collapsible=icon]:hidden">
-                <Skeleton className="h-4 w-20" />
-                <Skeleton className="h-3 w-12" />
-              </div>
-            </>
-          ) : (
-            <>
-              <Avatar className="h-8 w-8">
-                <AvatarImage src={user?.photoURL ?? undefined} />
-                <AvatarFallback>{getInitials(user?.displayName)}</AvatarFallback>
-              </Avatar>
-              <div className="flex flex-col truncate group-data-[collapsible=icon]:hidden">
-                <span className="font-medium">{user?.isAnonymous ? 'Guest User' : user?.displayName || 'Eco Warrior'}</span>
-                <span className="text-xs text-sidebar-foreground/70">
-                  {user?.isAnonymous ? 'Anonymous' : user?.email}
-                </span>
-              </div>
-            </>
-          )}
-        </div>
+      <SidebarFooter className="flex-col items-center gap-2 p-2">
+        <Separator className="bg-border" />
+          <SidebarMenu>
+            <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname.startsWith('/profile')}
+                  tooltip={{ children: 'Profile' }}
+                  className="justify-center"
+                >
+                  <Link href="/profile">
+                    {isUserLoading ? <Skeleton className="h-8 w-8 rounded-full" /> : (
+                      <Avatar className="h-8 w-8">
+                        <AvatarImage src={user?.photoURL ?? undefined} />
+                        <AvatarFallback>{getInitials(user?.displayName)}</AvatarFallback>
+                      </Avatar>
+                    )}
+                    <div className="flex flex-col truncate group-data-[collapsible=icon]:hidden text-left">
+                        <span className="font-medium text-sm">{user?.isAnonymous ? 'Guest User' : user?.displayName || 'Eco Warrior'}</span>
+                        <span className="text-xs text-muted-foreground">
+                            Profile
+                        </span>
+                    </div>
+                  </Link>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
+             <SidebarMenuItem>
+                <SidebarMenuButton tooltip={{ children: 'Logout' }} onClick={handleSignOut} className="justify-center md:justify-start">
+                    <LogOut />
+                    <span>Logout</span>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
       </SidebarFooter>
     </Sidebar>
   );

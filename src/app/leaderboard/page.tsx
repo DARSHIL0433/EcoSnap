@@ -1,6 +1,5 @@
 'use client';
 
-import { useMemo } from 'react';
 import {
   useCollection,
   useFirestore,
@@ -9,16 +8,9 @@ import {
 import { collection, query, orderBy } from 'firebase/firestore';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent } from '@/components/ui/card';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import { Medal } from 'lucide-react';
+import { Medal, Shield, Star, Zap } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 
 interface LeaderboardEntry {
   userId: string;
@@ -28,11 +20,20 @@ interface LeaderboardEntry {
   avatar: string;
 }
 
-const getRankIcon = (rank: number) => {
-  if (rank === 1) return <Medal className="text-yellow-500" />;
-  if (rank === 2) return <Medal className="text-slate-400" />;
-  if (rank === 3) return <Medal className="text-amber-700" />;
-  return <span className="text-muted-foreground">{rank}</span>;
+const RankIndicator = ({ rank }: { rank: number }) => {
+  const rankClass = cn(
+    "flex items-center justify-center w-10 h-10 rounded-full font-bold text-lg",
+    {
+      'bg-yellow-400 text-yellow-900 border-2 border-yellow-300': rank === 1,
+      'bg-slate-400 text-slate-900 border-2 border-slate-300': rank === 2,
+      'bg-amber-600 text-amber-100 border-2 border-amber-500': rank === 3,
+      'bg-secondary text-secondary-foreground': rank > 3,
+    }
+  );
+
+  const icon = rank === 1 ? <Trophy /> : rank === 2 ? <Medal /> : rank === 3 ? <Star /> : rank;
+
+  return <div className={rankClass}>{icon}</div>;
 };
 
 export default function LeaderboardPage() {
@@ -48,78 +49,57 @@ export default function LeaderboardPage() {
 
   return (
     <div className="container mx-auto p-4 sm:p-6 lg:p-8">
-      <div className="space-y-2">
-        <h1 className="font-headline text-3xl font-bold tracking-tight">
+      <div className="space-y-2 animate-fade-in-up">
+        <h1 className="font-headline text-4xl font-bold tracking-tight text-foreground">
           Leaderboard
         </h1>
-        <p className="text-muted-foreground">
+        <p className="text-lg text-muted-foreground">
           See who's making the biggest impact.
         </p>
       </div>
-      <div className="mt-8">
-        <Card>
-          <CardContent className="p-0">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-16 text-center">Rank</TableHead>
-                  <TableHead>User</TableHead>
-                  <TableHead className="text-right">Points</TableHead>
-                  <TableHead className="text-right">Total Scans</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {isLoading &&
-                  Array.from({ length: 5 }).map((_, i) => (
-                    <TableRow key={i}>
-                      <TableCell>
-                        <Skeleton className="h-6 w-6 rounded-full mx-auto" />
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-3">
-                          <Skeleton className="h-10 w-10 rounded-full" />
-                          <Skeleton className="h-4 w-24" />
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Skeleton className="h-4 w-12 ml-auto" />
-                      </TableCell>
-                      <TableCell>
-                        <Skeleton className="h-4 w-8 ml-auto" />
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                {leaderboardData &&
-                  leaderboardData.map((item, index) => (
-                    <TableRow key={item.userId}>
-                      <TableCell className="text-center font-bold">
-                        <div className="flex items-center justify-center">
-                          {getRankIcon(index + 1)}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-3">
-                          <Avatar>
-                            <AvatarImage src={item.avatar} />
-                            <AvatarFallback>
-                              {item.username.charAt(0)}
-                            </AvatarFallback>
-                          </Avatar>
-                          <span className="font-medium">{item.username}</span>
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-right font-mono">
-                        {item.points.toLocaleString()}
-                      </TableCell>
-                      <TableCell className="text-right font-mono">
-                        {item.totalScans}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
+      <div className="mt-8 space-y-4 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
+        {isLoading &&
+          Array.from({ length: 5 }).map((_, i) => (
+            <Card key={i} className="glass-card p-4">
+              <div className="flex items-center gap-4">
+                <Skeleton className="h-10 w-10 rounded-full" />
+                <Skeleton className="h-10 w-10 rounded-full" />
+                <div className="flex-1">
+                  <Skeleton className="h-5 w-32" />
+                </div>
+                <Skeleton className="h-6 w-24" />
+              </div>
+            </Card>
+          ))}
+        {leaderboardData &&
+          leaderboardData.map((item, index) => (
+            <Card key={item.userId} className={cn("glass-card p-4 transition-all duration-300", {
+                'border-2 border-yellow-400/50 shadow-lg shadow-yellow-400/10': index === 0
+            })}>
+              <div className="flex items-center gap-4">
+                <RankIndicator rank={index + 1} />
+                <Avatar className="h-12 w-12 border-2 border-primary/50">
+                  <AvatarImage src={item.avatar} />
+                  <AvatarFallback>
+                    {item.username.charAt(0)}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex-1">
+                  <p className="font-bold text-lg text-foreground">{item.username}</p>
+                </div>
+                <div className='flex items-center gap-6 text-right'>
+                    <div className='flex items-center gap-2'>
+                        <Zap className='text-primary' />
+                        <span className="font-bold text-xl">{item.points.toLocaleString()}</span>
+                    </div>
+                    <div className='flex items-center gap-2 text-muted-foreground'>
+                        <Shield />
+                        <span className="font-mono">{item.totalScans}</span>
+                    </div>
+                </div>
+              </div>
+            </Card>
+          ))}
       </div>
     </div>
   );

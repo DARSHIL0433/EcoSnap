@@ -8,8 +8,8 @@ import { Button } from './ui/button';
 function Logo() {
   return (
     <Link href="/" className="flex items-center gap-2">
-      <Leaf className="h-7 w-7 text-primary" />
-      <span className="font-headline text-2xl font-bold text-primary">
+      <Leaf className="h-8 w-8 text-primary" />
+      <span className="font-headline text-2xl font-bold text-foreground">
         EcoSnap
       </span>
     </Link>
@@ -21,27 +21,27 @@ export function LandingHeader() {
   const auth = useAuth();
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-16 items-center">
+    <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-background/50 backdrop-blur-lg">
+      <div className="container flex h-20 items-center">
         <Logo />
-        <div className="flex flex-1 items-center justify-end space-x-4">
+        <div className="flex flex-1 items-center justify-end space-x-2 md:space-x-4">
           <nav className="flex items-center space-x-2">
             {isUserLoading ? null : user ? (
               <>
-                <Button asChild variant="ghost" onClick={() => auth.signOut()}>
+                <Button asChild variant="ghost" className='hidden sm:flex' onClick={() => auth.signOut()}>
                   <Link href="/">Logout</Link>
                 </Button>
-                <Button asChild>
+                <Button asChild className='button-glow'>
                   <Link href="/dashboard">Go to Dashboard</Link>
                 </Button>
               </>
             ) : (
               <>
-                <Button asChild variant="ghost">
+                <Button asChild variant="ghost" className='hidden sm:flex'>
                   <Link href="/login">Login</Link>
                 </Button>
-                <Button asChild>
-                  <Link href="/dashboard">Get Started</Link>
+                <Button asChild className='button-glow'>
+                  <Link href="/login">Get Started</Link>
                 </Button>
               </>
             )}

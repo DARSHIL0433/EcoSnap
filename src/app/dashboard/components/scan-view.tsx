@@ -1,9 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
-import {
-  GetEcoFriendlyRecommendationsOutput,
-} from '@/ai/flows/get-eco-friendly-recommendations';
+import { useState, useTransition, useRef } from 'react';
 import {
   scanProductForEcoAnalysis,
   ScanProductForEcoAnalysisOutput,
@@ -11,7 +8,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { UploadCloud } from 'lucide-react';
+import { UploadCloud, Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import EcoAnalysisCard from './eco-analysis-card';
 import RecommendationsCard from './recommendations-card';
@@ -32,8 +29,8 @@ export default function ScanView() {
   const [preview, setPreview] = useState<string | null>(null);
   const [analysis, setAnalysis] =
     useState<ScanProductForEcoAnalysisOutput | null>(null);
-  const [recommendations, setRecommendations] =
-    useState<GetEcoFriendlyRecommendationsOutput | null>(null);
+  
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { toast } = useToast();
   const { user } = useUser();
@@ -44,7 +41,6 @@ export default function ScanView() {
     if (file) {
       setPreview(URL.createObjectURL(file));
       setAnalysis(null);
-      setRecommendations(null);
 
       startTransition(async () => {
         try {
@@ -91,11 +87,6 @@ export default function ScanView() {
               }
             );
           }
-
-
-          if (analysisResult.recommendations) {
-            setRecommendations(analysisResult.recommendations);
-          }
         } catch (error) {
           console.error('Analysis failed:', error);
           toast({
@@ -112,15 +103,17 @@ export default function ScanView() {
   const handleReset = () => {
     setPreview(null);
     setAnalysis(null);
-    setRecommendations(null);
+    if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+    }
   };
 
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-      <Card className="flex flex-col">
+      <Card className="glass-card flex flex-col">
         <CardContent className="flex flex-1 flex-col items-center justify-center p-6">
           {!preview && (
-            <div className="flex w-full flex-col items-center justify-center rounded-lg border-2 border-dashed border-border bg-card p-12 text-center">
+            <div className="flex w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-white/5 p-12 text-center">
               <UploadCloud className="mb-4 h-12 w-12 text-muted-foreground" />
               <h3 className="font-headline text-xl font-semibold">
                 Upload Product Image
@@ -128,12 +121,13 @@ export default function ScanView() {
               <p className="mb-4 text-muted-foreground">
                 Drag and drop or click to upload an image to scan.
               </p>
-              <Button asChild>
+              <Button asChild className="button-glow">
                 <label htmlFor="file-upload">
                   Browse Files
                   <input
                     id="file-upload"
                     type="file"
+                    ref={fileInputRef}
                     className="sr-only"
                     accept="image/*"
                     onChange={handleFileChange}
@@ -144,16 +138,25 @@ export default function ScanView() {
             </div>
           )}
           {preview && (
-            <div className="relative w-full max-w-md">
+            <div className="relative w-full max-w-md aspect-square flex items-center justify-center">
               <Image
                 src={preview}
                 alt="Product preview"
                 width={400}
                 height={400}
-                className="aspect-square w-full rounded-lg object-contain"
+                className="rounded-xl object-contain"
               />
-              <div className="mt-4 flex justify-center">
-                <Button onClick={handleReset} variant="outline" disabled={isPending}>
+              {isPending && (
+                <div className="absolute inset-0 bg-background/70 backdrop-blur-sm flex flex-col items-center justify-center rounded-xl">
+                    <div className="relative w-full h-full overflow-hidden">
+                        <div className="absolute top-0 left-0 w-full h-1 bg-primary animate-scan-line rounded-full" />
+                    </div>
+                    <Loader2 className="w-8 h-8 text-primary animate-spin absolute" />
+                    <p className="absolute bottom-10 text-lg text-foreground font-medium">Analyzing...</p>
+                </div>
+              )}
+              <div className="absolute bottom-4">
+                <Button onClick={handleReset} variant="secondary" disabled={isPending}>
                   Scan Another Product
                 </Button>
               </div>
@@ -162,42 +165,44 @@ export default function ScanView() {
         </CardContent>
       </Card>
 
-      <div>
+      <div className='space-y-8'>
         {isPending && (
           <div className="space-y-8">
-            <Card>
+            <Card className="glass-card">
               <CardContent className="p-6">
                 <Skeleton className="h-8 w-3/4" />
                 <Skeleton className="mt-2 h-4 w-1/2" />
                 <div className="mt-6 grid grid-cols-2 gap-4">
-                  <Skeleton className="h-10 w-full" />
-                  <Skeleton className="h-10 w-full" />
-                  <Skeleton className="h-10 w-full" />
-                  <Skeleton className="h-10 w-full" />
+                  <Skeleton className="h-16 w-full rounded-xl" />
+                  <Skeleton className="h-16 w-full rounded-xl" />
+                  <Skeleton className="h-16 w-full rounded-xl" />
+                  <Skeleton className="h-16 w-full rounded-xl" />
                 </div>
               </CardContent>
             </Card>
-            <Card>
+            <Card className="glass-card">
               <CardContent className="p-6">
                  <Skeleton className="h-8 w-1/2" />
-                 <div className="mt-4 flex gap-4">
-                    <Skeleton className="h-48 w-48 rounded-lg" />
-                    <Skeleton className="h-48 w-48 rounded-lg" />
-                    <Skeleton className="h-48 w-48 rounded-lg" />
+                 <div className="mt-4">
+                    <Skeleton className="h-72 w-full rounded-xl" />
                  </div>
               </CardContent>
             </Card>
           </div>
         )}
 
-        {analysis && <EcoAnalysisCard analysis={analysis} />}
-        {recommendations && (
-          <div className="mt-8">
-            <RecommendationsCard recommendations={recommendations} />
-          </div>
+        {analysis && (
+            <>
+              <EcoAnalysisCard analysis={analysis} />
+              {analysis.recommendations && analysis.recommendations.length > 0 && (
+                <div className="mt-8">
+                  <RecommendationsCard recommendations={analysis.recommendations} />
+                </div>
+              )}
+            </>
         )}
         {!isPending && !analysis && (
-            <Card className="flex h-full items-center justify-center bg-card/50">
+            <Card className="glass-card flex h-full items-center justify-center">
                 <div className="p-12 text-center text-muted-foreground">
                     <p>Your eco-analysis will appear here.</p>
                 </div>

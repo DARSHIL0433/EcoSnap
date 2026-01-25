@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -27,7 +27,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { Leaf, Award, Scan } from 'lucide-react';
+import { Leaf, Award, Scan, Edit, Loader2 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Dialog,
@@ -82,7 +82,6 @@ const toBase64 = (file: File) =>
 export default function ProfilePage() {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
-  const auth = useAuth();
   const { toast } = useToast();
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
@@ -134,13 +133,11 @@ export default function ProfilePage() {
         newImage = await toBase64(values.profileImageFile);
       }
 
-      // 1. Update Firebase Auth profile
       await updateProfile(user, {
         displayName: newName,
         photoURL: newImage,
       });
 
-      // 2. Update Firestore user document
       const userRef = doc(firestore, 'users', user.uid);
       const userUpdateData = {
         name: newName,
@@ -155,7 +152,6 @@ export default function ProfilePage() {
         errorEmitter.emit('permission-error', permissionError);
       });
 
-      // 3. Update Firestore leaderboard document
       const leaderboardRef = doc(firestore, 'leaderboard', user.uid);
       const leaderboardUpdateData = {
         username: newName,
@@ -191,48 +187,37 @@ export default function ProfilePage() {
 
   return (
     <div className="container mx-auto p-4 sm:p-6 lg:p-8">
-      <div className="space-y-2">
-        <h1 className="font-headline text-3xl font-bold tracking-tight">
+      <div className="space-y-2 animate-fade-in-up">
+        <h1 className="font-headline text-4xl font-bold tracking-tight">
           My Profile
         </h1>
-        <p className="text-muted-foreground">
+        <p className="text-lg text-muted-foreground">
           Track your progress and eco-journey.
         </p>
       </div>
 
-      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-3">
+      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-3 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
         <div className="lg:col-span-1">
-          <Card>
-            <CardContent className="flex flex-col items-center p-6 text-center">
+          <Card className="glass-card">
+            <CardContent className="relative flex flex-col items-center p-6 text-center">
               {isLoading ? (
                 <>
-                  <Skeleton className="h-24 w-24 rounded-full border-4 border-primary" />
+                  <Skeleton className="h-32 w-32 rounded-full border-4 border-primary" />
                   <Skeleton className="mt-4 h-7 w-32" />
                   <Skeleton className="mt-2 h-4 w-40" />
-                  <Skeleton className="mt-4 h-9 w-24" />
                 </>
               ) : userProfile ? (
                 <>
-                  <Avatar className="h-24 w-24 border-4 border-primary">
-                    <AvatarImage src={userProfile.profileImage} />
-                    <AvatarFallback>
-                      {getInitials(userProfile.name)}
-                    </AvatarFallback>
-                  </Avatar>
-                  <h2 className="mt-4 font-headline text-2xl font-bold">
-                    {userProfile.name}
-                  </h2>
-                  <p className="text-muted-foreground">{userProfile.email}</p>
                   <Dialog
                     open={isEditModalOpen}
                     onOpenChange={setIsEditModalOpen}
                   >
                     <DialogTrigger asChild>
-                      <Button variant="outline" className="mt-4">
-                        Edit Profile
+                      <Button variant="ghost" size="icon" className="absolute top-4 right-4 h-8 w-8">
+                        <Edit className="h-4 w-4" />
                       </Button>
                     </DialogTrigger>
-                    <DialogContent className="sm:max-w-[425px]">
+                    <DialogContent className="sm:max-w-[425px] glass-card">
                       <DialogHeader>
                         <DialogTitle>Edit Profile</DialogTitle>
                         <DialogDescription>
@@ -283,7 +268,8 @@ export default function ProfilePage() {
                             )}
                           />
                           <DialogFooter>
-                            <Button type="submit" disabled={isUpdating}>
+                            <Button type="submit" disabled={isUpdating} className='button-glow'>
+                              {isUpdating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                               {isUpdating ? 'Saving...' : 'Save Changes'}
                             </Button>
                           </DialogFooter>
@@ -291,6 +277,16 @@ export default function ProfilePage() {
                       </Form>
                     </DialogContent>
                   </Dialog>
+                  <Avatar className="h-32 w-32 border-4 border-primary">
+                    <AvatarImage src={userProfile.profileImage} />
+                    <AvatarFallback className="text-4xl">
+                      {getInitials(userProfile.name)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <h2 className="mt-4 font-headline text-3xl font-bold">
+                    {userProfile.name}
+                  </h2>
+                  <p className="text-muted-foreground">{userProfile.email}</p>
                 </>
               ) : (
                 <p>No profile data found.</p>
@@ -301,7 +297,7 @@ export default function ProfilePage() {
 
         <div className="lg:col-span-2 space-y-8">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <Card>
+            <Card className="glass-card">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">
                   Total Points
@@ -311,12 +307,12 @@ export default function ProfilePage() {
               <CardContent>
                 {isLoading ? (
                   <>
-                    <Skeleton className="h-7 w-20" />
-                    <Skeleton className="mt-1 h-3 w-12" />
+                    <Skeleton className="h-8 w-24" />
+                    <Skeleton className="mt-2 h-4 w-16" />
                   </>
                 ) : (
                   <>
-                    <div className="text-2xl font-bold">
+                    <div className="text-3xl font-bold">
                       {userProfile?.totalPoints.toLocaleString() || 0}
                     </div>
                     <p className="text-xs text-muted-foreground">
@@ -326,7 +322,7 @@ export default function ProfilePage() {
                 )}
               </CardContent>
             </Card>
-            <Card>
+            <Card className="glass-card">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">
                   Total Scans
@@ -335,15 +331,15 @@ export default function ProfilePage() {
               </CardHeader>
               <CardContent>
                 {isLoading ? (
-                  <Skeleton className="h-7 w-12" />
+                  <Skeleton className="h-8 w-16" />
                 ) : (
-                  <div className="text-2xl font-bold">
+                  <div className="text-3xl font-bold">
                     {userProfile?.totalScans || 0}
                   </div>
                 )}
               </CardContent>
             </Card>
-            <Card>
+            <Card className="glass-card">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">
                   Achievements
@@ -351,14 +347,14 @@ export default function ProfilePage() {
                 <Award className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">5</div>
+                <div className="text-3xl font-bold">5</div>
                 <p className="text-xs text-muted-foreground">
                   New badge unlocked!
                 </p>
               </CardContent>
             </Card>
           </div>
-          <Card>
+          <Card className="glass-card">
             <CardHeader>
               <CardTitle>My Achievements</CardTitle>
               <CardDescription>
@@ -367,26 +363,24 @@ export default function ProfilePage() {
             </CardHeader>
             <CardContent className="flex flex-wrap gap-4">
               <Badge
-                variant="outline"
-                className="flex items-center gap-2 p-2 text-lg border-2 border-green-500 text-green-500"
+                className="flex items-center gap-2 p-2 px-4 text-base border-2 border-green-400/50 text-green-400 bg-green-400/10"
               >
                 <Leaf /> Green Beginner
               </Badge>
               <Badge
-                variant="outline"
-                className="flex items-center gap-2 p-2 text-lg border-2 border-teal-500 text-teal-500"
+                className="flex items-center gap-2 p-2 px-4 text-base border-2 border-teal-400/50 text-teal-400 bg-teal-400/10"
               >
                 <Award /> Eco Warrior
               </Badge>
               <Badge
-                variant="outline"
-                className="flex items-center gap-2 p-2 text-lg opacity-50"
+                variant="secondary"
+                className="flex items-center gap-2 p-2 px-4 text-base opacity-50"
               >
                 <Award /> Planet Hero
               </Badge>
             </CardContent>
           </Card>
-          <Card>
+          <Card className="glass-card">
             <CardHeader>
               <CardTitle>Scan History</CardTitle>
               <CardDescription>Your recent product scans.</CardDescription>
@@ -402,7 +396,7 @@ export default function ProfilePage() {
                   </div>
                   <div className="text-right">
                     <p className="font-bold text-red-500">Eco Score: 25</p>
-                    <p className="text-sm text-muted-foreground">+10 points</p>
+                    <p className="text-sm text-muted-foreground">+12 points</p>
                   </div>
                 </div>
                 <Separator />
@@ -414,8 +408,8 @@ export default function ProfilePage() {
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="font-bold text-green-500">Eco Score: 85</p>
-                    <p className="text-sm text-muted-foreground">+10 points</p>
+                    <p className="font-bold text-green-400">Eco Score: 85</p>
+                    <p className="text-sm text-muted-foreground">+18 points</p>
                   </div>
                 </div>
               </div>

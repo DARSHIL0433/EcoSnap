@@ -39,7 +39,7 @@ import {
   FirestorePermissionError,
 } from '@/firebase';
 import { useRouter } from 'next/navigation';
-import { Leaf } from 'lucide-react';
+import { Leaf, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { FirebaseError } from 'firebase/app';
 import { doc, setDoc } from 'firebase/firestore';
@@ -59,8 +59,8 @@ const signInSchema = z.object({
 function Logo() {
   return (
     <Link href="/" className="flex items-center gap-2 mb-8">
-      <Leaf className="h-7 w-7 text-primary" />
-      <span className="font-headline text-2xl font-bold text-primary">
+      <Leaf className="h-8 w-8 text-primary" />
+      <span className="font-headline text-3xl font-bold text-foreground">
         EcoSnap
       </span>
     </Link>
@@ -203,7 +203,7 @@ export default function LoginPage() {
   if (isUserLoading || user) {
     return (
       <div className="flex flex-col items-center justify-center h-screen">
-        <Leaf className="h-12 w-12 text-primary animate-spin" />
+        <Loader2 className="h-12 w-12 text-primary animate-spin" />
         <p className="mt-4 text-muted-foreground">Loading...</p>
       </div>
     );
@@ -218,7 +218,7 @@ export default function LoginPage() {
           <TabsTrigger value="sign-up">Sign Up</TabsTrigger>
         </TabsList>
         <TabsContent value="sign-in">
-          <Card>
+          <Card className="glass-card">
             <CardHeader>
               <CardTitle>Welcome Back</CardTitle>
               <CardDescription>
@@ -254,7 +254,8 @@ export default function LoginPage() {
                       </FormItem>
                     )}
                   />
-                  <Button type="submit" className="w-full" disabled={isPending}>
+                  <Button type="submit" className="w-full button-glow" disabled={isPending}>
+                    {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     {isPending ? 'Signing In...' : 'Sign In'}
                   </Button>
                 </form>
@@ -263,7 +264,7 @@ export default function LoginPage() {
           </Card>
         </TabsContent>
         <TabsContent value="sign-up">
-          <Card>
+          <Card className="glass-card">
             <CardHeader>
               <CardTitle>Create Account</CardTitle>
               <CardDescription>
@@ -299,7 +300,8 @@ export default function LoginPage() {
                       </FormItem>
                     )}
                   />
-                  <Button type="submit" className="w-full" disabled={isPending}>
+                  <Button type="submit" className="w-full button-glow" disabled={isPending}>
+                    {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     {isPending ? 'Creating Account...' : 'Sign Up'}
                   </Button>
                 </form>
