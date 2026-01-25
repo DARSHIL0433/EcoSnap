@@ -1,13 +1,20 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState, useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import {
   useDoc,
   useUser,
   useFirestore,
+  useAuth,
   useMemoFirebase,
+  errorEmitter,
+  FirestorePermissionError,
 } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { doc, updateDoc } from 'firebase/firestore';
+import { updateProfile } from 'firebase/auth';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -22,6 +29,25 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { Leaf, Award, Scan } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { useToast } from '@/hooks/use-toast';
 
 interface UserProfile {
   id: string;
@@ -33,9 +59,22 @@ interface UserProfile {
   rank: number;
 }
 
+const profileFormSchema = z.object({
+  name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
+  profileImage: z
+    .string()
+    .url({ message: 'Please enter a valid URL.' })
+    .optional()
+    .or(z.literal('')),
+});
+
 export default function ProfilePage() {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
+  const auth = useAuth();
+  const { toast } = useToast();
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
 
   const userDocRef = useMemoFirebase(
     () => (user ? doc(firestore, 'users', user.uid) : null),
@@ -44,6 +83,23 @@ export default function ProfilePage() {
 
   const { data: userProfile, isLoading: isProfileLoading } =
     useDoc<UserProfile>(userDocRef);
+
+  const form = useForm<z.infer<typeof profileFormSchema>>({
+    resolver: zodResolver(profileFormSchema),
+    defaultValues: {
+      name: '',
+      profileImage: '',
+    },
+  });
+
+  useEffect(() => {
+    if (userProfile) {
+      form.reset({
+        name: userProfile.name,
+        profileImage: userProfile.profileImage,
+      });
+    }
+  }, [userProfile, form]);
 
   const isLoading = isUserLoading || isProfileLoading;
 
@@ -54,6 +110,69 @@ export default function ProfilePage() {
       return `${names[0][0]}${names[names.length - 1][0]}`;
     }
     return name[0];
+  };
+
+  const onSubmit = async (values: z.infer<typeof profileFormSchema>) => {
+    if (!user || !firestore || !userProfile) return;
+    setIsUpdating(true);
+
+    const newName = values.name;
+    const newImage = values.profileImage || userProfile.profileImage;
+
+    try {
+      // 1. Update Firebase Auth profile
+      await updateProfile(user, {
+        displayName: newName,
+        photoURL: newImage,
+      });
+
+      // 2. Update Firestore user document
+      const userRef = doc(firestore, 'users', user.uid);
+      const userUpdateData = {
+        name: newName,
+        profileImage: newImage,
+      };
+      updateDoc(userRef, userUpdateData).catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+          path: userRef.path,
+          operation: 'update',
+          requestResourceData: userUpdateData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+      });
+
+      // 3. Update Firestore leaderboard document
+      const leaderboardRef = doc(firestore, 'leaderboard', user.uid);
+      const leaderboardUpdateData = {
+        username: newName,
+        avatar: newImage,
+      };
+      updateDoc(leaderboardRef, leaderboardUpdateData).catch(
+        async (serverError) => {
+          const permissionError = new FirestorePermissionError({
+            path: leaderboardRef.path,
+            operation: 'update',
+            requestResourceData: leaderboardUpdateData,
+          });
+          errorEmitter.emit('permission-error', permissionError);
+        }
+      );
+
+      toast({
+        title: 'Profile Updated',
+        description: 'Your profile has been successfully updated.',
+      });
+      setIsEditModalOpen(false);
+    } catch (error) {
+      console.error('Failed to update profile:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Update Failed',
+        description: 'Could not update your profile. Please try again.',
+      });
+    } finally {
+      setIsUpdating(false);
+    }
   };
 
   return (
@@ -90,12 +209,69 @@ export default function ProfilePage() {
                     {userProfile.name}
                   </h2>
                   <p className="text-muted-foreground">{userProfile.email}</p>
-                  <Button variant="outline" className="mt-4">
-                    Edit Profile
-                  </Button>
+                  <Dialog
+                    open={isEditModalOpen}
+                    onOpenChange={setIsEditModalOpen}
+                  >
+                    <DialogTrigger asChild>
+                      <Button variant="outline" className="mt-4">
+                        Edit Profile
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-[425px]">
+                      <DialogHeader>
+                        <DialogTitle>Edit Profile</DialogTitle>
+                        <DialogDescription>
+                          Make changes to your profile here. Click save when
+                          you're done.
+                        </DialogDescription>
+                      </DialogHeader>
+                      <Form {...form}>
+                        <form
+                          onSubmit={form.handleSubmit(onSubmit)}
+                          className="space-y-4 py-4"
+                        >
+                          <FormField
+                            control={form.control}
+                            name="name"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Name</FormLabel>
+                                <FormControl>
+                                  <Input placeholder="Your name" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={form.control}
+                            name="profileImage"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Profile Image URL</FormLabel>
+                                <FormControl>
+                                  <Input
+                                    placeholder="https://example.com/image.png"
+                                    {...field}
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <DialogFooter>
+                            <Button type="submit" disabled={isUpdating}>
+                              {isUpdating ? 'Saving...' : 'Save Changes'}
+                            </Button>
+                          </DialogFooter>
+                        </form>
+                      </Form>
+                    </DialogContent>
+                  </Dialog>
                 </>
               ) : (
-                 <p>No profile data found.</p>
+                <p>No profile data found.</p>
               )}
             </CardContent>
           </Card>
@@ -113,28 +289,30 @@ export default function ProfilePage() {
               <CardContent>
                 {isLoading ? (
                   <>
-                  <Skeleton className="h-7 w-20" />
-                  <Skeleton className="mt-1 h-3 w-12" />
+                    <Skeleton className="h-7 w-20" />
+                    <Skeleton className="mt-1 h-3 w-12" />
                   </>
                 ) : (
                   <>
-                  <div className="text-2xl font-bold">
-                    {userProfile?.totalPoints.toLocaleString() || 0}
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    Rank: #{userProfile?.rank || 'N/A'}
-                  </p>
+                    <div className="text-2xl font-bold">
+                      {userProfile?.totalPoints.toLocaleString() || 0}
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Rank: #{userProfile?.rank || 'N/A'}
+                    </p>
                   </>
                 )}
               </CardContent>
             </Card>
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Total Scans</CardTitle>
+                <CardTitle className="text-sm font-medium">
+                  Total Scans
+                </CardTitle>
                 <Scan className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-              {isLoading ? (
+                {isLoading ? (
                   <Skeleton className="h-7 w-12" />
                 ) : (
                   <div className="text-2xl font-bold">
