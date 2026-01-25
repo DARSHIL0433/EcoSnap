@@ -14,16 +14,18 @@ import { Star } from 'lucide-react';
 
 interface RecommendationsCardProps {
   recommendations: GetEcoFriendlyRecommendationsOutput;
+  title?: string;
 }
 
 export default function RecommendationsCard({
   recommendations,
+  title = 'Greener Alternatives',
 }: RecommendationsCardProps) {
   return (
     <Card className="glass-card">
       <CardHeader>
         <CardTitle className="font-headline text-3xl">
-          Greener Alternatives
+          {title}
         </CardTitle>
       </CardHeader>
       <CardContent>

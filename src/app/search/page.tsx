@@ -100,12 +100,14 @@ export default function SearchPage() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2 -m-1">
                         <SkeletonCard />
                         <SkeletonCard />
+                        <SkeletonCard />
+                        <SkeletonCard />
                     </div>
                 </CardContent>
             </Card>
           )}
 
-          {results && results.length > 0 && <RecommendationsCard recommendations={results} />}
+          {results && results.length > 0 && <RecommendationsCard recommendations={results} title="Search Results" />}
           
           {!isPending && !results && (
             <div className="mt-16 flex h-96 items-center justify-center rounded-2xl border-2 border-dashed border-border">
