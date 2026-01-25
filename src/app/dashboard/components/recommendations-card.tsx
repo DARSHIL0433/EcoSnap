@@ -35,7 +35,7 @@ export default function RecommendationsCard({
         >
           <CarouselContent>
             {recommendations.map((item, index) => (
-              <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/3">
+              <CarouselItem key={index} className="md:basis-1/2">
                 <div className="p-1">
                   <Card className="h-full">
                     <CardContent className="flex h-full flex-col items-center justify-between gap-4 p-4 text-center">

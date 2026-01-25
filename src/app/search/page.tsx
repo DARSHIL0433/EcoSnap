@@ -97,8 +97,7 @@ export default function SearchPage() {
                     <Skeleton className="h-8 w-1/3" />
                 </CardHeader>
                 <CardContent>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 -m-1">
-                        <SkeletonCard />
+                    <div className="grid grid-cols-1 md:grid-cols-2 -m-1">
                         <SkeletonCard />
                         <SkeletonCard />
                     </div>
