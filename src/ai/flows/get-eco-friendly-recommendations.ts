@@ -49,7 +49,7 @@ const GetEcoFriendlyRecommendationsOutputSchema = z.array(
             .describe('Direct link to the product on the platform.'),
         })
       )
-      .describe('A list of prices from one major shopping platform.'),
+      .describe('A list with one price comparison from a major online shopping platform.'),
   })
 );
 export type GetEcoFriendlyRecommendationsOutput = z.infer<
@@ -69,7 +69,7 @@ const prompt = ai.definePrompt({
   prompt: `You are an expert product search assistant. Your goal is to find a wide variety of real, purchasable products that accurately match the user's search query.
 
   Based on the following product description, find up to 10 matching products from the same category. For each product, you MUST provide:
-  - A real, public, high-quality image URL from a known domain like images.unsplash.com, picsum.photos, or a major retail site. The image must be relevant to the product. Do not use placeholder domains or broken links.
+  - A real, public, high-quality image URL. The image URL's hostname MUST be one of the following: 'images.unsplash.com', 'picsum.photos', 'm.media-amazon.com', 'images.ulta.com'. The image must be relevant to the product. Do not use placeholder domains or broken links.
   - The correct and full product name.
   - An estimated Eco Score (0-100) based on its category and materials.
   - A brief, factual description of the product (use the 'reason' field for this).
