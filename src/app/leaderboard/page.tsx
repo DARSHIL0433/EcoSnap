@@ -8,7 +8,7 @@ import {
 import { collection, query, orderBy } from 'firebase/firestore';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent } from '@/components/ui/card';
-import { Medal, Shield, Star, Zap } from 'lucide-react';
+import { Medal, Shield, Star, Trophy, Zap } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 
