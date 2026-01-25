@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from 'react';
 import {
-  getEcoFriendlyRecommendations,
   GetEcoFriendlyRecommendationsOutput,
 } from '@/ai/flows/get-eco-friendly-recommendations';
 import {
@@ -94,11 +93,8 @@ export default function ScanView() {
           }
 
 
-          if (analysisResult.productName) {
-            const recommendationsResult = await getEcoFriendlyRecommendations({
-              productDescription: `${analysisResult.productName} by ${analysisResult.brand}`,
-            });
-            setRecommendations(recommendationsResult);
+          if (analysisResult.recommendations) {
+            setRecommendations(analysisResult.recommendations);
           }
         } catch (error) {
           console.error('Analysis failed:', error);
@@ -126,7 +122,7 @@ export default function ScanView() {
           {!preview && (
             <div className="flex w-full flex-col items-center justify-center rounded-lg border-2 border-dashed border-border bg-card p-12 text-center">
               <UploadCloud className="mb-4 h-12 w-12 text-muted-foreground" />
-              <h3 className="mb-2 font-headline text-xl font-semibold">
+              <h3 className="font-headline text-xl font-semibold">
                 Upload Product Image
               </h3>
               <p className="mb-4 text-muted-foreground">
