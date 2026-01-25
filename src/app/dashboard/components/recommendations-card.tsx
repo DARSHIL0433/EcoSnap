@@ -28,12 +28,14 @@ export default function RecommendationsCard({
               <Card className="glass-card h-full transition-transform duration-300 hover:-translate-y-2 hover:shadow-2xl hover:shadow-primary/10">
                 <CardContent className="flex h-full flex-col items-center justify-between gap-4 p-4 text-center">
                   <div className="relative w-full aspect-square">
-                    <Image
-                      src={item.image}
-                      alt={item.name}
-                      fill
-                      className="rounded-xl object-cover"
-                    />
+                    {item.image && (
+                      <Image
+                        src={`/api/image-proxy?url=${encodeURIComponent(item.image)}`}
+                        alt={item.name}
+                        fill
+                        className="rounded-xl object-cover"
+                      />
+                    )}
                     <div className="absolute top-2 right-2 flex items-center gap-1 rounded-full bg-background/70 px-3 py-1 text-sm font-bold text-primary backdrop-blur-sm border border-primary/50">
                       <Star className="h-4 w-4" />
                       <span>{item.ecoScore}</span>
