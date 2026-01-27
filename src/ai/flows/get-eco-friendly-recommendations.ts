@@ -27,9 +27,7 @@ export type GetEcoFriendlyRecommendationsInput = z.infer<
 
 const GetEcoFriendlyRecommendationsOutputSchema = z.array(
   z.object({
-    image: z.string().describe(
-      "URL of a relevant, high-quality stock photo from 'images.unsplash.com' or 'picsum.photos' that represents the product."
-    ),
+    image: z.string().describe("URL of the product's image."),
     name: z.string().describe('Name of the product.'),
     ecoScore: z
       .number()
@@ -42,7 +40,7 @@ const GetEcoFriendlyRecommendationsOutputSchema = z.array(
         z.object({
           platform: z
             .string()
-            .describe('Name of the shopping platform (e.g., Amazon, Walmart, Flipkart, Myntra).'),
+            .describe('Name of the shopping platform (e.g., Amazon, Walmart).'),
           price: z
             .string()
             .describe('Price of the product on the platform (e.g., "$19.99").'),
@@ -53,7 +51,7 @@ const GetEcoFriendlyRecommendationsOutputSchema = z.array(
         })
       )
       .describe(
-        'A list of price comparisons from major online shopping platforms like Amazon, Walmart, Flipkart, and Myntra.'
+        'A list of price comparisons from one major online shopping platform.'
       ),
   })
 );
@@ -61,53 +59,40 @@ export type GetEcoFriendlyRecommendationsOutput = z.infer<
   typeof GetEcoFriendlyRecommendationsOutputSchema
 >;
 
-const searchShopping = ai.defineTool(
-  {
-    name: 'searchShopping',
-    description:
-      'Search for products on Google Shopping to find real, purchasable items. Use this to get product names, prices, links, and images.',
-    inputSchema: z.object({ query: z.string() }),
-    outputSchema: z.array(
-      z.object({
-        title: z.string(),
-        price: z.string(),
-        link: z.string().optional(),
-        thumbnail: z.string(),
-        source: z.string(),
-      })
-    ),
-  },
-  async ({ query }) => {
-    if (!process.env.SERPAPI_API_KEY) {
-      throw new Error('SERPAPI_API_KEY is not set in the environment.');
-    }
-    try {
-      const response = await getJson({
-        engine: 'google_shopping',
-        q: query,
-        api_key: process.env.SERPAPI_API_KEY,
-      });
+async function searchShopping(query: string) {
+  if (!process.env.SERPAPI_API_KEY) {
+    console.error('SERPAPI_API_KEY is not set.');
+    return [];
+  }
+  try {
+    const response = await getJson({
+      engine: 'google_shopping',
+      q: query,
+      api_key: process.env.SERPAPI_API_KEY,
+      num: '20', // Ask for more results
+    });
 
-      if (!response.shopping_results) {
-        return [];
-      }
-
-      return response.shopping_results
-        .slice(0, 5)
-        .map((item: any) => ({
-          title: item.title,
-          price: item.price,
-          link: item.link || item.product_link,
-          thumbnail: item.thumbnail,
-          source: item.source,
-        }));
-    } catch (e) {
-      console.error("SerpAPI search failed:", e);
-      // Return an empty array or throw, depending on desired error handling
+    if (!response.shopping_results) {
       return [];
     }
+
+    return response.shopping_results
+      .slice(0, 10) // Take the top 10
+      .map((item: any) => ({
+        title: item.title,
+        price: item.price,
+        link: item.link || item.product_link,
+        thumbnail: item.thumbnail,
+        source: item.source,
+      }))
+      .filter(
+        (item: any) => item.title && item.price && item.thumbnail && item.source
+      );
+  } catch (e) {
+    console.error('SerpAPI search failed:', e);
+    return [];
   }
-);
+}
 
 export async function getEcoFriendlyRecommendations(
   input: GetEcoFriendlyRecommendationsInput
@@ -115,22 +100,30 @@ export async function getEcoFriendlyRecommendations(
   return getEcoFriendlyRecommendationsFlow(input);
 }
 
+// Define a new schema for the prompt's input, which now includes the pre-fetched search results.
+const EcoPromptInputSchema = z.object({
+  productDescription: z.string(),
+  shoppingResults: z.string(), // This will be a JSON string of the search results.
+});
+
 const prompt = ai.definePrompt({
   name: 'ecoFriendlyRecommendationsPrompt',
-  input: { schema: GetEcoFriendlyRecommendationsInputSchema },
+  input: { schema: EcoPromptInputSchema },
   output: { schema: GetEcoFriendlyRecommendationsOutputSchema },
-  tools: [searchShopping],
-  prompt: `You are an expert product search assistant. Your goal is to find and present multiple eco-friendly alternatives based on the user's search.
+  // No tools needed. The AI's job is just data transformation.
+  prompt: `You are an expert product evaluator. Based on the user's search for "{{productDescription}}" and the provided JSON data of shopping results, your task is to reformat this data into the required output format.
 
-  Here is the process:
-  1.  Use the 'searchShopping' tool with a query for "eco-friendly {{{productDescription}}}". This will give you a list of different products from various online stores.
-  2.  For each product returned by the tool, create a single entry in the output. Do NOT try to group results for the same product from different stores. Treat each result from the tool as a separate recommendation.
-  3.  For each recommendation, provide an estimated Eco Score (0-100) and a brief 'reason' for why it's a good choice.
-  4.  Populate the 'priceComparisons' array with a **single entry**: the platform and price found in the search result. Use the 'source' field as the 'platform'.
-  5.  For the 'image' field, you MUST use a relevant, high-quality stock photo URL from 'images.unsplash.com' or 'picsum.photos'.
-  6.  It is critical that you only use information returned by the 'searchShopping' tool. If the tool returns no results, you must return an empty array. Return up to 5 recommendations.
-  
-  Product to search for: {{{productDescription}}}
+  For each product in the shopping results, you must:
+  1.  Use the product's 'title' as the 'name'.
+  2.  Use the product's 'thumbnail' URL as the 'image'. Do NOT search for a new image.
+  3.  Provide an estimated 'ecoScore' (a number from 0 to 100) based on the product title.
+  4.  Write a brief, one-sentence 'reason' explaining the potential eco-friendliness of the product.
+  5.  Create a 'priceComparisons' array with a single entry containing the 'source' as the 'platform', and the 'price' and 'link' from the shopping result.
+
+  If the shopping results data is empty, return an empty array.
+
+  Here are the shopping results:
+  {{{shoppingResults}}}
 `,
 });
 
@@ -140,8 +133,22 @@ const getEcoFriendlyRecommendationsFlow = ai.defineFlow(
     inputSchema: GetEcoFriendlyRecommendationsInputSchema,
     outputSchema: GetEcoFriendlyRecommendationsOutputSchema,
   },
-  async input => {
-    const { output } = await prompt(input);
-    return output!;
+  async (input) => {
+    // Step 1: Fetch the shopping results first.
+    const shoppingResults = await searchShopping(
+      `eco-friendly ${input.productDescription}`
+    );
+
+    if (shoppingResults.length === 0) {
+      return []; // If no results, stop here.
+    }
+
+    // Step 2: Pass the fetched data to the LLM for evaluation and formatting.
+    const { output } = await prompt({
+      productDescription: input.productDescription,
+      shoppingResults: JSON.stringify(shoppingResults, null, 2),
+    });
+
+    return output || [];
   }
 );
