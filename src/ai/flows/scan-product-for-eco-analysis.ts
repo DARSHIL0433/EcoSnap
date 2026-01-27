@@ -89,7 +89,15 @@ const scanProductForEcoAnalysisFlow = ai.defineFlow(
     outputSchema: ScanProductForEcoAnalysisOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
-    return output!;
+    try {
+      const {output} = await prompt(input);
+      if (!output) {
+        throw new Error('AI analysis returned no output.');
+      }
+      return output;
+    } catch (error) {
+      console.error('Error in scanProductForEcoAnalysisFlow:', error);
+      throw new Error('The product analysis service failed. Please try again later.');
+    }
   }
 );

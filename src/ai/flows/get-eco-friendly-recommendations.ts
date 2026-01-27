@@ -134,21 +134,27 @@ const getEcoFriendlyRecommendationsFlow = ai.defineFlow(
     outputSchema: GetEcoFriendlyRecommendationsOutputSchema,
   },
   async (input) => {
-    // Step 1: Fetch the shopping results first.
-    const shoppingResults = await searchShopping(
-      `eco-friendly ${input.productDescription}`
-    );
+    try {
+      // Step 1: Fetch the shopping results first.
+      const shoppingResults = await searchShopping(
+        `eco-friendly ${input.productDescription}`
+      );
 
-    if (shoppingResults.length === 0) {
-      return []; // If no results, stop here.
+      if (shoppingResults.length === 0) {
+        return []; // If no results, stop here.
+      }
+
+      // Step 2: Pass the fetched data to the LLM for evaluation and formatting.
+      const { output } = await prompt({
+        productDescription: input.productDescription,
+        shoppingResults: JSON.stringify(shoppingResults, null, 2),
+      });
+
+      return output || [];
+    } catch (error) {
+      console.error('Error in getEcoFriendlyRecommendationsFlow:', error);
+      // Throw a new, simple error to ensure it's serializable.
+      throw new Error('The recommendation service failed. Please try again later.');
     }
-
-    // Step 2: Pass the fetched data to the LLM for evaluation and formatting.
-    const { output } = await prompt({
-      productDescription: input.productDescription,
-      shoppingResults: JSON.stringify(shoppingResults, null, 2),
-    });
-
-    return output || [];
   }
 );
