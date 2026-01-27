@@ -30,7 +30,7 @@ export default function RecommendationsCard({
                   <div className="relative w-full aspect-square">
                     {item.image && (
                       <Image
-                        src={`/api/image-proxy?url=${encodeURIComponent(item.image)}`}
+                        src={item.image}
                         alt={item.name}
                         fill
                         className="rounded-xl object-cover"
@@ -51,21 +51,25 @@ export default function RecommendationsCard({
                     <h5 className="text-left text-sm font-semibold text-muted-foreground">
                       Price Comparison:
                     </h5>
-                    {item.priceComparisons && item.priceComparisons.map((comp, compIndex) => (
-                      comp.link && (
-                        <Button
-                          asChild
-                          key={compIndex}
-                          variant="secondary"
-                          className="w-full justify-between"
-                        >
-                          <Link href={comp.link} target="_blank" rel="noopener noreferrer">
-                            <span>{comp.platform}</span>
-                            <span className="font-bold">{comp.price}</span>
-                          </Link>
-                        </Button>
-                      )
-                    ))}
+                    {item.priceComparisons && item.priceComparisons.length > 0 ? (
+                      item.priceComparisons.map((comp, compIndex) => (
+                        comp.link && (
+                          <Button
+                            asChild
+                            key={compIndex}
+                            variant="secondary"
+                            className="w-full justify-between"
+                          >
+                            <Link href={comp.link} target="_blank" rel="noopener noreferrer">
+                              <span>{comp.platform}</span>
+                              <span className="font-bold">{comp.price}</span>
+                            </Link>
+                          </Button>
+                        )
+                      ))
+                    ) : (
+                      <p className="text-sm text-muted-foreground text-left">No prices found.</p>
+                    )}
                   </div>
                 </CardContent>
               </Card>
