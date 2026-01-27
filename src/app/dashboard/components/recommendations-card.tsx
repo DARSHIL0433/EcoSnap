@@ -22,7 +22,7 @@ export default function RecommendationsCard({
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {recommendations.map((item, index) => (
             <div key={index}>
               <Card className="glass-card h-full transition-transform duration-300 hover:-translate-y-2 hover:shadow-2xl hover:shadow-primary/10">
@@ -30,7 +30,7 @@ export default function RecommendationsCard({
                   <div className="relative w-full aspect-square">
                     {item.image && (
                       <Image
-                        src={item.image}
+                        src={`/api/image-proxy?url=${encodeURIComponent(item.image)}`}
                         alt={item.name}
                         fill
                         className="rounded-xl object-cover"
@@ -52,17 +52,19 @@ export default function RecommendationsCard({
                       Price Comparison:
                     </h5>
                     {item.priceComparisons && item.priceComparisons.map((comp, compIndex) => (
-                      <Button
-                        asChild
-                        key={compIndex}
-                        variant="secondary"
-                        className="w-full justify-between"
-                      >
-                        <Link href={comp.link} target="_blank" rel="noopener noreferrer">
-                          <span>{comp.platform}</span>
-                          <span className="font-bold">{comp.price}</span>
-                        </Link>
-                      </Button>
+                      comp.link && (
+                        <Button
+                          asChild
+                          key={compIndex}
+                          variant="secondary"
+                          className="w-full justify-between"
+                        >
+                          <Link href={comp.link} target="_blank" rel="noopener noreferrer">
+                            <span>{comp.platform}</span>
+                            <span className="font-bold">{comp.price}</span>
+                          </Link>
+                        </Button>
+                      )
                     ))}
                   </div>
                 </CardContent>

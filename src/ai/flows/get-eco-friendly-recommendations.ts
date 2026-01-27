@@ -13,7 +13,7 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import { z } from 'zod';
 import { getJson } from 'serpapi';
 
 const GetEcoFriendlyRecommendationsInputSchema = z.object({
@@ -48,6 +48,7 @@ const GetEcoFriendlyRecommendationsOutputSchema = z.array(
             .describe('Price of the product on the platform (e.g., "$19.99").'),
           link: z
             .string()
+            .optional()
             .describe('Direct link to the product on the platform.'),
         })
       )
@@ -70,7 +71,7 @@ const searchShopping = ai.defineTool(
       z.object({
         title: z.string(),
         price: z.string(),
-        link: z.string(),
+        link: z.string().optional(),
         thumbnail: z.string(),
         source: z.string(),
       })
@@ -92,12 +93,11 @@ const searchShopping = ai.defineTool(
       }
 
       return response.shopping_results
-        .filter((item: any) => item.link)
         .slice(0, 10)
         .map((item: any) => ({
           title: item.title,
           price: item.price,
-          link: item.link,
+          link: item.link || item.product_link,
           thumbnail: item.thumbnail,
           source: item.source,
         }));
@@ -126,7 +126,7 @@ const prompt = ai.definePrompt({
   2. From the tool's results, select up to 10 of the most relevant products.
   3. For each selected product, evaluate its potential eco-friendliness based on its name and category. Provide an estimated Eco Score (0-100).
   4. For the 'reason' field, provide a brief, factual description of the product based on the search results.
-  5. Format the output according to the schema. Use the 'thumbnail' from the search result for the 'image' field. Create a single-item array for 'priceComparisons' using the 'source' field for 'platform', and the 'price' and 'link' fields from the search result.
+  5. Format the output according to the schema. Use the 'thumbnail' from the search result for the 'image' field. Create a single-item array for 'priceComparisons' using the 'source' field for 'platform', and the 'price' and 'link' (if available) fields from the search result.
 
   It is critical that you only use information returned by the 'searchShopping' tool. Do not invent products, prices, or links. If the tool returns no results, you must return an empty array.
 
