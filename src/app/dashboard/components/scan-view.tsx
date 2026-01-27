@@ -5,15 +5,24 @@ import {
   scanProductForEcoAnalysis,
   ScanProductForEcoAnalysisOutput,
 } from '@/ai/flows/scan-product-for-eco-analysis';
+import {
+  getEcoFriendlyRecommendations,
+  GetEcoFriendlyRecommendationsOutput,
+} from '@/ai/flows/get-eco-friendly-recommendations';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { UploadCloud, Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import EcoAnalysisCard from './eco-analysis-card';
 import RecommendationsCard from './recommendations-card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useFirestore, useUser, errorEmitter, FirestorePermissionError } from '@/firebase';
+import {
+  useFirestore,
+  useUser,
+  errorEmitter,
+  FirestorePermissionError,
+} from '@/firebase';
 import { doc, increment, updateDoc } from 'firebase/firestore';
 
 const toBase64 = (file: File) =>
@@ -24,23 +33,63 @@ const toBase64 = (file: File) =>
     reader.onerror = (error) => reject(error);
   });
 
+const SkeletonCard = () => (
+    <div>
+        <Card className="glass-card h-full">
+            <CardContent className="flex h-full flex-col items-center justify-between gap-4 p-4 text-center">
+                <Skeleton className="aspect-square w-full rounded-xl" />
+                <div className="flex-1 w-full space-y-2">
+                    <Skeleton className="h-5 w-3/4 mx-auto" />
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-5/6 mx-auto" />
+                </div>
+                <Skeleton className="h-10 w-full rounded-lg" />
+            </CardContent>
+        </Card>
+    </div>
+)
+
 export default function ScanView() {
   const [isPending, startTransition] = useTransition();
+  const [isRecommendationsLoading, setRecommendationsLoading] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const [analysis, setAnalysis] =
     useState<ScanProductForEcoAnalysisOutput | null>(null);
-  
+  const [recommendations, setRecommendations] =
+    useState<GetEcoFriendlyRecommendationsOutput | null>(null);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { toast } = useToast();
   const { user } = useUser();
   const firestore = useFirestore();
 
+  const fetchRecommendations = async (productName: string) => {
+    setRecommendationsLoading(true);
+    try {
+      const result = await getEcoFriendlyRecommendations({
+        productDescription: productName,
+      });
+      setRecommendations(result);
+    } catch (error) {
+      console.error('Failed to fetch recommendations:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Could Not Get Alternatives',
+        description: 'The recommendation service may be temporarily unavailable.',
+      });
+      setRecommendations([]); // Set to empty array on failure
+    } finally {
+      setRecommendationsLoading(false);
+    }
+  };
+
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
       setPreview(URL.createObjectURL(file));
       setAnalysis(null);
+      setRecommendations(null);
 
       startTransition(async () => {
         try {
@@ -50,31 +99,35 @@ export default function ScanView() {
           });
           setAnalysis(analysisResult);
 
+          if (analysisResult.productName !== 'Analysis Failed') {
+            fetchRecommendations(analysisResult.productName);
+          } else {
+             setRecommendations([]);
+          }
+
           if (user && firestore) {
             const pointsEarned = 10 + Math.floor(analysisResult.ecoScore / 10);
-            
+
             const userRef = doc(firestore, 'users', user.uid);
             const userUpdateData = {
               id: user.uid,
               totalPoints: increment(pointsEarned),
-              totalScans: increment(1)
+              totalScans: increment(1),
             };
-            updateDoc(userRef, userUpdateData).catch(
-              async (serverError) => {
-                const permissionError = new FirestorePermissionError({
-                  path: userRef.path,
-                  operation: 'update',
-                  requestResourceData: userUpdateData,
-                });
-                errorEmitter.emit('permission-error', permissionError);
-              }
-            );
+            updateDoc(userRef, userUpdateData).catch(async (serverError) => {
+              const permissionError = new FirestorePermissionError({
+                path: userRef.path,
+                operation: 'update',
+                requestResourceData: userUpdateData,
+              });
+              errorEmitter.emit('permission-error', permissionError);
+            });
 
             const leaderboardRef = doc(firestore, 'leaderboard', user.uid);
             const leaderboardUpdateData = {
               userId: user.uid,
               points: increment(pointsEarned),
-              totalScans: increment(1)
+              totalScans: increment(1),
             };
             updateDoc(leaderboardRef, leaderboardUpdateData).catch(
               async (serverError) => {
@@ -92,7 +145,8 @@ export default function ScanView() {
           toast({
             variant: 'destructive',
             title: 'Analysis Failed',
-            description: 'Could not analyze the product image. Please try another one.',
+            description:
+              'Could not analyze the product image. Please try another one.',
           });
           setPreview(null);
         }
@@ -103,8 +157,9 @@ export default function ScanView() {
   const handleReset = () => {
     setPreview(null);
     setAnalysis(null);
+    setRecommendations(null);
     if (fileInputRef.current) {
-        fileInputRef.current.value = '';
+      fileInputRef.current.value = '';
     }
   };
 
@@ -148,15 +203,21 @@ export default function ScanView() {
               />
               {isPending && (
                 <div className="absolute inset-0 bg-background/70 backdrop-blur-sm flex flex-col items-center justify-center rounded-xl">
-                    <div className="relative w-full h-full overflow-hidden">
-                        <div className="absolute top-0 left-0 w-full h-1 bg-primary animate-scan-line rounded-full" />
-                    </div>
-                    <Loader2 className="w-8 h-8 text-primary animate-spin absolute" />
-                    <p className="absolute bottom-10 text-lg text-foreground font-medium">Analyzing...</p>
+                  <div className="relative w-full h-full overflow-hidden">
+                    <div className="absolute top-0 left-0 w-full h-1 bg-primary animate-scan-line rounded-full" />
+                  </div>
+                  <Loader2 className="w-8 h-8 text-primary animate-spin absolute" />
+                  <p className="absolute bottom-10 text-lg text-foreground font-medium">
+                    Analyzing...
+                  </p>
                 </div>
               )}
               <div className="absolute bottom-4">
-                <Button onClick={handleReset} variant="secondary" disabled={isPending}>
+                <Button
+                  onClick={handleReset}
+                  variant="secondary"
+                  disabled={isPending}
+                >
                   Scan Another Product
                 </Button>
               </div>
@@ -165,8 +226,8 @@ export default function ScanView() {
         </CardContent>
       </Card>
 
-      <div className='space-y-8'>
-        {isPending && (
+      <div className="space-y-8">
+        {isPending && !analysis && (
           <div className="space-y-8">
             <Card className="glass-card">
               <CardContent className="p-6">
@@ -180,33 +241,40 @@ export default function ScanView() {
                 </div>
               </CardContent>
             </Card>
-            <Card className="glass-card">
-              <CardContent className="p-6">
-                 <Skeleton className="h-8 w-1/2" />
-                 <div className="mt-4">
-                    <Skeleton className="h-72 w-full rounded-xl" />
-                 </div>
-              </CardContent>
-            </Card>
           </div>
         )}
 
         {analysis && (
-            <>
-              <EcoAnalysisCard analysis={analysis} />
-              {analysis.recommendations && analysis.recommendations.length > 0 && (
-                <div className="mt-8">
-                  <RecommendationsCard recommendations={analysis.recommendations} />
-                </div>
+          <>
+            <EcoAnalysisCard analysis={analysis} />
+            <div className="mt-8">
+              {isRecommendationsLoading ? (
+                <Card className="glass-card">
+                  <CardHeader>
+                    <Skeleton className="h-8 w-1/3" />
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                      {Array.from({ length: 4 }).map((_, i) => (
+                        <SkeletonCard key={i} />
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              ) : (
+                recommendations && (
+                  <RecommendationsCard recommendations={recommendations} />
+                )
               )}
-            </>
+            </div>
+          </>
         )}
         {!isPending && !analysis && (
-            <Card className="glass-card flex h-full items-center justify-center">
-                <div className="p-12 text-center text-muted-foreground">
-                    <p>Your eco-analysis will appear here.</p>
-                </div>
-            </Card>
+          <Card className="glass-card flex h-full items-center justify-center">
+            <div className="p-12 text-center text-muted-foreground">
+              <p>Your eco-analysis will appear here.</p>
+            </div>
+          </Card>
         )}
       </div>
     </div>
