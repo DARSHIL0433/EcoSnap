@@ -91,13 +91,16 @@ const searchShopping = ai.defineTool(
         return [];
       }
 
-      return response.shopping_results.slice(0, 10).map((item: any) => ({
-        title: item.title,
-        price: item.price,
-        link: item.link,
-        thumbnail: item.thumbnail,
-        source: item.source,
-      }));
+      return response.shopping_results
+        .filter((item: any) => item.link)
+        .slice(0, 10)
+        .map((item: any) => ({
+          title: item.title,
+          price: item.price,
+          link: item.link,
+          thumbnail: item.thumbnail,
+          source: item.source,
+        }));
     } catch (e) {
       console.error("SerpAPI search failed:", e);
       // Return an empty array or throw, depending on desired error handling
