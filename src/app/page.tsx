@@ -5,6 +5,7 @@ import { CheckCircle, Leaf, Recycle, ScanLine, Search, Trophy } from 'lucide-rea
 import Image from 'next/image';
 import Link from 'next/link';
 import { LandingHeader } from '@/components/landing-header';
+import { cn } from '@/lib/utils';
 
 function Logo() {
   return (
@@ -19,7 +20,7 @@ function Logo() {
 
 function Footer() {
   return (
-    <footer className="border-t border-white/10">
+    <footer className="border-t border-border">
       <div className="container flex flex-col items-center justify-center gap-4 py-8 md:h-24 md:flex-row md:py-0">
         <div className="flex flex-col items-center gap-4 px-8 md:flex-row md:gap-2 md:px-0">
           <Logo />

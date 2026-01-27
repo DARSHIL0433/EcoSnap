@@ -24,6 +24,7 @@ import {
 import { Separator } from './ui/separator';
 import { useAuth, useUser } from '@/firebase';
 import { Skeleton } from './ui/skeleton';
+import { ThemeToggle } from './theme-toggle';
 
 const menuItems = [
   {
@@ -93,6 +94,7 @@ export function MainSidebar() {
         </SidebarMenu>
       </SidebarContent>
       <SidebarFooter className="flex-col items-center gap-2 p-2">
+        <ThemeToggle />
         <Separator className="bg-border" />
           <SidebarMenu>
             <SidebarMenuItem>

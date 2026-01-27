@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Leaf } from 'lucide-react';
 import { useAuth, useUser } from '@/firebase';
 import { Button } from './ui/button';
+import { ThemeToggle } from './theme-toggle';
 
 function Logo() {
   return (
@@ -21,7 +22,7 @@ export function LandingHeader() {
   const auth = useAuth();
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-background/50 backdrop-blur-lg">
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-background/50 backdrop-blur-lg">
       <div className="container flex h-20 items-center">
         <Logo />
         <div className="flex flex-1 items-center justify-end space-x-2 md:space-x-4">
@@ -45,6 +46,7 @@ export function LandingHeader() {
                 </Button>
               </>
             )}
+            <ThemeToggle />
           </nav>
         </div>
       </div>
