@@ -93,7 +93,7 @@ const searchShopping = ai.defineTool(
       }
 
       return response.shopping_results
-        .slice(0, 20)
+        .slice(0, 5)
         .map((item: any) => ({
           title: item.title,
           price: item.price,
@@ -120,17 +120,16 @@ const prompt = ai.definePrompt({
   input: { schema: GetEcoFriendlyRecommendationsInputSchema },
   output: { schema: GetEcoFriendlyRecommendationsOutputSchema },
   tools: [searchShopping],
-  prompt: `You are an expert product search assistant. Your goal is to find eco-friendly alternatives that match the user's search query and present them with price comparisons.
+  prompt: `You are an expert product search assistant. Your goal is to find and present multiple eco-friendly alternatives based on the user's search.
 
   Here is the process:
-  1. First, use the 'searchShopping' tool with a broad query based on the user's product description. Search for "eco-friendly {{{productDescription}}}". This will give you a list of products from various online stores.
-  2. From the search results, identify 3-5 distinct eco-friendly products.
-  3. For each distinct product you've identified, group together all the different prices and sellers found in the single search result.
-  4. Populate the 'priceComparisons' array with these sellers and prices. Use the 'source' field from the search result as the 'platform'. Only include platforms like Amazon, Walmart, Flipkart, and Myntra.
-  5. For each product, also provide an estimated Eco Score (0-100) and a brief 'reason' for the recommendation.
-  6. For the 'image' field, you MUST use a relevant, high-quality stock photo URL from 'images.unsplash.com' or 'picsum.photos'.
-  7. It is critical that you only use information returned by the 'searchShopping' tool. Do not invent products, prices, or links. If the tool returns no results, you must return an empty array.
-
+  1.  Use the 'searchShopping' tool with a query for "eco-friendly {{{productDescription}}}". This will give you a list of different products from various online stores.
+  2.  For each product returned by the tool, create a single entry in the output. Do NOT try to group results for the same product from different stores. Treat each result from the tool as a separate recommendation.
+  3.  For each recommendation, provide an estimated Eco Score (0-100) and a brief 'reason' for why it's a good choice.
+  4.  Populate the 'priceComparisons' array with a **single entry**: the platform and price found in the search result. Use the 'source' field as the 'platform'.
+  5.  For the 'image' field, you MUST use a relevant, high-quality stock photo URL from 'images.unsplash.com' or 'picsum.photos'.
+  6.  It is critical that you only use information returned by the 'searchShopping' tool. If the tool returns no results, you must return an empty array. Return up to 5 recommendations.
+  
   Product to search for: {{{productDescription}}}
 `,
 });
