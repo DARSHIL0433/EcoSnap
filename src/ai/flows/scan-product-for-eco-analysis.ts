@@ -31,7 +31,7 @@ const ScanProductForEcoAnalysisOutputSchema = z.object({
   sustainabilityRating: z.string().describe("A rating of the product's overall sustainability."),
   recommendations: z.array(
     z.object({
-      image: z.string().describe('URL of the alternative product image. Must be a real, publicly accessible, and high-quality image URL from a known domain like images.unsplash.com or picsum.photos.'),
+      image: z.string().describe("URL of a relevant, high-quality stock photo from 'images.unsplash.com' or 'picsum.photos' that represents the alternative product."),
       name: z.string().describe('Name of the alternative product.'),
       ecoScore: z.number().describe('Eco Score of the alternative product (0-100).'),
       reason: z.string().describe('Why this product is a better eco-friendly choice.'),
@@ -71,7 +71,7 @@ const prompt = ai.definePrompt({
   - Sustainability Rating: A rating of the product's overall sustainability (e.g., excellent, good, fair, poor).
 
   After analyzing the product, suggest **one** more sustainable alternative product. For this alternative, include:
-  - An image URL (image). This must be a real, publicly accessible, and high-quality image URL. The image URL's hostname MUST be one of the following: 'images.unsplash.com', 'picsum.photos', 'm.media-amazon.com', 'images.ulta.com'. Ensure the image is relevant to the product. Do not use placeholder domains or broken links.
+  - An image URL (image). This must be a relevant, high-quality stock image URL from 'images.unsplash.com' or 'picsum.photos'. Do not use any other domains. Ensure the image is relevant to the product.
   - The product name (name).
   - An Eco Score (0-100) (ecoScore).
   - A brief reason why it is a better eco-friendly choice (reason).
