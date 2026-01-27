@@ -66,7 +66,7 @@ export function MainSidebar() {
   return (
     <Sidebar collapsible="icon" variant="floating" side="left" className="border-r-0">
       <SidebarHeader className="h-20 justify-center">
-        <Link href="/dashboard" className="flex items-center gap-2">
+        <Link href="/" className="flex items-center gap-2">
           <Leaf className="size-8 text-primary" />
           <span className="font-headline text-2xl font-bold text-foreground group-data-[collapsible=icon]:hidden">
             EcoSnap
