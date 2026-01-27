@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition, useRef } from 'react';
+import { useState, useTransition, useRef, useEffect } from 'react';
 import {
   scanProductForEcoAnalysis,
   ScanProductForEcoAnalysisOutput,
@@ -50,7 +50,7 @@ const SkeletonCard = () => (
 )
 
 export default function ScanView() {
-  const [isPending, startTransition] = useTransition();
+  const [isScanning, startScanTransition] = useTransition();
   const [isRecommendationsLoading, setRecommendationsLoading] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const [analysis, setAnalysis] =
@@ -66,6 +66,7 @@ export default function ScanView() {
 
   const fetchRecommendations = async (productName: string) => {
     setRecommendationsLoading(true);
+    setRecommendations(null);
     try {
       const result = await getEcoFriendlyRecommendations({
         productDescription: productName,
@@ -84,6 +85,16 @@ export default function ScanView() {
     }
   };
 
+  useEffect(() => {
+    if (analysis && analysis.productName !== 'Analysis Failed') {
+        fetchRecommendations(analysis.productName);
+    } else if (analysis) { // This handles the 'Analysis Failed' case
+        setRecommendations([]);
+    }
+    // This effect should only run when the analysis is complete.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [analysis]);
+
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
@@ -91,21 +102,17 @@ export default function ScanView() {
       setAnalysis(null);
       setRecommendations(null);
 
-      startTransition(async () => {
+      startScanTransition(async () => {
         try {
           const dataUri = await toBase64(file);
           const analysisResult = await scanProductForEcoAnalysis({
             photoDataUri: dataUri,
           });
-          setAnalysis(analysisResult);
+          
+          setAnalysis(analysisResult); // Trigger the useEffect for recommendations
 
-          if (analysisResult.productName !== 'Analysis Failed') {
-            fetchRecommendations(analysisResult.productName);
-          } else {
-             setRecommendations([]);
-          }
-
-          if (user && firestore) {
+          // Only update points if the analysis was successful and we have a user
+          if (analysisResult.productName !== 'Analysis Failed' && user && firestore) {
             const pointsEarned = 10 + Math.floor(analysisResult.ecoScore / 10);
 
             const userRef = doc(firestore, 'users', user.uid);
@@ -149,6 +156,7 @@ export default function ScanView() {
               'Could not analyze the product image. Please try another one.',
           });
           setPreview(null);
+          setAnalysis(null);
         }
       });
     }
@@ -162,6 +170,8 @@ export default function ScanView() {
       fileInputRef.current.value = '';
     }
   };
+  
+  const isPending = isScanning || isRecommendationsLoading;
 
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
@@ -186,7 +196,7 @@ export default function ScanView() {
                     className="sr-only"
                     accept="image/*"
                     onChange={handleFileChange}
-                    disabled={isPending}
+                    disabled={isScanning}
                   />
                 </label>
               </Button>
@@ -201,7 +211,7 @@ export default function ScanView() {
                 height={400}
                 className="rounded-xl object-contain"
               />
-              {isPending && (
+              {isScanning && (
                 <div className="absolute inset-0 bg-background/70 backdrop-blur-sm flex flex-col items-center justify-center rounded-xl">
                   <div className="relative w-full h-full overflow-hidden">
                     <div className="absolute top-0 left-0 w-full h-1 bg-primary animate-scan-line rounded-full" />
@@ -216,7 +226,7 @@ export default function ScanView() {
                 <Button
                   onClick={handleReset}
                   variant="secondary"
-                  disabled={isPending}
+                  disabled={isScanning}
                 >
                   Scan Another Product
                 </Button>
@@ -227,7 +237,7 @@ export default function ScanView() {
       </Card>
 
       <div className="space-y-8">
-        {isPending && !analysis && (
+        {isScanning && !analysis && (
           <div className="space-y-8">
             <Card className="glass-card">
               <CardContent className="p-6">
@@ -269,7 +279,7 @@ export default function ScanView() {
             </div>
           </>
         )}
-        {!isPending && !analysis && (
+        {!isScanning && !analysis && (
           <Card className="glass-card flex h-full items-center justify-center">
             <div className="p-12 text-center text-muted-foreground">
               <p>Your eco-analysis will appear here.</p>
