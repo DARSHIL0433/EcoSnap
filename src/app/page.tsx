@@ -1,11 +1,12 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { CheckCircle, Leaf, Recycle, ScanLine, Search, Trophy } from 'lucide-react';
+import { CheckCircle, Leaf, Recycle, ScanLine, Search, Trophy, Package, ShieldCheck } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { LandingHeader } from '@/components/landing-header';
 import { cn } from '@/lib/utils';
+import React from 'react';
 
 function Logo() {
   return (
@@ -33,9 +34,9 @@ function Footer() {
   );
 }
 
-function FloatingIcon({ icon: Icon, className }: { icon: React.ElementType, className?: string }) {
+function FloatingIcon({ icon: Icon, className, style }: { icon: React.ElementType, className?: string, style?: React.CSSProperties }) {
     return (
-        <div className={cn("absolute rounded-full glass-card p-3 animate-fade-in", className)}>
+        <div className={cn("absolute rounded-full glass-card p-3 animate-fade-in", className)} style={style}>
             <Icon className="h-6 w-6 text-primary" />
         </div>
     )
@@ -50,15 +51,25 @@ export default function Home() {
       <LandingHeader />
       <main className="flex-1">
         <section className="relative overflow-hidden">
-          <div className="container relative z-10 flex min-h-[calc(100vh-5rem)] flex-col items-center justify-center gap-6 text-center animate-fade-in-up">
-            <h1 className="font-headline text-4xl font-extrabold tracking-tight sm:text-6xl md:text-7xl lg:text-8xl">
-              Snap, Scan, Sustain.
-            </h1>
-            <p className="max-w-[700px] text-lg text-muted-foreground sm:text-xl">
-              Instantly analyze products for their eco-friendliness. Make
-              smarter, greener choices with every purchase.
-            </p>
-            <div className="flex gap-4">
+          <div className="container relative z-10 flex min-h-[calc(100vh-5rem)] flex-col items-center justify-center gap-6 text-center">
+            
+            <FloatingIcon icon={Recycle} className="top-[15%] left-[10%] hidden md:flex animate-float" style={{ animationDelay: '0s' }} />
+            <FloatingIcon icon={Leaf} className="top-[20%] right-[12%] hidden md:flex animate-float" style={{ animationDelay: '1s' }} />
+            <FloatingIcon icon={Package} className="bottom-[25%] left-[20%] hidden md:flex animate-float" style={{ animationDelay: '2s' }} />
+            <FloatingIcon icon={ShieldCheck} className="bottom-[20%] right-[18%] hidden md:flex animate-float" style={{ animationDelay: '3s' }} />
+
+            <div className="animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
+              <h1 className="font-headline text-4xl font-extrabold tracking-tight sm:text-6xl md:text-7xl lg:text-8xl">
+                Snap, Scan, Sustain.
+              </h1>
+            </div>
+            <div className="animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
+              <p className="max-w-[700px] text-lg text-muted-foreground sm:text-xl">
+                Instantly analyze products for their eco-friendliness. Make
+                smarter, greener choices with every purchase.
+              </p>
+            </div>
+            <div className="flex gap-4 animate-fade-in-up" style={{ animationDelay: '0.6s' }}>
               <Button asChild size="lg" className="button-glow">
                 <Link href="/login">Start Scanning Now</Link>
               </Button>
@@ -73,7 +84,7 @@ export default function Home() {
                 src={heroImage.imageUrl}
                 alt={heroImage.description}
                 fill
-                className="object-cover opacity-20"
+                className="object-cover opacity-10 dark:opacity-20"
                 data-ai-hint={heroImage.imageHint}
                 priority
                 />
