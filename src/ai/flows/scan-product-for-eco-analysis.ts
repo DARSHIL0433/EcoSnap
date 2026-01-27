@@ -70,12 +70,26 @@ const scanProductForEcoAnalysisFlow = ai.defineFlow(
     try {
       const {output} = await prompt(input);
       if (!output) {
+        // This case handles a null/undefined response from the AI.
         throw new Error('AI analysis returned no output.');
       }
       return output;
     } catch (error) {
       console.error('Error in scanProductForEcoAnalysisFlow:', error);
-      throw new Error('The product analysis service failed. Please try again later.');
+      // Instead of throwing an error that crashes the server action,
+      // return a fallback object that the UI can gracefully handle.
+      const fallbackOutput: ScanProductForEcoAnalysisOutput = {
+        productName: 'Analysis Failed',
+        brand: 'Service Unavailable',
+        packagingType: 'N/A',
+        carbonFootprintEstimate: 'N/A',
+        ecoScore: 0,
+        recyclabilityLevel: 'N/A',
+        ingredientsSafety: 'N/A',
+        sustainabilityRating:
+          'The AI service is currently overloaded. Please try again in a few moments.',
+      };
+      return fallbackOutput;
     }
   }
 );
