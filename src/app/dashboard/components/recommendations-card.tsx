@@ -30,7 +30,7 @@ export default function RecommendationsCard({
                   <div className="relative w-full aspect-square">
                     {item.image && (
                       <Image
-                        src={item.image}
+                        src={`/api/image-proxy?url=${encodeURIComponent(item.image)}`}
                         alt={item.name}
                         fill
                         className="rounded-xl object-cover"
