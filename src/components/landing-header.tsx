@@ -5,6 +5,8 @@ import { useAuth, useUser } from '@/firebase';
 import { Button } from './ui/button';
 import { Leaf } from 'lucide-react';
 import { Skeleton } from './ui/skeleton';
+import { ThemeToggle } from './theme-toggle';
+import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 
 function Logo() {
   return (
@@ -28,6 +30,15 @@ const NavLink = ({ href, children }: { href: string; children: React.ReactNode }
     </Link>
 );
 
+const getInitials = (name: string | null | undefined) => {
+    if (!name) return 'U';
+    const names = name.split(' ');
+    if (names.length > 1) {
+      return `${names[0][0]}${names[names.length - 1][0]}`;
+    }
+    return name[0];
+};
+
 
 export function LandingHeader() {
   const { user, isUserLoading } = useUser();
@@ -44,13 +55,17 @@ export function LandingHeader() {
           <NavLink href="/search">Search</NavLink>
           <NavLink href="/leaderboard">Leaderboard</NavLink>
         </nav>
-        <div className="flex w-1/3 items-center justify-end">
+        <div className="flex w-1/3 items-center justify-end gap-4">
+          <ThemeToggle />
           {isUserLoading ? (
-             <Skeleton className="h-9 w-36 rounded-full" />
+             <Skeleton className="h-9 w-9 rounded-full" />
           ) : user ? (
-            <Button asChild size="sm" className="rounded-full" variant="secondary">
-              <Link href="/profile">Profile</Link>
-            </Button>
+            <Link href="/profile">
+              <Avatar className="h-9 w-9 border-2 border-transparent transition-colors hover:border-primary">
+                <AvatarImage src={user.photoURL ?? undefined} alt={user.displayName ?? 'user'} />
+                <AvatarFallback>{getInitials(user.displayName)}</AvatarFallback>
+              </Avatar>
+            </Link>
           ) : (
             <Button asChild variant="outline" size="sm" className="rounded-full uppercase tracking-widest text-xs">
               <Link href="/login">Join Movement</Link>
