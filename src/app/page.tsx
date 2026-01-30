@@ -63,7 +63,7 @@ const Footer = () => (
 );
 
 const StatCard = ({ value, label }: { value: string; label: string }) => (
-  <div className="rounded-2xl bg-card p-6 text-center shadow-sm">
+  <div className="rounded-2xl bg-card p-6 text-center shadow-sm transition-transform duration-300 hover:-translate-y-1 hover:shadow-lg">
     <p className="font-headline text-4xl font-bold text-foreground">{value}</p>
     <p className="text-xs uppercase tracking-wider text-muted-foreground">{label}</p>
   </div>
