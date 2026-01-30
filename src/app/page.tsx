@@ -1,3 +1,4 @@
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ArrowRight, Globe, MessageSquare, TrendingUp, Users } from 'lucide-react';
@@ -54,6 +55,7 @@ const Footer = () => (
       <div className="border-t border-border py-4">
         <div className="container flex items-center justify-between">
             <p className="text-xs text-muted-foreground">&copy; {new Date().getFullYear()} EcoSnap Global Impact Collective</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">MADE BY DARSHIL DESAI</p>
             <div className="flex gap-4">
                 {/* Social links can go here */}
             </div>
