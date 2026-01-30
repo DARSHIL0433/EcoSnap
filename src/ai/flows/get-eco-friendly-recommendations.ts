@@ -126,7 +126,7 @@ const prompt = ai.definePrompt({
   2.  Use the product's 'thumbnail' URL as the 'image'. Do NOT search for a new image.
   3.  Provide an estimated 'ecoScore' (a number from 0 to 100) based on the product title.
   4.  Write a brief, one-sentence 'reason' explaining the potential eco-friendliness of the product.
-  5.  Create a 'priceComparisons' array with a single entry containing the 'source' as the 'platform', and use the 'price' from the shopping result directly, without any changes.
+  5.  Create a 'priceComparisons' array with a single entry containing the 'source' as the 'platform'. Use the 'price' from the shopping result. It is CRITICAL that you preserve the Indian Rupee symbol '₹' in the price string exactly as it is provided.
 
   If the shopping results data is empty, return an empty array.
 
@@ -158,6 +158,19 @@ const getEcoFriendlyRecommendationsFlow = ai.defineFlow(
         shoppingResults: JSON.stringify(shoppingResults, null, 2),
       });
 
+      // Post-process to ensure the Rupee symbol is present, just in case the AI missed it.
+      if (output) {
+        output.forEach(item => {
+            if (item.priceComparisons) {
+                item.priceComparisons.forEach(comp => {
+                    if (comp.price && !comp.price.startsWith('₹')) {
+                        comp.price = `₹${comp.price.trim()}`;
+                    }
+                });
+            }
+        });
+      }
+      
       // The AI might return null or an empty array, which is valid.
       return output || [];
     } catch (error) {
