@@ -23,7 +23,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
-import { Sheet, SheetContent, SheetTrigger, SheetClose } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetTrigger, SheetClose, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
+import { Separator } from './ui/separator';
 
 const navItems = [
   { href: '/dashboard', label: 'Scan' },
@@ -140,6 +141,10 @@ export function MainSidebar() {
                 </Button>
               </SheetTrigger>
               <SheetContent side="left" className="w-[80%]">
+                <SheetHeader className="sr-only">
+                    <SheetTitle>Menu</SheetTitle>
+                    <SheetDescription>Mobile navigation menu</SheetDescription>
+                </SheetHeader>
                 <div className="flex flex-col gap-6 py-8">
                     {navItems.map(item => (
                         <SheetClose asChild key={item.href}>

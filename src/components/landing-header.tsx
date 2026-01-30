@@ -8,7 +8,7 @@ import { Leaf, Menu } from 'lucide-react';
 import { Skeleton } from './ui/skeleton';
 import { ThemeToggle } from './theme-toggle';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
-import { Sheet, SheetContent, SheetTrigger, SheetClose } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetTrigger, SheetClose, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 import { usePathname } from 'next/navigation';
 
@@ -94,6 +94,10 @@ export function LandingHeader() {
                 </Button>
               </SheetTrigger>
               <SheetContent side="left" className="w-[80%]">
+                <SheetHeader className="sr-only">
+                    <SheetTitle>Menu</SheetTitle>
+                    <SheetDescription>Mobile navigation menu</SheetDescription>
+                </SheetHeader>
                 <div className="flex flex-col gap-6 py-8">
                     {navItems.map(item => (
                         <SheetClose asChild key={item.href}>

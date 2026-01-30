@@ -31,7 +31,7 @@ import { Leaf, Loader2, ArrowRight, Globe, Menu } from 'lucide-react';
 import Link from 'next/link';
 import { FirebaseError } from 'firebase/app';
 import { doc, setDoc } from 'firebase/firestore';
-import { Sheet, SheetContent, SheetTrigger, SheetClose } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetTrigger, SheetClose, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 
 const signUpSchema = z.object({
@@ -87,6 +87,10 @@ const LoginHeader = () => {
                         </Button>
                     </SheetTrigger>
                     <SheetContent side="left">
+                        <SheetHeader className="sr-only">
+                            <SheetTitle>Menu</SheetTitle>
+                            <SheetDescription>Mobile navigation menu</SheetDescription>
+                        </SheetHeader>
                         <div className="flex flex-col gap-4 py-8">
                         {navLinks.map(link => (
                             <SheetClose asChild key={link.href}>
