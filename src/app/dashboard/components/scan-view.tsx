@@ -302,6 +302,7 @@ export default function ScanView() {
   const showInitialView = mode === 'idle' && !preview && !analysis;
   const showCameraView = mode === 'camera' && !preview;
   const showResultsView = !!(preview || analysis);
+  const scanButtonText = scanType === 'live' ? 'Tap to Scan' : 'Tap to Upload';
 
   return (
     <div className="w-full">
@@ -318,7 +319,10 @@ export default function ScanView() {
                 </Button>
                 <Button
                     variant={scanType === 'upload' ? 'default' : 'ghost'}
-                    onClick={() => setScanType('upload')}
+                    onClick={() => {
+                        setScanType('upload');
+                        fileInputRef.current?.click();
+                    }}
                     className="rounded-full px-6"
                 >
                     <Upload className="mr-2 h-4 w-4" />
@@ -351,7 +355,7 @@ export default function ScanView() {
 
                   </button>
                  <p className="font-semibold uppercase tracking-widest text-muted-foreground z-10">
-                    Tap to Scan
+                    {scanButtonText}
                 </p>
             </div>
             
