@@ -4,33 +4,33 @@
 
 @layer base {
   :root {
-    --background: 0 0% 98%;
-    --foreground: 0 3% 16%;
+    --background: 220 20% 98%;
+    --foreground: 220 10% 15%;
  
-    --card: 0 0% 100%;
-    --card-foreground: 0 3% 16%;
+    --card: 220 20% 100%;
+    --card-foreground: 220 10% 15%;
  
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 3% 16%;
+    --popover: 220 20% 100%;
+    --popover-foreground: 220 10% 15%;
  
-    --primary: 148 25% 50%;
-    --primary-foreground: 0 0% 98%;
+    --primary: 148 75% 38%;
+    --primary-foreground: 148 25% 98%;
  
-    --secondary: 0 0% 94%;
-    --secondary-foreground: 0 3% 16%;
+    --secondary: 220 15% 94%;
+    --secondary-foreground: 220 10% 25%;
  
-    --muted: 0 0% 94%;
-    --muted-foreground: 0 3% 40%;
+    --muted: 220 15% 94%;
+    --muted-foreground: 220 10% 45%;
  
-    --accent: 0 0% 94%;
-    --accent-foreground: 0 3% 16%;
+    --accent: 220 15% 94%;
+    --accent-foreground: 220 10% 25%;
  
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
  
-    --border: 0 3% 88%;
-    --input: 0 3% 88%;
-    --ring: 148 25% 50%;
+    --border: 220 15% 88%;
+    --input: 220 15% 88%;
+    --ring: 148 75% 38%;
  
     --radius: 0.75rem;
   }
@@ -96,8 +96,13 @@
   }
 
   .animate-scan-line {
-    animation: scan 2.5s ease-in-out infinite;
+    animation: scan 3s ease-in-out infinite;
     box-shadow: 0 0 10px 2px hsl(var(--primary)), 0 0 20px 5px hsl(var(--primary) / 0.5);
+    transform: translateY(-50%);
+  }
+
+  .animate-scanner-corner-pulse {
+    animation: scanner-corner-pulse 1.5s ease-in-out infinite;
   }
 
   .reveal-loader-panel {
@@ -140,8 +145,29 @@
 }
 
 @keyframes scan {
-  0% { transform: translateY(-105%); }
-  100% { transform: translateY(105%); }
+  0% {
+    top: 0;
+    opacity: 0.8;
+  }
+  50% {
+    top: 100%;
+    opacity: 1;
+  }
+  100% {
+    top: 0;
+    opacity: 0.8;
+  }
+}
+
+@keyframes scanner-corner-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
 }
 
 @keyframes fade-in-up {

@@ -11,7 +11,7 @@ import {
 } from '@/ai/flows/get-eco-friendly-recommendations';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Upload, Loader2, Camera, ScanLine } from 'lucide-react';
+import { Upload, Loader2, Camera } from 'lucide-react';
 import Image from 'next/image';
 import EcoAnalysisCard from './eco-analysis-card';
 import RecommendationsCard from './recommendations-card';
@@ -301,7 +301,7 @@ export default function ScanView() {
       fileInputRef.current.value = '';
     }
   };
-  
+
   const handleUploadClick = () => {
     setScanType('upload');
     fileInputRef.current?.click();
@@ -452,9 +452,15 @@ export default function ScanView() {
                   className="rounded-xl object-contain"
                 />
                 {isScanning && (
-                  <div className="absolute inset-0 bg-background/70 backdrop-blur-sm flex flex-col items-center justify-center rounded-xl">
-                    <div className="relative w-full h-full overflow-hidden">
-                      <div className="absolute top-0 left-0 w-full h-1 bg-primary animate-scan-line rounded-full" />
+                  <div className="absolute inset-0 bg-background/70 backdrop-blur-sm flex flex-col items-center justify-center rounded-xl overflow-hidden">
+                    {/* Corner brackets */}
+                    <div className="animate-scanner-corner-pulse absolute top-4 left-4 h-8 w-8 rounded-tl-lg border-t-2 border-l-2 border-primary" />
+                    <div className="animate-scanner-corner-pulse absolute top-4 right-4 h-8 w-8 rounded-tr-lg border-t-2 border-r-2 border-primary" />
+                    <div className="animate-scanner-corner-pulse absolute bottom-4 left-4 h-8 w-8 rounded-bl-lg border-b-2 border-l-2 border-primary" />
+                    <div className="animate-scanner-corner-pulse absolute bottom-4 right-4 h-8 w-8 rounded-br-lg border-b-2 border-r-2 border-primary" />
+
+                    <div className="relative w-full h-full">
+                      <div className="absolute left-0 w-full h-1 bg-primary animate-scan-line rounded-full" />
                     </div>
                     <Loader2 className="w-8 h-8 text-primary animate-spin absolute" />
                     <p className="absolute bottom-10 text-lg text-foreground font-medium">
@@ -476,9 +482,11 @@ export default function ScanView() {
             {isScanning && !analysis && (
               <div className="space-y-8">
                 <Card className="glass-card">
-                  <CardContent className="p-6">
+                  <CardHeader>
                     <Skeleton className="h-8 w-3/4" />
                     <Skeleton className="mt-2 h-4 w-1/2" />
+                  </CardHeader>
+                  <CardContent className="p-6 pt-0">
                     <div className="mt-6 grid grid-cols-2 gap-4">
                       <Skeleton className="h-16 w-full rounded-xl" />
                       <Skeleton className="h-16 w-full rounded-xl" />
