@@ -80,13 +80,19 @@ async function searchShopping(query: string) {
 
     return response.shopping_results
       .slice(0, 10) // Take the top 10
-      .map((item: any) => ({
-        title: item.title,
-        price: item.price,
-        link: item.link || item.product_link,
-        thumbnail: item.thumbnail,
-        source: item.source,
-      }))
+      .map((item: any) => {
+        let price = item.price || '';
+        if (price && !price.includes('₹')) {
+          price = `₹${price.trim()}`;
+        }
+        return {
+          title: item.title,
+          price: price,
+          link: item.link || item.product_link,
+          thumbnail: item.thumbnail,
+          source: item.source,
+        };
+      })
       .filter(
         (item: any) => item.title && item.price && item.thumbnail && item.source
       );
@@ -120,7 +126,7 @@ const prompt = ai.definePrompt({
   2.  Use the product's 'thumbnail' URL as the 'image'. Do NOT search for a new image.
   3.  Provide an estimated 'ecoScore' (a number from 0 to 100) based on the product title.
   4.  Write a brief, one-sentence 'reason' explaining the potential eco-friendliness of the product.
-  5.  Create a 'priceComparisons' array with a single entry containing the 'source' as the 'platform', and the 'price' from the shopping result. Ensure the price is formatted correctly for Indian Rupees (INR), including the '₹' symbol if it is not already present.
+  5.  Create a 'priceComparisons' array with a single entry containing the 'source' as the 'platform', and use the 'price' from the shopping result directly, without any changes.
 
   If the shopping results data is empty, return an empty array.
 
