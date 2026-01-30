@@ -11,7 +11,7 @@ import {
 } from '@/ai/flows/get-eco-friendly-recommendations';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { UploadCloud, Loader2, Camera, ScanLine, Flower2 } from 'lucide-react';
+import { Upload, Loader2, Camera, ScanLine } from 'lucide-react';
 import Image from 'next/image';
 import EcoAnalysisCard from './eco-analysis-card';
 import RecommendationsCard from './recommendations-card';
@@ -31,7 +31,6 @@ import {
   updateDoc,
 } from 'firebase/firestore';
 import { RecentScansList } from './recent-scans-list';
-import { cn } from '@/lib/utils';
 import { Card } from '@/components/ui/card';
 
 const toBase64 = (file: File) =>
@@ -67,7 +66,9 @@ export default function ScanView() {
   const [recommendations, setRecommendations] =
     useState<GetEcoFriendlyRecommendationsOutput | null>(null);
 
-  const [mode, setMode] = useState<'idle' | 'upload' | 'camera'>('idle');
+  const [mode, setMode] = useState<'idle' | 'camera'>('idle');
+  const [scanType, setScanType] = useState<'live' | 'upload'>('live');
+
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(
     null
   );
@@ -272,6 +273,20 @@ export default function ScanView() {
     }
   };
 
+  const handleScanTrigger = () => {
+    if (scanType === 'live') {
+      if(navigator.mediaDevices && 'getUserMedia' in navigator.mediaDevices){
+          setMode('camera');
+      } else {
+          toast({ variant: 'destructive', title: 'Camera not supported', description: 'Please try uploading an image instead.'});
+          setScanType('upload');
+      }
+    } else {
+      fileInputRef.current?.click();
+    }
+  }
+
+
   const handleReset = () => {
     stopCamera();
     setPreview(null);
@@ -286,34 +301,60 @@ export default function ScanView() {
   const isPending = isScanning || isRecommendationsLoading;
   const showInitialView = mode === 'idle' && !preview && !analysis;
   const showCameraView = mode === 'camera' && !preview;
-  const showUploadView = mode === 'upload' && !preview;
   const showResultsView = !!(preview || analysis);
-
-  const triggerScan = () => {
-    if(navigator.mediaDevices && 'getUserMedia' in navigator.mediaDevices){
-        setMode('camera');
-    } else {
-        setMode('upload');
-    }
-  }
 
   return (
     <div className="w-full">
       {showInitialView && (
-        <div className="flex flex-col items-center gap-12">
-            <div className="relative flex items-center justify-center">
-                <div className="absolute w-96 h-48 border-b-0 border-2 border-dashed border-border rounded-t-full top-0" />
-                <Flower2 className="absolute -right-40 top-8 h-12 w-12 text-muted-foreground/50" />
-                 <button
-                    onClick={triggerScan}
-                    className="group relative z-10 flex h-48 w-48 flex-col items-center justify-center rounded-full bg-primary text-primary-foreground shadow-2xl shadow-primary/30 transition-transform hover:scale-105"
-                  >
-                    <ScanLine className="h-16 w-16 transition-transform group-hover:-translate-y-1" />
-                    <span className="mt-2 font-semibold uppercase tracking-widest transition-transform group-hover:translate-y-1">
-                      Tap to Scan
-                    </span>
-                  </button>
+        <div className="flex flex-col items-center gap-10">
+            <div className="flex items-center gap-2 rounded-full bg-secondary p-1">
+                <Button
+                    variant={scanType === 'live' ? 'default' : 'ghost'}
+                    onClick={() => setScanType('live')}
+                    className="rounded-full px-6"
+                >
+                    <Camera className="mr-2 h-4 w-4" />
+                    Scan Live
+                </Button>
+                <Button
+                    variant={scanType === 'upload' ? 'default' : 'ghost'}
+                    onClick={() => setScanType('upload')}
+                    className="rounded-full px-6"
+                >
+                    <Upload className="mr-2 h-4 w-4" />
+                    Upload Image
+                </Button>
+                <input
+                    id="file-upload"
+                    type="file"
+                    ref={fileInputRef}
+                    className="sr-only"
+                    accept="image/*"
+                    onChange={handleFileChange}
+                    disabled={isScanning}
+                />
             </div>
+            
+            <div className="relative flex flex-col items-center justify-center gap-4">
+                <div className="absolute w-[350px] h-[350px] border rounded-full border-gray-200" />
+                <div className="absolute w-[450px] h-[450px] border rounded-full border-gray-200" />
+                 <button
+                    onClick={handleScanTrigger}
+                    className="group relative z-10 flex h-48 w-48 flex-col items-center justify-center rounded-full bg-primary/90 text-primary-foreground shadow-2xl shadow-primary/30 transition-transform hover:scale-105 border-8 border-white"
+                  >
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-white">
+                        <path d="M3 7V4C3 3.44772 3.44772 3 4 3H7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                        <path d="M17 3H20C20.5523 3 21 3.44772 21 4V7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                        <path d="M21 17V20C21 20.5523 20.5523 21 20 21H17" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                        <path d="M7 21H4C3.44772 21 3 20.5523 3 20V17" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+
+                  </button>
+                 <p className="font-semibold uppercase tracking-widest text-muted-foreground z-10">
+                    Tap to Scan
+                </p>
+            </div>
+            
           <RecentScansList />
         </div>
       )}
@@ -357,37 +398,6 @@ export default function ScanView() {
                     </div>
                     </>
                 )}
-            </div>
-        </div>
-      )}
-
-      {showUploadView && (
-        <div className="w-full max-w-2xl mx-auto">
-            <div className="flex w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-white/5 p-12 text-center">
-              <UploadCloud className="mb-4 h-12 w-12 text-muted-foreground" />
-              <h3 className="font-headline text-xl font-semibold">
-                Upload Product Image
-              </h3>
-              <p className="mb-4 text-muted-foreground">
-                Drag and drop or click to upload an image to scan.
-              </p>
-              <div className="flex flex-col items-center gap-2">
-                <Button asChild className="button-glow">
-                  <label htmlFor="file-upload">
-                    Browse Files
-                    <input
-                      id="file-upload"
-                      type="file"
-                      ref={fileInputRef}
-                      className="sr-only"
-                      accept="image/*"
-                      onChange={handleFileChange}
-                      disabled={isScanning}
-                    />
-                  </label>
-                </Button>
-                <Button variant="link" onClick={handleReset}>Cancel</Button>
-              </div>
             </div>
         </div>
       )}
