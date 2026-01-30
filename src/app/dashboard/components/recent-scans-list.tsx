@@ -4,7 +4,7 @@ import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebas
 import { collection, query, orderBy, limit } from 'firebase/firestore';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Bottle, Coffee, Milk, Leaf, ChevronRight, Package, Link2 } from 'lucide-react';
+import { GlassWater, Coffee, Milk, Leaf, ChevronRight, Package } from 'lucide-react';
 import Link from 'next/link';
 import { formatDistanceToNow } from 'date-fns';
 import { cn } from '@/lib/utils';
@@ -22,7 +22,7 @@ interface ScanHistory {
 // Function to get a relevant icon
 const getProductIcon = (productName: string) => {
     const name = productName.toLowerCase();
-    if (name.includes('water') || name.includes('soda') || name.includes('juice') || name.includes('bottle')) return <Bottle className="size-6 text-muted-foreground" />;
+    if (name.includes('water') || name.includes('soda') || name.includes('juice') || name.includes('bottle')) return <GlassWater className="size-6 text-muted-foreground" />;
     if (name.includes('coffee') || name.includes('tea') || name.includes('roast')) return <Coffee className="size-6 text-muted-foreground" />;
     if (name.includes('milk') || name.includes('yogurt')) return <Milk className="size-6 text-muted-foreground" />;
     if (name.includes('organic') || name.includes('plant')) return <Leaf className="size-6 text-muted-foreground" />;
