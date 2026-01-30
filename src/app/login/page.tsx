@@ -5,19 +5,6 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from '@/components/ui/tabs';
-import {
   Form,
   FormControl,
   FormField,
@@ -27,28 +14,31 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
 import {
   useAuth,
   useUser,
   initiateEmailSignIn,
   initiateEmailSignUp,
-  initiateAnonymousSignIn,
   useFirestore,
   errorEmitter,
   FirestorePermissionError,
 } from '@/firebase';
 import { useRouter } from 'next/navigation';
-import { Leaf, Loader2 } from 'lucide-react';
+import { Leaf, Loader2, ArrowRight, Globe } from 'lucide-react';
 import Link from 'next/link';
 import { FirebaseError } from 'firebase/app';
 import { doc, setDoc } from 'firebase/firestore';
 
 const signUpSchema = z.object({
+  firstName: z.string().min(1, { message: 'First name is required.' }),
+  lastName: z.string().min(1, { message: 'Last name is required.' }),
   email: z.string().email({ message: 'Invalid email address.' }),
   password: z
     .string()
-    .min(6, { message: 'Password must be at least 6 characters.' }),
+    .min(8, { message: 'Password must be at least 8 characters.' }),
 });
 
 const signInSchema = z.object({
@@ -56,19 +46,46 @@ const signInSchema = z.object({
   password: z.string().min(1, { message: 'Password is required.' }),
 });
 
-function Logo() {
-  return (
-    <Link href="/" className="flex items-center gap-2 mb-8">
-      <Leaf className="h-8 w-8 text-primary" />
-      <span className="font-headline text-3xl font-bold text-foreground">
-        EcoSnap
-      </span>
-    </Link>
-  );
-}
+const LoginHeader = () => (
+  <header className="container py-6">
+    <div className="flex items-center justify-between">
+      <Link href="/" className="flex items-center gap-2">
+        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-inner">
+          <Leaf className="h-6 w-6 text-primary" />
+        </div>
+        <span className="font-headline text-2xl font-bold text-foreground">
+          EcoSnap
+        </span>
+      </Link>
+      <nav className="hidden items-center space-x-6 rounded-full bg-white px-6 py-2 text-sm font-medium text-muted-foreground shadow-inner md:flex">
+        <Link href="/dashboard" className="hover:text-foreground">Scan</Link>
+        <Link href="/search" className="hover:text-foreground">Search</Link>
+        <Link href="/leaderboard" className="hover:text-foreground">Leaderboard</Link>
+        <Link href="/profile" className="hover:text-foreground">Profile</Link>
+      </nav>
+      <Button asChild variant="outline" className="rounded-full">
+        <Link href="#">Join Movement</Link>
+      </Button>
+    </div>
+  </header>
+);
+
+const LoginFooter = () => (
+  <footer className="container py-6 text-xs text-muted-foreground">
+    <div className="flex items-center justify-between">
+      <p>EcoSnap Global Collective</p>
+      <p>&copy; {new Date().getFullYear()} BUILDING A SUSTAINABLE FUTURE, TOGETHER.</p>
+      <div className="flex items-center gap-4">
+        <Globe className="h-4 w-4" />
+        <p>@</p>
+      </div>
+    </div>
+  </footer>
+);
 
 export default function LoginPage() {
   const [isPending, setIsPending] = useState(false);
+  const [activeForm, setActiveForm] = useState<'signIn' | 'signUp'>('signIn');
   const auth = useAuth();
   const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
@@ -77,7 +94,7 @@ export default function LoginPage() {
 
   const signUpForm = useForm<z.infer<typeof signUpSchema>>({
     resolver: zodResolver(signUpSchema),
-    defaultValues: { email: '', password: '' },
+    defaultValues: { firstName: '', lastName: '', email: '', password: '' },
   });
 
   const signInForm = useForm<z.infer<typeof signInSchema>>({
@@ -94,7 +111,7 @@ export default function LoginPage() {
   const handleAuthError = (error: FirebaseError) => {
     let title = 'Authentication Failed';
     let description = 'An unexpected error occurred. Please try again.';
-    
+
     switch (error.code) {
       case 'auth/user-not-found':
         description = 'No account found with this email address.';
@@ -116,11 +133,7 @@ export default function LoginPage() {
         break;
     }
 
-    toast({
-      variant: 'destructive',
-      title,
-      description,
-    });
+    toast({ variant: 'destructive', title, description });
   };
 
   const onSignUp = async (values: z.infer<typeof signUpSchema>) => {
@@ -129,14 +142,13 @@ export default function LoginPage() {
       const userCredential = await initiateEmailSignUp(auth, values.email, values.password);
       if (userCredential.user) {
         const user = userCredential.user;
-        const username = user.email?.split('@')[0] || `user_${user.uid.substring(0, 5)}`;
+        const fullName = `${values.firstName} ${values.lastName}`.trim();
         const avatar = `https://picsum.photos/seed/${user.uid}/100`;
 
-        // Create user profile
         const userRef = doc(firestore, 'users', user.uid);
         const userData = {
           id: user.uid,
-          name: username,
+          name: fullName,
           email: user.email,
           profileImage: avatar,
           totalScans: 0,
@@ -152,24 +164,24 @@ export default function LoginPage() {
           errorEmitter.emit('permission-error', permissionError);
         });
 
-
-        // Create leaderboard entry
         const leaderboardRef = doc(firestore, 'leaderboard', user.uid);
         const leaderboardData = {
           userId: user.uid,
-          username: username,
+          username: fullName,
           points: 0,
           totalScans: 0,
           avatar: avatar,
         };
-        setDoc(leaderboardRef, leaderboardData, { merge: true }).catch(async (serverError) => {
-          const permissionError = new FirestorePermissionError({
-            path: leaderboardRef.path,
-            operation: 'create',
-            requestResourceData: leaderboardData,
-          });
-          errorEmitter.emit('permission-error', permissionError);
-        });
+        setDoc(leaderboardRef, leaderboardData, { merge: true }).catch(
+          async (serverError) => {
+            const permissionError = new FirestorePermissionError({
+              path: leaderboardRef.path,
+              operation: 'create',
+              requestResourceData: leaderboardData,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+          }
+        );
       }
     } catch (e) {
       handleAuthError(e as FirebaseError);
@@ -189,132 +201,150 @@ export default function LoginPage() {
     }
   };
 
-  const onAnonymousSignIn = async () => {
-    setIsPending(true);
-    try {
-      await initiateAnonymousSignIn(auth);
-    } catch (e) {
-      handleAuthError(e as FirebaseError);
-    } finally {
-      setIsPending(false);
-    }
-  };
-  
   if (isUserLoading || user) {
     return (
       <div className="flex flex-col items-center justify-center h-screen">
         <Loader2 className="h-12 w-12 text-primary animate-spin" />
-        <p className="mt-4 text-muted-foreground">Loading...</p>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col items-center">
-      <Logo />
-      <Tabs defaultValue="sign-in" className="w-full max-w-sm">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="sign-in">Sign In</TabsTrigger>
-          <TabsTrigger value="sign-up">Sign Up</TabsTrigger>
-        </TabsList>
-        <TabsContent value="sign-in">
-          <Card className="glass-card">
-            <CardHeader>
-              <CardTitle>Welcome Back</CardTitle>
-              <CardDescription>
-                Sign in to continue your eco-journey.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Form {...signInForm}>
-                <form onSubmit={signInForm.handleSubmit(onSignIn)} className="space-y-4">
-                  <FormField
-                    control={signInForm.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Email</FormLabel>
-                        <FormControl>
-                          <Input placeholder="name@example.com" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={signInForm.control}
-                    name="password"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Password</FormLabel>
-                        <FormControl>
-                          <Input type="password" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <Button type="submit" className="w-full button-glow" disabled={isPending}>
-                    {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    {isPending ? 'Signing In...' : 'Sign In'}
-                  </Button>
-                </form>
-              </Form>
-            </CardContent>
-          </Card>
-        </TabsContent>
-        <TabsContent value="sign-up">
-          <Card className="glass-card">
-            <CardHeader>
-              <CardTitle>Create Account</CardTitle>
-              <CardDescription>
-                Join the community of eco-conscious consumers.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Form {...signUpForm}>
-                <form onSubmit={signUpForm.handleSubmit(onSignUp)} className="space-y-4">
-                  <FormField
+    <div className="flex flex-col min-h-screen">
+      <LoginHeader />
+      <main className="flex-1 flex items-center justify-center p-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 w-full max-w-5xl bg-card rounded-2xl shadow-lg overflow-hidden">
+          {/* Sign In Section */}
+          <div className="p-10">
+            <h2 className="font-headline text-4xl font-bold text-foreground">Welcome Back</h2>
+            <p className="mt-2 text-muted-foreground">Continue your journey of collective impact.</p>
+            <Form {...signInForm}>
+              <form onSubmit={signInForm.handleSubmit(onSignIn)} className="mt-8 space-y-6">
+                <FormField
+                  control={signInForm.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="font-semibold text-xs uppercase tracking-wider">Email Address</FormLabel>
+                      <FormControl>
+                        <Input placeholder="hello@ecosnap.com" {...field} className="bg-secondary border-none h-12" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={signInForm.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="font-semibold text-xs uppercase tracking-wider">Password</FormLabel>
+                      <FormControl>
+                        <Input type="password" placeholder="••••••••" {...field} className="bg-secondary border-none h-12" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <div className="flex items-center justify-between">
+                   <div className="flex items-center gap-2">
+                        <Checkbox id="remember-me" />
+                        <label htmlFor="remember-me" className="text-sm font-medium">Remember Me</label>
+                   </div>
+                   <Link href="#" className="text-sm font-medium text-primary hover:underline">Forgot Password?</Link>
+                </div>
+
+                <Button type="submit" size="lg" className="w-full" disabled={isPending}>
+                  {isPending && activeForm === 'signIn' ? <Loader2 className="animate-spin" /> : 'Sign In'}
+                  <ArrowRight className="ml-2" />
+                </Button>
+                <Separator className="my-6" />
+                <div className="flex items-center justify-center gap-4">
+                    <Button variant="outline" size="icon" className="rounded-full h-12 w-12">Aa</Button>
+                    <Button variant="outline" size="icon" className="rounded-full h-12 w-12">@</Button>
+                </div>
+              </form>
+            </Form>
+          </div>
+
+          {/* Sign Up Section */}
+          <div className="p-10 bg-secondary/50 border-l">
+             <h2 className="font-headline text-4xl font-bold text-foreground">New Here?</h2>
+            <p className="mt-2 text-muted-foreground">Join 450,000+ conscious consumers worldwide.</p>
+             <Form {...signUpForm}>
+              <form onSubmit={signUpForm.handleSubmit(onSignUp)} className="mt-8 space-y-6">
+                <div className="grid grid-cols-2 gap-4">
+                    <FormField
                     control={signUpForm.control}
-                    name="email"
+                    name="firstName"
                     render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Email</FormLabel>
+                        <FormItem>
+                        <FormLabel className="font-semibold text-xs uppercase tracking-wider">First Name</FormLabel>
                         <FormControl>
-                          <Input placeholder="name@example.com" {...field} />
+                            <Input placeholder="Jane" {...field} className="bg-white border-none h-12"/>
                         </FormControl>
                         <FormMessage />
-                      </FormItem>
+                        </FormItem>
                     )}
-                  />
-                  <FormField
+                    />
+                    <FormField
                     control={signUpForm.control}
-                    name="password"
+                    name="lastName"
                     render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Password</FormLabel>
+                        <FormItem>
+                        <FormLabel className="font-semibold text-xs uppercase tracking-wider">Last Name</FormLabel>
                         <FormControl>
-                          <Input type="password" {...field} />
+                            <Input placeholder="Doe" {...field} className="bg-white border-none h-12" />
                         </FormControl>
                         <FormMessage />
-                      </FormItem>
+                        </FormItem>
                     )}
-                  />
-                  <Button type="submit" className="w-full button-glow" disabled={isPending}>
-                    {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    {isPending ? 'Creating Account...' : 'Sign Up'}
-                  </Button>
-                </form>
-              </Form>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
-      <div className="mt-4 w-full max-w-sm">
-        <Button variant="outline" className="w-full" onClick={onAnonymousSignIn} disabled={isPending}>
-          {isPending ? '...' : 'Continue as Guest'}
-        </Button>
-      </div>
+                    />
+                </div>
+                 <FormField
+                  control={signUpForm.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="font-semibold text-xs uppercase tracking-wider">Email Address</FormLabel>
+                      <FormControl>
+                        <Input placeholder="jane.doe@ecosnap.com" {...field} className="bg-white border-none h-12" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={signUpForm.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="font-semibold text-xs uppercase tracking-wider">Password</FormLabel>
+                      <FormControl>
+                        <Input type="password" placeholder="Create strong password" {...field} className="bg-white border-none h-12"/>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <p className="text-xs text-muted-foreground text-center">
+                    By creating an account, you agree to our{' '}
+                    <Link href="#" className="underline">Terms</Link> and{' '}
+                    <Link href="#" className="underline">Impact Guidelines</Link>.
+                </p>
+                <Button type="submit" variant="outline" size="lg" className="w-full bg-white" disabled={isPending}>
+                  {isPending && activeForm === 'signUp' ? <Loader2 className="animate-spin" /> : 'Create Account'}
+                  <ArrowRight className="ml-2" />
+                </Button>
+                <p className="text-center text-sm font-medium">
+                    ALREADY PART OF THE MOVEMENT?
+                </p>
+              </form>
+            </Form>
+          </div>
+        </div>
+      </main>
+      <LoginFooter />
     </div>
   );
 }
