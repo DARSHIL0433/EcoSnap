@@ -49,7 +49,7 @@ export default function LeaderboardPage() {
 
   return (
     <div className="container mx-auto p-4 sm:p-6 lg:p-8">
-      <div className="space-y-2 animate-fade-in-up">
+      <div className="space-y-2 opacity-0 animate-fade-in-up">
         <h1 className="font-headline text-4xl font-bold tracking-tight text-foreground">
           Leaderboard
         </h1>
@@ -57,7 +57,7 @@ export default function LeaderboardPage() {
           See who's making the biggest impact.
         </p>
       </div>
-      <div className="mt-8 space-y-4 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
+      <div className="mt-8 space-y-4 opacity-0 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
         {isLoading &&
           Array.from({ length: 5 }).map((_, i) => (
             <Card key={i} className="glass-card p-4">

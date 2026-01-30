@@ -187,7 +187,7 @@ export default function ProfilePage() {
 
   return (
     <div className="container mx-auto p-4 sm:p-6 lg:p-8">
-      <div className="space-y-2 animate-fade-in-up">
+      <div className="space-y-2 opacity-0 animate-fade-in-up">
         <h1 className="font-headline text-4xl font-bold tracking-tight">
           My Profile
         </h1>
@@ -196,7 +196,7 @@ export default function ProfilePage() {
         </p>
       </div>
 
-      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-3 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
+      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-3 opacity-0 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
         <div className="lg:col-span-1">
           <Card className="glass-card">
             <CardContent className="relative flex flex-col items-center p-6 text-center">

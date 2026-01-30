@@ -63,7 +63,7 @@ export default function SearchPage() {
 
   return (
     <div className="container mx-auto p-4 sm:p-6 lg:p-8">
-      <div className="space-y-2 animate-fade-in-up">
+      <div className="space-y-2 opacity-0 animate-fade-in-up">
         <h1 className="font-headline text-4xl font-bold tracking-tight">
           Smart Product Search
         </h1>
@@ -71,7 +71,7 @@ export default function SearchPage() {
           Find products and compare their eco-impact.
         </p>
       </div>
-      <div className="mt-8 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
+      <div className="mt-8 opacity-0 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
         <div className="flex w-full max-w-2xl mx-auto items-center space-x-2">
             <div className="relative flex-grow">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
