@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useTransition, useRef, useEffect, useCallback } from 'react';
@@ -10,7 +11,7 @@ import {
   GetEcoFriendlyRecommendationsOutput,
 } from '@/ai/flows/get-eco-friendly-recommendations';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { UploadCloud, Loader2, Camera } from 'lucide-react';
 import Image from 'next/image';
@@ -431,3 +432,5 @@ export default function ScanView() {
     </div>
   );
 }
+
+    
