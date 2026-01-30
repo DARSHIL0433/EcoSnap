@@ -43,7 +43,7 @@ const GetEcoFriendlyRecommendationsOutputSchema = z.array(
             .describe('Name of the shopping platform (e.g., Amazon, Walmart).'),
           price: z
             .string()
-            .describe('Price of the product on the platform (e.g., "$19.99").'),
+            .describe('Price of the product on the platform (e.g., "₹1,999").'),
           link: z
             .string()
             .optional()
@@ -70,6 +70,8 @@ async function searchShopping(query: string) {
       q: query,
       api_key: process.env.SERPAPI_API_KEY,
       num: '20', // Ask for more results
+      gl: 'in',
+      currency: 'INR',
     });
 
     if (!response.shopping_results) {
@@ -111,14 +113,14 @@ const prompt = ai.definePrompt({
   input: { schema: EcoPromptInputSchema },
   output: { schema: GetEcoFriendlyRecommendationsOutputSchema },
   // No tools needed. The AI's job is just data transformation.
-  prompt: `You are an expert product evaluator. Based on the user's search for "{{productDescription}}" and the provided JSON data of shopping results, your task is to reformat this data into the required output format.
+  prompt: `You are an expert product evaluator. Based on the user's search for "{{productDescription}}" and the provided JSON data of shopping results, your task is to reformat this data into the required output format. The prices are in Indian Rupees (INR).
 
   For each product in the shopping results, you must:
   1.  Use the product's 'title' as the 'name'.
   2.  Use the product's 'thumbnail' URL as the 'image'. Do NOT search for a new image.
   3.  Provide an estimated 'ecoScore' (a number from 0 to 100) based on the product title.
   4.  Write a brief, one-sentence 'reason' explaining the potential eco-friendliness of the product.
-  5.  Create a 'priceComparisons' array with a single entry containing the 'source' as the 'platform', and the 'price' and 'link' from the shopping result.
+  5.  Create a 'priceComparisons' array with a single entry containing the 'source' as the 'platform', and the 'price' from the shopping result. Ensure the price is formatted correctly for Indian Rupees (INR), including the '₹' symbol if it is not already present.
 
   If the shopping results data is empty, return an empty array.
 
