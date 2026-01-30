@@ -117,16 +117,22 @@ export default function Home() {
         
         {/* Hero Section */}
         <section className="container py-24 text-center md:py-32 lg:py-40">
-            <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-muted-foreground">The Collective Power of Change</p>
-            <h1 className="font-headline text-5xl font-bold !leading-tight md:text-7xl lg:text-8xl">
-                Small Snaps. <br /> Global Impact.
-            </h1>
-            <p className="mx-auto mt-6 max-w-[700px] text-lg text-muted-foreground">
-                We're more than an app. We're a global community of 450,000+
-                conscious consumers redirecting billions of dollars toward sustainable
-                brands.
-            </p>
-            <div className="mx-auto mt-12 grid max-w-4xl grid-cols-2 gap-4 md:grid-cols-4 md:gap-8">
+            <div className="opacity-0 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
+                <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-muted-foreground">The Collective Power of Change</p>
+            </div>
+            <div className="opacity-0 animate-fade-in-up" style={{ animationDelay: '0.3s' }}>
+                <h1 className="font-headline text-5xl font-bold !leading-tight md:text-7xl lg:text-8xl">
+                    Small Snaps. <br /> Global Impact.
+                </h1>
+            </div>
+            <div className="opacity-0 animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
+                <p className="mx-auto mt-6 max-w-[700px] text-lg text-muted-foreground">
+                    We're more than an app. We're a global community of 450,000+
+                    conscious consumers redirecting billions of dollars toward sustainable
+                    brands.
+                </p>
+            </div>
+            <div className="mx-auto mt-12 grid max-w-4xl grid-cols-2 gap-4 md:grid-cols-4 md:gap-8 opacity-0 animate-fade-in-up" style={{ animationDelay: '0.5s' }}>
                 <StatCard value="1.2M" label="Products Scanned" />
                 <StatCard value="45K" label="Tons of CO2 Saved" />
                 <StatCard value="$14M" label="Green Shifted" />
@@ -136,7 +142,7 @@ export default function Home() {
 
         {/* Impact Stories */}
         <section id="impact" className="bg-secondary py-24 md:py-32">
-            <div className="container">
+            <div className="container opacity-0 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
                 <h2 className="text-center font-headline text-4xl font-bold">Impact Stories</h2>
                 <p className="mb-12 text-center text-lg text-muted-foreground">Real stories from our community members around the world.</p>
                 
@@ -158,7 +164,7 @@ export default function Home() {
         
         {/* Global Sustainability Graph */}
         <section id="mission" className="container py-24 md:py-32">
-            <div className="grid items-center gap-12 md:grid-cols-2">
+            <div className="grid items-center gap-12 md:grid-cols-2 opacity-0 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
                 <div className="space-y-6">
                     <h2 className="font-headline text-4xl font-bold">The Global Sustainability Graph.</h2>
                     <p className="text-lg text-muted-foreground">
@@ -185,7 +191,7 @@ export default function Home() {
 
         {/* Join the Movement */}
         <section className="bg-secondary py-24 md:py-32">
-            <div className="container text-center">
+            <div className="container text-center opacity-0 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
                  <div className="flex justify-center -space-x-2 mb-6">
                     <Avatar className="h-16 w-16 border-2 border-secondary">
                         <AvatarImage src="https://picsum.photos/seed/1/100" />
