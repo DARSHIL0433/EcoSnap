@@ -28,25 +28,25 @@ const Footer = () => (
         </div>
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-3">
           <div className="space-y-4">
-            <h4 className="font-semibold uppercase tracking-wider text-muted-foreground">Community</h4>
+            <h4 className="font-semibold uppercase tracking-wider text-muted-foreground">Product</h4>
             <nav className="flex flex-col gap-2">
-              <Link href="#" className="text-sm hover:underline">Impact Dashboard</Link>
-              <Link href="#" className="text-sm hover:underline">User Stories</Link>
-              <Link href="#" className="text-sm hover:underline">Ambassador Program</Link>
+              <Link href="/dashboard" className="text-sm hover:underline">Scan</Link>
+              <Link href="/search" className="text-sm hover:underline">Search</Link>
+              <Link href="/leaderboard" className="text-sm hover:underline">Leaderboard</Link>
             </nav>
           </div>
           <div className="space-y-4">
-            <h4 className="font-semibold uppercase tracking-wider text-muted-foreground">Resources</h4>
+            <h4 className="font-semibold uppercase tracking-wider text-muted-foreground">Community</h4>
             <nav className="flex flex-col gap-2">
-              <Link href="#" className="text-sm hover:underline">Annual Impact Report</Link>
-              <Link href="#" className="text-sm hover:underline">Methodology</Link>
-              <Link href="#" className="text-sm hover:underline">Media Kit</Link>
+              <Link href="#" className="text-sm hover:underline">Impact Stories</Link>
+              <Link href="#" className="text-sm hover:underline">Ambassador Program</Link>
             </nav>
           </div>
           <div className="space-y-4">
             <h4 className="font-semibold uppercase tracking-wider text-muted-foreground">Get Involved</h4>
             <nav className="flex flex-col gap-2">
                 <Link href="/login" className="text-sm hover:underline">Join the Movement</Link>
+                <Link href="/#mission" className="text-sm hover:underline">Our Mission</Link>
             </nav>
           </div>
         </div>
