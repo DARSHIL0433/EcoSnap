@@ -317,84 +317,85 @@ export default function ScanView() {
     <div className="w-full">
       {showInitialView && (
         <div className="flex flex-col items-center gap-10">
-          <div className="flex items-center gap-2 rounded-full bg-secondary p-1">
-            <Button
-              variant={scanType === 'live' ? 'default' : 'ghost'}
-              onClick={() => setScanType('live')}
-              className="rounded-full px-6"
-            >
-              <Camera className="mr-2 h-4 w-4" />
-              Scan Live
-            </Button>
-            <Button
-              variant={scanType === 'upload' ? 'default' : 'ghost'}
-              onClick={handleUploadClick}
-              className="rounded-full px-6"
-            >
-              <Upload className="mr-2 h-4 w-4" />
-              Upload Image
-            </Button>
-            <input
-              id="file-upload"
-              type="file"
-              ref={fileInputRef}
-              className="sr-only"
-              accept="image/*"
-              onChange={handleFileChange}
-              disabled={isScanning}
-            />
-          </div>
-
-          <div className="relative flex flex-col items-center justify-center gap-4">
-            <div className="absolute w-[350px] h-[350px] border rounded-full border-gray-200" />
-            <div className="absolute w-[450px] h-[450px] border rounded-full border-gray-200" />
-            <button
-              onClick={handleScanTrigger}
-              className="group relative z-10 flex h-48 w-48 flex-col items-center justify-center rounded-full bg-primary/90 text-primary-foreground shadow-2xl shadow-primary/30 transition-transform hover:scale-105 border-8 border-white"
-            >
-              <svg
-                width="64"
-                height="64"
-                viewBox="0 0 24 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                className="text-white"
+          <div className="flex flex-col items-center gap-28">
+            <div className="flex items-center gap-2 rounded-full bg-secondary p-1">
+              <Button
+                variant={scanType === 'live' ? 'default' : 'ghost'}
+                onClick={() => setScanType('live')}
+                className="rounded-full px-6"
               >
-                <path
-                  d="M3 7V4C3 3.44772 3.44772 3 4 3H7"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M17 3H20C20.5523 3 21 3.44772 21 4V7"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M21 17V20C21 20.5523 20.5523 21 20 21H17"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M7 21H4C3.44772 21 3 20.5523 3 20V17"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
-            <p className="font-semibold uppercase tracking-widest text-muted-foreground z-10">
-              {scanButtonText}
-            </p>
-          </div>
+                <Camera className="mr-2 h-4 w-4" />
+                Scan Live
+              </Button>
+              <Button
+                variant={scanType === 'upload' ? 'default' : 'ghost'}
+                onClick={handleUploadClick}
+                className="rounded-full px-6"
+              >
+                <Upload className="mr-2 h-4 w-4" />
+                Upload Image
+              </Button>
+              <input
+                id="file-upload"
+                type="file"
+                ref={fileInputRef}
+                className="sr-only"
+                accept="image/*"
+                onChange={handleFileChange}
+                disabled={isScanning}
+              />
+            </div>
 
+            <div className="relative flex flex-col items-center justify-center gap-4">
+              <div className="absolute w-[350px] h-[350px] border rounded-full border-gray-200" />
+              <div className="absolute w-[450px] h-[450px] border rounded-full border-gray-200" />
+              <button
+                onClick={handleScanTrigger}
+                className="group relative z-10 flex h-48 w-48 flex-col items-center justify-center rounded-full bg-primary/90 text-primary-foreground shadow-2xl shadow-primary/30 transition-transform hover:scale-105 border-8 border-white"
+              >
+                <svg
+                  width="64"
+                  height="64"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="text-white"
+                >
+                  <path
+                    d="M3 7V4C3 3.44772 3.44772 3 4 3H7"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M17 3H20C20.5523 3 21 3.44772 21 4V7"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M21 17V20C21 20.5523 20.5523 21 20 21H17"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M7 21H4C3.44772 21 3 20.5523 3 20V17"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+              <p className="font-semibold uppercase tracking-widest text-muted-foreground z-10">
+                {scanButtonText}
+              </p>
+            </div>
+          </div>
           <RecentScansList />
         </div>
       )}
