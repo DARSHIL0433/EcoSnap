@@ -31,7 +31,7 @@ import {
   updateDoc,
 } from 'firebase/firestore';
 import { RecentScansList } from './recent-scans-list';
-import { Card } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
 const toBase64 = (file: File) =>
   new Promise<string>((resolve, reject) => {
@@ -273,11 +273,6 @@ export default function ScanView() {
     }
   };
 
-  const handleUploadButtonClick = () => {
-    setScanType('upload');
-    fileInputRef.current?.click();
-  };
-
   const handleScanTrigger = () => {
     if (scanType === 'live') {
       if (navigator.mediaDevices && 'getUserMedia' in navigator.mediaDevices) {
@@ -327,7 +322,10 @@ export default function ScanView() {
             </Button>
             <Button
               variant={scanType === 'upload' ? 'default' : 'ghost'}
-              onClick={handleUploadButtonClick}
+              onClick={() => {
+                setScanType('upload');
+                fileInputRef.current?.click();
+              }}
               className="rounded-full px-6"
             >
               <Upload className="mr-2 h-4 w-4" />
