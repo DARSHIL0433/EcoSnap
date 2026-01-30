@@ -3,42 +3,59 @@
 import Link from 'next/link';
 import { useAuth, useUser } from '@/firebase';
 import { Button } from './ui/button';
-import { ThemeToggle } from './theme-toggle';
+import { Leaf } from 'lucide-react';
+import { Skeleton } from './ui/skeleton';
 
 function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-2">
-      <span className="font-headline text-2xl font-bold text-foreground">
+    <Link href="/" className="flex items-center gap-3">
+      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-background/80 shadow-inner">
+        <Leaf className="h-6 w-6 text-primary" />
+      </div>
+      <span className="hidden font-headline text-2xl font-bold text-foreground sm:block">
         EcoSnap
       </span>
     </Link>
   );
 }
 
+const NavLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
+    <Link
+        href={href}
+        className="transition-colors hover:text-foreground"
+    >
+        {children}
+    </Link>
+);
+
+
 export function LandingHeader() {
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border bg-background/80 backdrop-blur-lg">
-      <div className="container flex h-20 items-center">
-        <Logo />
-        <nav className="mx-auto hidden items-center space-x-6 text-sm font-medium md:flex">
-          <Link href="/dashboard" className="text-muted-foreground hover:text-foreground">Scan</Link>
-          <Link href="/search" className="text-muted-foreground hover:text-foreground">Search</Link>
-          <Link href="/leaderboard" className="text-muted-foreground hover:text-foreground">Leaderboard</Link>
+    <header className="sticky top-0 z-50 w-full bg-transparent py-3">
+      <div className="container flex h-16 items-center justify-between rounded-full border bg-background/80 px-4 shadow-lg backdrop-blur-lg sm:px-6">
+        <div className="w-1/3">
+          <Logo />
+        </div>
+        <nav className="hidden w-1/3 items-center justify-center space-x-8 rounded-full bg-background/70 px-8 py-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground shadow-inner md:flex">
+          <NavLink href="/leaderboard">Community</NavLink>
+          <NavLink href="/#impact">Impact</NavLink>
+          <NavLink href="/#mission">Mission</NavLink>
         </nav>
-        <div className="flex items-center justify-end space-x-2 md:space-x-4">
-          {isUserLoading ? null : user ? (
-            <Button asChild>
+        <div className="flex w-1/3 items-center justify-end">
+          {isUserLoading ? (
+             <Skeleton className="h-9 w-36 rounded-full" />
+          ) : user ? (
+            <Button asChild size="sm" className="rounded-full">
               <Link href="/dashboard">Go to Dashboard</Link>
             </Button>
           ) : (
-            <Button asChild>
-              <Link href="/login">Join the Movement</Link>
+            <Button asChild variant="outline" size="sm" className="rounded-full uppercase tracking-widest text-xs">
+              <Link href="/login">Join Movement</Link>
             </Button>
           )}
-          <ThemeToggle />
         </div>
       </div>
     </header>
