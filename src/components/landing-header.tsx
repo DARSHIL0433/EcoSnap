@@ -49,7 +49,7 @@ export function LandingHeader() {
              <Skeleton className="h-9 w-36 rounded-full" />
           ) : user ? (
             <Button asChild size="sm" className="rounded-full">
-              <Link href="/dashboard">Go to Dashboard</Link>
+              <Link href="/profile">Profile</Link>
             </Button>
           ) : (
             <Button asChild variant="outline" size="sm" className="rounded-full uppercase tracking-widest text-xs">
