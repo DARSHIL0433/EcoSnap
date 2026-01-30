@@ -31,7 +31,7 @@ import {
   updateDoc,
 } from 'firebase/firestore';
 import { RecentScansList } from './recent-scans-list';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Card, CardHeader, CardContent } from '@/components/ui/card';
 
 const toBase64 = (file: File) =>
   new Promise<string>((resolve, reject) => {
@@ -347,8 +347,8 @@ export default function ScanView() {
             </div>
 
             <div className="relative flex flex-col items-center justify-center gap-4">
-              <div className="absolute w-[350px] h-[350px] border rounded-full border-gray-200" />
-              <div className="absolute w-[450px] h-[450px] border rounded-full border-gray-200" />
+              <div className="absolute w-[350px] h-[350px] rounded-full border border-border animate-ripple" />
+              <div className="absolute w-[450px] h-[450px] rounded-full border border-border animate-ripple" style={{ animationDelay: '1.25s' }} />
               <button
                 onClick={handleScanTrigger}
                 className="group relative z-10 flex h-48 w-48 flex-col items-center justify-center rounded-full bg-primary/90 text-primary-foreground shadow-2xl shadow-primary/30 transition-transform hover:scale-105 border-8 border-white"
@@ -481,22 +481,20 @@ export default function ScanView() {
           </div>
           <div className="space-y-8">
             {isScanning && !analysis && (
-              <div className="space-y-8">
-                <Card className="glass-card">
-                  <CardHeader>
-                    <Skeleton className="h-8 w-3/4" />
-                    <Skeleton className="mt-2 h-4 w-1/2" />
-                  </CardHeader>
-                  <CardContent className="p-6 pt-0">
-                    <div className="mt-6 grid grid-cols-2 gap-4">
-                      <Skeleton className="h-16 w-full rounded-xl" />
-                      <Skeleton className="h-16 w-full rounded-xl" />
-                      <Skeleton className="h-16 w-full rounded-xl" />
-                      <Skeleton className="h-16 w-full rounded-xl" />
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
+               <Card className="glass-card">
+                 <CardHeader>
+                   <Skeleton className="h-8 w-3/4" />
+                   <Skeleton className="mt-2 h-4 w-1/2" />
+                 </CardHeader>
+                 <CardContent className="p-6 pt-0">
+                   <div className="mt-6 grid grid-cols-2 gap-4">
+                     <Skeleton className="h-16 w-full rounded-xl" />
+                     <Skeleton className="h-16 w-full rounded-xl" />
+                     <Skeleton className="h-16 w-full rounded-xl" />
+                     <Skeleton className="h-16 w-full rounded-xl" />
+                   </div>
+                 </CardContent>
+               </Card>
             )}
 
             {analysis && (

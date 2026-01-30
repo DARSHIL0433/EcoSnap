@@ -4,34 +4,25 @@
 
 @layer base {
   :root {
-    --background: 220 20% 98%;
+    --background: 40 10% 98%;
     --foreground: 220 10% 15%;
- 
-    --card: 220 20% 100%;
+    --card: 40 10% 100%;
     --card-foreground: 220 10% 15%;
- 
-    --popover: 220 20% 100%;
+    --popover: 40 10% 100%;
     --popover-foreground: 220 10% 15%;
- 
-    --primary: 148 75% 38%;
-    --primary-foreground: 148 25% 98%;
- 
-    --secondary: 220 15% 94%;
+    --primary: 95 30% 45%;
+    --primary-foreground: 95 30% 98%;
+    --secondary: 40 10% 94%;
     --secondary-foreground: 220 10% 25%;
- 
-    --muted: 220 15% 94%;
+    --muted: 40 10% 94%;
     --muted-foreground: 220 10% 45%;
- 
-    --accent: 220 15% 94%;
+    --accent: 40 10% 94%;
     --accent-foreground: 220 10% 25%;
- 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
- 
-    --border: 220 15% 88%;
-    --input: 220 15% 88%;
-    --ring: 148 75% 38%;
- 
+    --border: 40 10% 88%;
+    --input: 40 10% 88%;
+    --ring: 95 30% 45%;
     --radius: 0.75rem;
   }
  
@@ -45,8 +36,8 @@
     --popover: 224 71% 4%;
     --popover-foreground: 210 40% 98%;
 
-    --primary: 142 76% 36%;
-    --primary-foreground: 142 100% 10%;
+    --primary: 95 30% 55%;
+    --primary-foreground: 95 30% 10%;
 
     --secondary: 215 28% 17%;
     --secondary-foreground: 210 40% 98%;
@@ -60,9 +51,9 @@
     --destructive: 0 63% 31%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 215 28% 17%;
+    --border: 215 28% 20%;
     --input: 215 28% 17%;
-    --ring: 142 76% 46%;
+    --ring: 95 30% 55%;
   }
 }
 
@@ -96,13 +87,13 @@
   }
 
   .animate-scan-line {
-    animation: scan 3s ease-in-out infinite;
+    animation: scan 2s ease-in-out infinite;
     box-shadow: 0 0 10px 2px hsl(var(--primary)), 0 0 20px 5px hsl(var(--primary) / 0.5);
     transform: translateY(-50%);
   }
 
   .animate-scanner-corner-pulse {
-    animation: scanner-corner-pulse 1.5s ease-in-out infinite;
+    animation: scanner-corner-pulse 1.5s ease-in-out infinite alternate;
   }
 
   .reveal-loader-panel {
@@ -142,6 +133,21 @@
   [data-loaded='true'] .reveal-loader-logo-container {
     opacity: 0;
   }
+
+  .animate-ripple {
+    animation: ripple 2.5s cubic-bezier(0, 0.2, 0.8, 1) infinite;
+  }
+}
+
+@keyframes ripple {
+  from {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.15);
+    opacity: 0;
+  }
 }
 
 @keyframes scan {
@@ -160,11 +166,11 @@
 }
 
 @keyframes scanner-corner-pulse {
-  0%, 100% {
+  0% {
     transform: scale(1);
     opacity: 0.7;
   }
-  50% {
+  100% {
     transform: scale(1.05);
     opacity: 1;
   }
