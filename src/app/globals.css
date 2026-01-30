@@ -13,7 +13,7 @@
     --popover: 0 0% 100%;
     --popover-foreground: 0 3% 16%;
  
-    --primary: 0 3% 16%;
+    --primary: 106 8% 50%;
     --primary-foreground: 0 0% 98%;
  
     --secondary: 48 25% 94%;
@@ -30,7 +30,7 @@
  
     --border: 0 3% 88%;
     --input: 0 3% 88%;
-    --ring: 0 3% 16%;
+    --ring: 106 8% 50%;
  
     --radius: 0.75rem;
   }
@@ -142,4 +142,19 @@
 @keyframes scan {
   0% { transform: translateY(-105%); }
   100% { transform: translateY(105%); }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.5s ease-out forwards;
 }

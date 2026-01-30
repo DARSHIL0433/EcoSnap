@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useTransition, useRef, useEffect, useCallback } from 'react';
@@ -11,9 +10,8 @@ import {
   GetEcoFriendlyRecommendationsOutput,
 } from '@/ai/flows/get-eco-friendly-recommendations';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { UploadCloud, Loader2, Camera } from 'lucide-react';
+import { UploadCloud, Loader2, Camera, ScanLine, Flower2 } from 'lucide-react';
 import Image from 'next/image';
 import EcoAnalysisCard from './eco-analysis-card';
 import RecommendationsCard from './recommendations-card';
@@ -24,8 +22,17 @@ import {
   errorEmitter,
   FirestorePermissionError,
 } from '@/firebase';
-import { doc, increment, updateDoc } from 'firebase/firestore';
+import {
+  collection,
+  addDoc,
+  serverTimestamp,
+  doc,
+  increment,
+  updateDoc,
+} from 'firebase/firestore';
+import { RecentScansList } from './recent-scans-list';
 import { cn } from '@/lib/utils';
+import { Card } from '@/components/ui/card';
 
 const toBase64 = (file: File) =>
   new Promise<string>((resolve, reject) => {
@@ -60,10 +67,12 @@ export default function ScanView() {
   const [recommendations, setRecommendations] =
     useState<GetEcoFriendlyRecommendationsOutput | null>(null);
 
-  const [mode, setMode] = useState<'select' | 'upload' | 'camera'>('select');
-  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+  const [mode, setMode] = useState<'idle' | 'upload' | 'camera'>('idle');
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(
+    null
+  );
   const [isCameraInitializing, setIsCameraInitializing] = useState(false);
-  
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -74,45 +83,48 @@ export default function ScanView() {
 
   const stopCamera = useCallback(() => {
     if (videoRef.current?.srcObject) {
-        const stream = videoRef.current.srcObject as MediaStream;
-        stream.getTracks().forEach(track => track.stop());
-        videoRef.current.srcObject = null;
+      const stream = videoRef.current.srcObject as MediaStream;
+      stream.getTracks().forEach((track) => track.stop());
+      videoRef.current.srcObject = null;
     }
   }, []);
 
   useEffect(() => {
     const startCamera = async () => {
-        if (videoRef.current && !videoRef.current.srcObject) {
-            setIsCameraInitializing(true);
-            try {
-                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-                setHasCameraPermission(true);
-                if (videoRef.current) {
-                    videoRef.current.srcObject = stream;
-                }
-            } catch (error) {
-                console.error('Error accessing camera:', error);
-                setHasCameraPermission(false);
-                toast({
-                    variant: 'destructive',
-                    title: 'Camera Access Denied',
-                    description: 'Please enable camera permissions in your browser settings to use the camera.',
-                });
-                setMode('select');
-            } finally {
-                setIsCameraInitializing(false);
-            }
+      if (videoRef.current && !videoRef.current.srcObject) {
+        setIsCameraInitializing(true);
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'environment' },
+          });
+          setHasCameraPermission(true);
+          if (videoRef.current) {
+            videoRef.current.srcObject = stream;
+          }
+        } catch (error) {
+          console.error('Error accessing camera:', error);
+          setHasCameraPermission(false);
+          toast({
+            variant: 'destructive',
+            title: 'Camera Access Denied',
+            description:
+              'Please enable camera permissions in your browser settings to use the camera.',
+          });
+          setMode('idle');
+        } finally {
+          setIsCameraInitializing(false);
         }
+      }
     };
 
     if (mode === 'camera') {
-        startCamera();
+      startCamera();
     } else {
-        stopCamera();
+      stopCamera();
     }
 
     return () => {
-        stopCamera();
+      stopCamera();
     };
   }, [mode, stopCamera, toast]);
 
@@ -122,13 +134,37 @@ export default function ScanView() {
         const analysisResult = await scanProductForEcoAnalysis({
           photoDataUri: dataUri,
         });
-        
         setAnalysis(analysisResult);
 
-        // Only update points if the analysis was successful and we have a user
-        if (analysisResult.productName !== 'Analysis Failed' && user && firestore) {
+        if (
+          analysisResult.productName !== 'Analysis Failed' &&
+          user &&
+          firestore
+        ) {
           const pointsEarned = 10 + Math.floor(analysisResult.ecoScore / 10);
 
+          // Create Scan History Entry
+          const scanHistoryRef = collection(
+            firestore,
+            `users/${user.uid}/scanHistory`
+          );
+          const newScanData = {
+            productName: analysisResult.productName,
+            ecoScore: analysisResult.ecoScore,
+            scannedAt: serverTimestamp(),
+            pointsEarned: pointsEarned,
+            packagingType: analysisResult.packagingType,
+          };
+          addDoc(scanHistoryRef, newScanData).catch(async (serverError) => {
+            const permissionError = new FirestorePermissionError({
+              path: scanHistoryRef.path,
+              operation: 'create',
+              requestResourceData: newScanData,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+          });
+
+          // Update User totals
           const userRef = doc(firestore, 'users', user.uid);
           const userUpdateData = {
             id: user.uid,
@@ -144,6 +180,7 @@ export default function ScanView() {
             errorEmitter.emit('permission-error', permissionError);
           });
 
+          // Update Leaderboard
           const leaderboardRef = doc(firestore, 'leaderboard', user.uid);
           const leaderboardUpdateData = {
             userId: user.uid,
@@ -171,6 +208,7 @@ export default function ScanView() {
         });
         setPreview(null);
         setAnalysis(null);
+        setMode('idle');
       }
     });
   };
@@ -188,9 +226,10 @@ export default function ScanView() {
       toast({
         variant: 'destructive',
         title: 'Could Not Get Alternatives',
-        description: 'The recommendation service may be temporarily unavailable.',
+        description:
+          'The recommendation service may be temporarily unavailable.',
       });
-      setRecommendations([]); // Set to empty array on failure
+      setRecommendations([]);
     } finally {
       setRecommendationsLoading(false);
     }
@@ -198,12 +237,10 @@ export default function ScanView() {
 
   useEffect(() => {
     if (analysis && analysis.productName !== 'Analysis Failed') {
-        fetchRecommendations(analysis.productName);
-    } else if (analysis) { // This handles the 'Analysis Failed' case
-        setRecommendations([]);
+      fetchRecommendations(analysis.productName);
+    } else if (analysis) {
+      setRecommendations([]);
     }
-    // This effect should only run when the analysis is complete.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [analysis]);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -215,23 +252,23 @@ export default function ScanView() {
       toBase64(file).then(performScan);
     }
   };
-  
+
   const handleCapture = () => {
     if (videoRef.current && canvasRef.current) {
-        const video = videoRef.current;
-        const canvas = canvasRef.current;
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        const context = canvas.getContext('2d');
-        if (context) {
-            context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
-            const dataUri = canvas.toDataURL('image/jpeg');
-            stopCamera();
-            setPreview(dataUri);
-            setAnalysis(null);
-            setRecommendations(null);
-            performScan(dataUri);
-        }
+      const video = videoRef.current;
+      const canvas = canvasRef.current;
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const context = canvas.getContext('2d');
+      if (context) {
+        context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
+        const dataUri = canvas.toDataURL('image/jpeg');
+        stopCamera();
+        setPreview(dataUri);
+        setAnalysis(null);
+        setRecommendations(null);
+        performScan(dataUri);
+      }
     }
   };
 
@@ -240,40 +277,92 @@ export default function ScanView() {
     setPreview(null);
     setAnalysis(null);
     setRecommendations(null);
-    setMode('select');
+    setMode('idle');
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
   };
-  
+
   const isPending = isScanning || isRecommendationsLoading;
+  const showInitialView = mode === 'idle' && !preview && !analysis;
+  const showCameraView = mode === 'camera' && !preview;
+  const showUploadView = mode === 'upload' && !preview;
+  const showResultsView = !!(preview || analysis);
+
+  const triggerScan = () => {
+    if(navigator.mediaDevices && 'getUserMedia' in navigator.mediaDevices){
+        setMode('camera');
+    } else {
+        setMode('upload');
+    }
+  }
 
   return (
-    <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-      <Card className="glass-card flex flex-col">
-        <CardContent className="flex flex-1 flex-col items-center justify-center p-6">
-          {!preview && mode === 'select' && (
-              <div className="flex w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-white/5 p-12 text-center">
-                <h3 className="font-headline text-xl font-semibold">
-                  Scan a Product
-                </h3>
-                <p className="mb-4 text-muted-foreground">
-                  Use your camera or upload an image to scan.
-                </p>
-                <div className="flex flex-col sm:flex-row gap-4">
-                  <Button onClick={() => setMode('upload')} className="button-glow">
-                    <UploadCloud className="mr-2"/>
-                    Upload Image
-                  </Button>
-                  <Button onClick={() => setMode('camera')} variant="secondary">
-                    <Camera className="mr-2"/>
-                    Use Camera
-                  </Button>
-                </div>
-              </div>
-          )}
+    <div className="w-full">
+      {showInitialView && (
+        <div className="flex flex-col items-center gap-12">
+            <div className="relative flex items-center justify-center">
+                <div className="absolute w-96 h-48 border-b-0 border-2 border-dashed border-border rounded-t-full top-0" />
+                <Flower2 className="absolute -right-40 top-8 h-12 w-12 text-muted-foreground/50" />
+                 <button
+                    onClick={triggerScan}
+                    className="group relative z-10 flex h-48 w-48 flex-col items-center justify-center rounded-full bg-primary text-primary-foreground shadow-2xl shadow-primary/30 transition-transform hover:scale-105"
+                  >
+                    <ScanLine className="h-16 w-16 transition-transform group-hover:-translate-y-1" />
+                    <span className="mt-2 font-semibold uppercase tracking-widest transition-transform group-hover:translate-y-1">
+                      Tap to Scan
+                    </span>
+                  </button>
+            </div>
+          <RecentScansList />
+        </div>
+      )}
 
-          {!preview && mode === 'upload' && (
+      {showCameraView && (
+        <div className="w-full max-w-2xl mx-auto">
+             <div className="relative flex w-full flex-col items-center justify-center rounded-2xl border bg-black text-center aspect-video overflow-hidden">
+                <video
+                    ref={videoRef}
+                    className="w-full h-full object-cover"
+                    autoPlay
+                    playsInline
+                    muted
+                />
+
+                {isCameraInitializing && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/90">
+                    <Loader2 className="mb-4 h-12 w-12 animate-spin text-muted-foreground" />
+                    <p>Starting camera...</p>
+                    </div>
+                )}
+
+                {hasCameraPermission && !isCameraInitializing && (
+                    <>
+                    <div className="absolute bottom-4 left-1/2 -translate-x-1/2">
+                        <Button
+                        onClick={handleCapture}
+                        size="lg"
+                        className="button-glow h-16 w-16 rounded-full p-0"
+                        >
+                        <Camera className="h-8 w-8" />
+                        </Button>
+                    </div>
+                    <div className="absolute top-4 right-4">
+                        <Button
+                        variant="secondary"
+                        onClick={handleReset}
+                        >
+                        Cancel
+                        </Button>
+                    </div>
+                    </>
+                )}
+            </div>
+        </div>
+      )}
+
+      {showUploadView && (
+        <div className="w-full max-w-2xl mx-auto">
             <div className="flex w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-white/5 p-12 text-center">
               <UploadCloud className="mb-4 h-12 w-12 text-muted-foreground" />
               <h3 className="font-headline text-xl font-semibold">
@@ -297,140 +386,93 @@ export default function ScanView() {
                     />
                   </label>
                 </Button>
-                <Button variant="link" onClick={() => setMode('select')}>Back</Button>
+                <Button variant="link" onClick={handleReset}>Cancel</Button>
               </div>
             </div>
-          )}
-          
-          {!preview && mode === 'camera' && (
-            <div className="relative flex w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-black text-center aspect-video overflow-hidden">
-              <video
-                ref={videoRef}
-                className="w-full h-full object-cover"
-                autoPlay
-                playsInline
-                muted
-              />
+        </div>
+      )}
 
-              {isCameraInitializing && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/90">
-                  <Loader2 className="mb-4 h-12 w-12 animate-spin text-muted-foreground" />
-                  <p>Starting camera...</p>
-                </div>
-              )}
-
-              {hasCameraPermission && !isCameraInitializing && (
-                <>
-                  <div className="absolute bottom-4 left-1/2 -translate-x-1/2">
-                    <Button
-                      onClick={handleCapture}
-                      size="lg"
-                      className="button-glow h-16 w-16 rounded-full p-0"
-                    >
-                      <Camera className="h-8 w-8" />
-                    </Button>
-                  </div>
-                  <div className="absolute top-4 right-4">
-                    <Button
-                      variant="secondary"
-                      onClick={() => setMode('select')}
-                    >
-                      Cancel
-                    </Button>
-                  </div>
-                </>
-              )}
-            </div>
-          )}
-
-          {preview && (
-            <div className="relative w-full max-w-md aspect-square flex items-center justify-center">
-              <Image
-                src={preview}
-                alt="Product preview"
-                width={400}
-                height={400}
-                className="rounded-xl object-contain"
-              />
-              {isScanning && (
-                <div className="absolute inset-0 bg-background/70 backdrop-blur-sm flex flex-col items-center justify-center rounded-xl">
-                  <div className="relative w-full h-full overflow-hidden">
-                    <div className="absolute top-0 left-0 w-full h-1 bg-primary animate-scan-line rounded-full" />
-                  </div>
-                  <Loader2 className="w-8 h-8 text-primary animate-spin absolute" />
-                  <p className="absolute bottom-10 text-lg text-foreground font-medium">
-                    Analyzing...
-                  </p>
-                </div>
-              )}
-              <div className="absolute bottom-4">
-                <Button
-                  onClick={handleReset}
-                  variant="secondary"
-                  disabled={isScanning}
-                >
-                  Scan Another Product
-                </Button>
-              </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      <div className="space-y-8">
-        {isScanning && !analysis && (
-          <div className="space-y-8">
-            <Card className="glass-card">
-              <CardContent className="p-6">
-                <Skeleton className="h-8 w-3/4" />
-                <Skeleton className="mt-2 h-4 w-1/2" />
-                <div className="mt-6 grid grid-cols-2 gap-4">
-                  <Skeleton className="h-16 w-full rounded-xl" />
-                  <Skeleton className="h-16 w-full rounded-xl" />
-                  <Skeleton className="h-16 w-full rounded-xl" />
-                  <Skeleton className="h-16 w-full rounded-xl" />
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        )}
-
-        {analysis && (
-          <>
-            <EcoAnalysisCard analysis={analysis} />
-            <div className="mt-8">
-              {isRecommendationsLoading ? (
-                <Card className="glass-card">
-                  <CardHeader>
-                    <Skeleton className="h-8 w-1/3" />
-                  </CardHeader>
-                  <CardContent>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                      {Array.from({ length: 4 }).map((_, i) => (
-                        <SkeletonCard key={i} />
-                      ))}
+      {showResultsView && (
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+            <div className="flex flex-col items-center gap-6">
+                 {preview && (
+                    <div className="relative w-full max-w-md aspect-square flex items-center justify-center">
+                        <Image
+                            src={preview}
+                            alt="Product preview"
+                            width={400}
+                            height={400}
+                            className="rounded-xl object-contain"
+                        />
+                        {isScanning && (
+                            <div className="absolute inset-0 bg-background/70 backdrop-blur-sm flex flex-col items-center justify-center rounded-xl">
+                            <div className="relative w-full h-full overflow-hidden">
+                                <div className="absolute top-0 left-0 w-full h-1 bg-primary animate-scan-line rounded-full" />
+                            </div>
+                            <Loader2 className="w-8 h-8 text-primary animate-spin absolute" />
+                            <p className="absolute bottom-10 text-lg text-foreground font-medium">
+                                Analyzing...
+                            </p>
+                            </div>
+                        )}
                     </div>
-                  </CardContent>
-                </Card>
-              ) : (
-                recommendations && (
-                  <RecommendationsCard recommendations={recommendations} />
-                )
-              )}
+                 )}
+                 <Button
+                    onClick={handleReset}
+                    variant="outline"
+                    disabled={isScanning}
+                >
+                    Scan Another Product
+                </Button>
             </div>
-          </>
-        )}
-        {!isScanning && !analysis && (
-          <Card className="glass-card flex h-full items-center justify-center">
-            <div className="p-12 text-center text-muted-foreground">
-              <p>Your eco-analysis will appear here.</p>
+            <div className="space-y-8">
+                {isScanning && !analysis && (
+                <div className="space-y-8">
+                    <Card className="glass-card">
+                    <CardContent className="p-6">
+                        <Skeleton className="h-8 w-3/4" />
+                        <Skeleton className="mt-2 h-4 w-1/2" />
+                        <div className="mt-6 grid grid-cols-2 gap-4">
+                        <Skeleton className="h-16 w-full rounded-xl" />
+                        <Skeleton className="h-16 w-full rounded-xl" />
+                        <Skeleton className="h-16 w-full rounded-xl" />
+                        <Skeleton className="h-16 w-full rounded-xl" />
+                        </div>
+                    </CardContent>
+                    </Card>
+                </div>
+                )}
+
+                {analysis && (
+                <>
+                    <EcoAnalysisCard analysis={analysis} />
+                    <div className="mt-8">
+                    {isRecommendationsLoading ? (
+                        <Card className="glass-card">
+                        <CardHeader>
+                            <Skeleton className="h-8 w-1/3" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                            {Array.from({ length: 4 }).map((_, i) => (
+                                <SkeletonCard key={i} />
+                            ))}
+                            </div>
+                        </CardContent>
+                        </Card>
+                    ) : (
+                        recommendations && (
+                        <RecommendationsCard recommendations={recommendations} />
+                        )
+                    )}
+                    </div>
+                </>
+                )}
             </div>
-          </Card>
-        )}
-        <canvas ref={canvasRef} className="hidden" />
-      </div>
+        </div>
+      )}
+
+      <canvas ref={canvasRef} className="hidden" />
     </div>
   );
 }
-
-    
