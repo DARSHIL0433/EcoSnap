@@ -39,7 +39,7 @@ export function LandingHeader() {
         <div className="w-1/3">
           <Logo />
         </div>
-        <nav className="hidden w-1/3 items-center justify-center space-x-8 rounded-full bg-background/70 px-8 py-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground shadow-inner md:flex">
+        <nav className="hidden items-center justify-center space-x-8 rounded-full bg-background/70 px-8 py-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground shadow-inner md:flex">
           <NavLink href="/dashboard">Scan</NavLink>
           <NavLink href="/search">Search</NavLink>
           <NavLink href="/leaderboard">Leaderboard</NavLink>
@@ -48,7 +48,7 @@ export function LandingHeader() {
           {isUserLoading ? (
              <Skeleton className="h-9 w-36 rounded-full" />
           ) : user ? (
-            <Button asChild size="sm" className="rounded-full">
+            <Button asChild size="sm" className="rounded-full" variant="secondary">
               <Link href="/profile">Profile</Link>
             </Button>
           ) : (
