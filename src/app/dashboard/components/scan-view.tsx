@@ -318,15 +318,15 @@ export default function ScanView() {
                     Scan Live
                 </Button>
                 <Button
+                    asChild
                     variant={scanType === 'upload' ? 'default' : 'ghost'}
-                    onClick={() => {
-                        setScanType('upload');
-                        fileInputRef.current?.click();
-                    }}
+                    onClick={() => setScanType('upload')}
                     className="rounded-full px-6"
                 >
-                    <Upload className="mr-2 h-4 w-4" />
-                    Upload Image
+                    <label htmlFor="file-upload" className="cursor-pointer">
+                        <Upload />
+                        Upload Image
+                    </label>
                 </Button>
                 <input
                     id="file-upload"
