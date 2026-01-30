@@ -1,193 +1,222 @@
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { CheckCircle, Leaf, Recycle, ScanLine, Search, Trophy, Package, ShieldCheck } from 'lucide-react';
-import Image from 'next/image';
+import { Card, CardContent } from '@/components/ui/card';
+import { ArrowRight, Globe, MessageSquare, TrendingUp, Users } from 'lucide-react';
 import Link from 'next/link';
 import { LandingHeader } from '@/components/landing-header';
-import { cn } from '@/lib/utils';
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import React from 'react';
 
-function Logo() {
-  return (
+const Logo = () => (
     <Link href="/" className="flex items-center gap-2">
-      <Leaf className="h-7 w-7 text-primary" />
       <span className="font-headline text-2xl font-bold text-foreground">
         EcoSnap
       </span>
     </Link>
-  );
-}
+);
 
-function Footer() {
-  return (
-    <footer className="border-t border-border">
-      <div className="container flex flex-col items-center justify-center gap-4 py-8 md:h-24 md:flex-row md:py-0">
-        <div className="flex flex-col items-center gap-4 px-8 md:flex-row md:gap-2 md:px-0">
+
+const Footer = () => (
+    <footer className="border-t border-border bg-secondary">
+      <div className="container grid grid-cols-1 gap-8 py-16 md:grid-cols-4">
+        <div className="flex flex-col gap-4">
           <Logo />
-          <p className="text-center text-sm leading-loose text-muted-foreground md:text-left">
-            Built to help you make sustainable choices.
+          <p className="text-sm text-muted-foreground">
+            Harnessing collective intelligence to drive environmental transparency and global sustainable growth.
           </p>
+        </div>
+        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-3">
+          <div className="space-y-4">
+            <h4 className="font-semibold uppercase tracking-wider text-muted-foreground">Community</h4>
+            <nav className="flex flex-col gap-2">
+              <Link href="#" className="text-sm hover:underline">Impact Dashboard</Link>
+              <Link href="#" className="text-sm hover:underline">User Stories</Link>
+              <Link href="#" className="text-sm hover:underline">Ambassador Program</Link>
+            </nav>
+          </div>
+          <div className="space-y-4">
+            <h4 className="font-semibold uppercase tracking-wider text-muted-foreground">Resources</h4>
+            <nav className="flex flex-col gap-2">
+              <Link href="#" className="text-sm hover:underline">Annual Impact Report</Link>
+              <Link href="#" className="text-sm hover:underline">Methodology</Link>
+              <Link href="#" className="text-sm hover:underline">Media Kit</Link>
+            </nav>
+          </div>
+          <div className="space-y-4">
+            <h4 className="font-semibold uppercase tracking-wider text-muted-foreground">Get Involved</h4>
+            <nav className="flex flex-col gap-2">
+                <Link href="/login" className="text-sm hover:underline">Join the Movement</Link>
+            </nav>
+          </div>
+        </div>
+      </div>
+      <div className="border-t border-border py-4">
+        <div className="container flex items-center justify-between">
+            <p className="text-xs text-muted-foreground">&copy; {new Date().getFullYear()} EcoSnap Global Impact Collective</p>
+            <div className="flex gap-4">
+                {/* Social links can go here */}
+            </div>
         </div>
       </div>
     </footer>
-  );
-}
+);
 
-function FloatingIcon({ icon: Icon, className, style }: { icon: React.ElementType, className?: string, style?: React.CSSProperties }) {
-    return (
-        <div className={cn("absolute rounded-full glass-card p-3 animate-fade-in", className)} style={style}>
-            <Icon className="h-6 w-6 text-primary" />
-        </div>
-    )
-}
+const StatCard = ({ value, label }: { value: string; label: string }) => (
+  <div className="rounded-2xl bg-card p-6 text-center shadow-sm">
+    <p className="font-headline text-4xl font-bold text-foreground">{value}</p>
+    <p className="text-xs uppercase tracking-wider text-muted-foreground">{label}</p>
+  </div>
+);
+
+const testimonials = [
+    {
+        quote: "EcoSnap changed my grocery routine. I've reduced my household plastic waste by 40% just by choosing the right alternatives.",
+        name: "Elena R.",
+        location: "Stockholm, SE",
+    },
+    {
+        quote: "The community data helped me convince our local cafe to switch to compostable lids. The power of collective data is real.",
+        name: "Marcus T.",
+        location: "Austin, TX",
+    },
+    {
+        quote: "Seeing the live impact stats made me feel like I'm part of something bigger. Every scan contributes to the bigger picture.",
+        name: "Sana K.",
+        location: "Berlin, DE",
+    },
+    {
+        quote: "I never realized how much my choice of shampoo mattered for the environment until I used EcoSnap. Mind-blowing data.",
+        name: "David L.",
+        location: "Sydney, AU",
+    }
+];
+
+const TestimonialCard = ({ quote, name, location }: { quote: string; name: string; location: string; }) => (
+    <Card className="h-full border bg-card p-8 shadow-sm">
+        <CardContent className="relative flex h-full flex-col justify-between p-0">
+            <MessageSquare className="absolute -top-2 -left-2 h-8 w-8 text-secondary" strokeWidth={1} />
+            <blockquote className="text-base text-foreground z-10">
+                “{quote}”
+            </blockquote>
+            <div className="mt-6">
+                <p className="font-semibold">{name}</p>
+                <p className="text-sm text-muted-foreground">{location}</p>
+            </div>
+        </CardContent>
+    </Card>
+);
 
 export default function Home() {
-  const heroImage = PlaceHolderImages.find((img) => img.id === 'landing-hero');
-  const howItWorksImage = PlaceHolderImages.find((img) => img.id === 'how-it-works');
-
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
       <LandingHeader />
       <main className="flex-1">
-        <section className="relative overflow-hidden">
-          <div className="container relative z-10 flex min-h-[calc(100vh-5rem)] flex-col items-center justify-center gap-6 text-center">
-            
-            <FloatingIcon icon={Recycle} className="top-[15%] left-[10%] hidden md:flex animate-float" style={{ animationDelay: '0s' }} />
-            <FloatingIcon icon={Leaf} className="top-[20%] right-[12%] hidden md:flex animate-float" style={{ animationDelay: '1s' }} />
-            <FloatingIcon icon={Package} className="bottom-[25%] left-[20%] hidden md:flex animate-float" style={{ animationDelay: '2s' }} />
-            <FloatingIcon icon={ShieldCheck} className="bottom-[20%] right-[18%] hidden md:flex animate-float" style={{ animationDelay: '3s' }} />
-
-            <div className="animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
-              <h1 className="font-headline text-4xl font-extrabold tracking-tight sm:text-6xl md:text-7xl lg:text-8xl">
-                Snap, Scan, Sustain.
-              </h1>
-            </div>
-            <div className="animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
-              <p className="max-w-[700px] text-lg text-muted-foreground sm:text-xl">
-                Instantly analyze products for their eco-friendliness. Make
-                smarter, greener choices with every purchase.
-              </p>
-            </div>
-            <div className="flex gap-4 animate-fade-in-up" style={{ animationDelay: '0.6s' }}>
-              <Button asChild size="lg" className="button-glow">
-                <Link href="/login">Start Scanning Now</Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link href="#features">Learn More</Link>
-              </Button>
-            </div>
-          </div>
-          {heroImage && (
-            <div className="absolute inset-0 z-0">
-                <Image
-                src={heroImage.imageUrl}
-                alt={heroImage.description}
-                fill
-                className="object-cover opacity-10 dark:opacity-20"
-                data-ai-hint={heroImage.imageHint}
-                priority
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />
-            </div>
-          )}
-        </section>
-
-        <section id="features" className="container space-y-12 py-16 md:py-24 lg:py-32">
-          <div className="mx-auto flex max-w-[58rem] flex-col items-center space-y-4 text-center">
-            <h2 className="font-headline text-3xl font-bold leading-[1.1] sm:text-4xl md:text-5xl">
-              Features
-            </h2>
-            <p className="max-w-[85%] leading-normal text-muted-foreground sm:text-lg sm:leading-7">
-              EcoSnap is packed with features to empower your sustainable
-              shopping journey.
+        
+        {/* Hero Section */}
+        <section className="container py-24 text-center md:py-32 lg:py-40">
+            <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-muted-foreground">The Collective Power of Change</p>
+            <h1 className="font-headline text-5xl font-bold !leading-tight md:text-7xl lg:text-8xl">
+                Small Snaps. <br /> Global Impact.
+            </h1>
+            <p className="mx-auto mt-6 max-w-[700px] text-lg text-muted-foreground">
+                We're more than an app. We're a global community of 450,000+
+                conscious consumers redirecting billions of dollars toward sustainable
+                brands.
             </p>
-          </div>
-          <div className="mx-auto grid justify-center gap-6 sm:grid-cols-2 md:max-w-[64rem] md:grid-cols-3">
-            <Card className="glass-card text-center">
-              <CardHeader className="items-center">
-                <div className='p-4 rounded-full bg-primary/10 mb-4'>
-                    <ScanLine className="h-10 w-10 text-primary" />
-                </div>
-                <CardTitle className="font-headline text-xl">AI-Powered Scanning</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground">
-                  Use your camera or upload an image to get an instant
-                  eco-impact analysis of any product.
-                </p>
-              </CardContent>
-            </Card>
-            <Card className="glass-card text-center">
-              <CardHeader className="items-center">
-                <div className='p-4 rounded-full bg-primary/10 mb-4'>
-                    <Leaf className="h-10 w-10 text-primary" />
-                </div>
-                <CardTitle className="font-headline text-xl">Green Alternatives</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground">
-                  Discover eco-friendly alternatives for your favorite
-                  products, complete with price comparisons.
-                </p>
-              </CardContent>
-            </Card>
-            <Card className="glass-card text-center">
-              <CardHeader className="items-center">
-                <div className='p-4 rounded-full bg-primary/10 mb-4'>
-                    <Trophy className="h-10 w-10 text-primary" />
-                </div>
-                <CardTitle className="font-headline text-xl">Earn Rewards</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground">
-                  Gain points for sustainable actions, unlock badges, and
-                  climb the leaderboard.
-                </p>
-              </CardContent>
-            </Card>
-          </div>
+            <div className="mx-auto mt-12 grid max-w-4xl grid-cols-2 gap-4 md:grid-cols-4 md:gap-8">
+                <StatCard value="1.2M" label="Products Scanned" />
+                <StatCard value="45K" label="Tons of CO2 Saved" />
+                <StatCard value="$14M" label="Green Shifted" />
+                <StatCard value="124" label="Countries Active" />
+            </div>
         </section>
 
-        <section className="container py-16 md:py-24 lg:py-32">
-          <div className="mx-auto flex max-w-6xl flex-col-reverse items-center justify-between gap-16 md:flex-row">
-            <div className="flex-1 space-y-6">
-              <h2 className="font-headline text-3xl font-bold sm:text-5xl">How It Works</h2>
-              <ul className="space-y-6 text-lg text-muted-foreground">
-                <li className="flex items-start gap-4">
-                  <CheckCircle className="mt-1 h-8 w-8 flex-shrink-0 text-primary" />
-                  <span>
-                    <strong className="text-foreground">1. Scan a Product:</strong> Use your phone's camera or upload a picture.
-                  </span>
-                </li>
-                <li className="flex items-start gap-4">
-                  <CheckCircle className="mt-1 h-8 w-8 flex-shrink-0 text-primary" />
-                  <span>
-                    <strong className="text-foreground">2. Get Insights:</strong> Our AI provides a detailed eco-score and sustainability report.
-                  </span>
-                </li>
-                <li className="flex items-start gap-4">
-                  <CheckCircle className="mt-1 h-8 w-8 flex-shrink-0 text-primary" />
-                  <span>
-                    <strong className="text-foreground">3. Choose Better:</strong> We show you greener, affordable alternatives and where to buy them.
-                  </span>
-                </li>
-              </ul>
-                 <Button asChild size="lg" className="button-glow mt-6">
-                    <Link href="/login">Get Started Free</Link>
+        {/* Impact Stories */}
+        <section id="impact" className="bg-secondary py-24 md:py-32">
+            <div className="container">
+                <h2 className="text-center font-headline text-4xl font-bold">Impact Stories</h2>
+                <p className="mb-12 text-center text-lg text-muted-foreground">Real stories from our community members around the world.</p>
+                
+                <Carousel opts={{ loop: true, align: 'start' }} className="mx-auto max-w-6xl">
+                    <CarouselContent className="-ml-4">
+                        {testimonials.map((testimonial, index) => (
+                            <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/3 pl-4">
+                                <TestimonialCard {...testimonial} />
+                            </CarouselItem>
+                        ))}
+                    </CarouselContent>
+                    <div className="mt-8 flex justify-center gap-4">
+                        <CarouselPrevious className="static -translate-x-0" />
+                        <CarouselNext className="static -translate-x-0" />
+                    </div>
+                </Carousel>
+            </div>
+        </section>
+        
+        {/* Global Sustainability Graph */}
+        <section id="mission" className="container py-24 md:py-32">
+            <div className="grid items-center gap-12 md:grid-cols-2">
+                <div className="space-y-6">
+                    <h2 className="font-headline text-4xl font-bold">The Global Sustainability Graph.</h2>
+                    <p className="text-lg text-muted-foreground">
+                        Our real-time dashboard aggregates individual choices into a powerful map of global change. Watch the movement grow, block by block.
+                    </p>
+                    <div className="space-y-4">
+                        <div className="flex items-start gap-4">
+                            <TrendingUp className="h-6 w-6 flex-shrink-0 text-primary" />
+                            <div>
+                                <p className="font-semibold">28% increase in eco-purchasing year-over-year</p>
+                            </div>
+                        </div>
+                        <div className="flex items-start gap-4">
+                            <Users className="h-6 w-6 flex-shrink-0 text-primary" />
+                            <div>
+                                <p className="font-semibold">3,400+ Local community hubs worldwide</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div className="flex items-center justify-center">
+                    <div className="relative rounded-2xl bg-card p-8 shadow-sm">
+                        <Globe className="h-48 w-48 text-primary/80" strokeWidth={0.5} />
+                         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
+                            <p className="font-headline text-sm font-bold">LIVE DATA</p>
+                            <p className="text-xs text-muted-foreground">Global Impact</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {/* Join the Movement */}
+        <section className="bg-secondary py-24 md:py-32">
+            <div className="container text-center">
+                 <div className="flex justify-center -space-x-2 mb-6">
+                    <Avatar className="h-16 w-16 border-2 border-secondary">
+                        <AvatarImage src="https://picsum.photos/seed/1/100" />
+                        <AvatarFallback>U1</AvatarFallback>
+                    </Avatar>
+                     <Avatar className="h-16 w-16 border-2 border-secondary">
+                        <AvatarImage src="https://picsum.photos/seed/2/100" />
+                        <AvatarFallback>U2</AvatarFallback>
+                    </Avatar>
+                     <Avatar className="h-16 w-16 border-2 border-secondary">
+                        <AvatarImage src="https://picsum.photos/seed/3/100" />
+                        <AvatarFallback>U3</AvatarFallback>
+                    </Avatar>
+                     <Avatar className="h-16 w-16 border-2 border-secondary">
+                        <AvatarImage src="https://picsum.photos/seed/4/100" />
+                        <AvatarFallback>U4</AvatarFallback>
+                    </Avatar>
+                </div>
+                <h2 className="font-headline text-4xl font-bold">Join the Movement</h2>
+                <p className="mx-auto mt-4 max-w-xl text-lg text-muted-foreground">Become part of a community that’s making a measurable difference for our planet.</p>
+                <Button asChild size="lg" className="mt-8">
+                    <Link href="/login" className="flex items-center gap-2">
+                        Start Your Journey <ArrowRight className="h-4 w-4" />
+                    </Link>
                 </Button>
             </div>
-            <div className="flex-1">
-              {howItWorksImage && <Image
-                src={howItWorksImage.imageUrl}
-                alt={howItWorksImage.description}
-                width={600}
-                height={500}
-                className="rounded-2xl shadow-2xl shadow-primary/10"
-                data-ai-hint={howItWorksImage.imageHint}
-              />}
-            </div>
-          </div>
         </section>
       </main>
       <Footer />
