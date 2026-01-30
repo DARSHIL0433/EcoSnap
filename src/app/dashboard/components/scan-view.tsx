@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition, useRef, useEffect } from 'react';
+import { useState, useTransition, useRef, useEffect, useCallback } from 'react';
 import {
   scanProductForEcoAnalysis,
   ScanProductForEcoAnalysisOutput,
@@ -24,6 +24,7 @@ import {
   FirestorePermissionError,
 } from '@/firebase';
 import { doc, increment, updateDoc } from 'firebase/firestore';
+import { cn } from '@/lib/utils';
 
 const toBase64 = (file: File) =>
   new Promise<string>((resolve, reject) => {
@@ -70,13 +71,13 @@ export default function ScanView() {
   const { user } = useUser();
   const firestore = useFirestore();
 
-  const stopCamera = () => {
+  const stopCamera = useCallback(() => {
     if (videoRef.current?.srcObject) {
         const stream = videoRef.current.srcObject as MediaStream;
         stream.getTracks().forEach(track => track.stop());
         videoRef.current.srcObject = null;
     }
-  };
+  }, []);
 
   useEffect(() => {
     const startCamera = async () => {
@@ -112,8 +113,7 @@ export default function ScanView() {
     return () => {
         stopCamera();
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode]);
+  }, [mode, stopCamera, toast]);
 
   const performScan = (dataUri: string) => {
     startScanTransition(async () => {
@@ -302,33 +302,43 @@ export default function ScanView() {
           )}
           
           {!preview && mode === 'camera' && (
-            <div className="flex w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-white/5 p-4 text-center aspect-video">
-                {isCameraInitializing && (
-                    <div className="flex flex-col items-center justify-center h-full">
-                        <Loader2 className="mb-4 h-12 w-12 animate-spin text-muted-foreground" />
-                        <p>Starting camera...</p>
-                    </div>
-                )}
-                {!isCameraInitializing && hasCameraPermission === false && (
-                    <div className="flex flex-col items-center justify-center h-full text-destructive">
-                        <p>Camera access was denied.</p>
-                        <p className="text-sm">Please enable it in your browser settings.</p>
-                        <Button variant="secondary" className="mt-4" onClick={() => setMode('select')}>Back</Button>
-                    </div>
-                )}
-                {!isCameraInitializing && hasCameraPermission && (
-                    <div className="relative w-full h-full">
-                        <video ref={videoRef} className="w-full h-full rounded-md object-cover" autoPlay playsInline muted />
-                        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-4">
-                            <Button onClick={handleCapture} size="lg" className="button-glow rounded-full h-16 w-16 p-0">
-                                <Camera className="h-8 w-8" />
-                            </Button>
-                        </div>
-                         <div className="absolute top-4 right-4">
-                            <Button variant="secondary" onClick={() => setMode('select')}>Cancel</Button>
-                        </div>
-                    </div>
-                )}
+            <div className="relative flex w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-black text-center aspect-video overflow-hidden">
+              <video
+                ref={videoRef}
+                className="w-full h-full object-cover"
+                autoPlay
+                playsInline
+                muted
+              />
+
+              {isCameraInitializing && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/90">
+                  <Loader2 className="mb-4 h-12 w-12 animate-spin text-muted-foreground" />
+                  <p>Starting camera...</p>
+                </div>
+              )}
+
+              {hasCameraPermission && !isCameraInitializing && (
+                <>
+                  <div className="absolute bottom-4 left-1/2 -translate-x-1/2">
+                    <Button
+                      onClick={handleCapture}
+                      size="lg"
+                      className="button-glow h-16 w-16 rounded-full p-0"
+                    >
+                      <Camera className="h-8 w-8" />
+                    </Button>
+                  </div>
+                  <div className="absolute top-4 right-4">
+                    <Button
+                      variant="secondary"
+                      onClick={() => setMode('select')}
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                </>
+              )}
             </div>
           )}
 
