@@ -81,7 +81,7 @@ export default function AssistantPage() {
         </p>
       </div>
 
-      <div className="mt-8 flex h-[65vh] flex-col rounded-2xl border bg-card shadow-sm opacity-0 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
+      <div className="mt-8 flex h-[70vh] min-h-[500px] flex-col rounded-2xl border bg-card shadow-sm opacity-0 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
         <ScrollArea className="flex-1" ref={scrollAreaRef}>
             <div className="p-6 space-y-6">
                 {messages.length === 0 && (

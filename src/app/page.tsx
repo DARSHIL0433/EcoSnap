@@ -53,8 +53,8 @@ const Footer = () => (
         </div>
       </div>
       <div className="border-t border-border py-4">
-        <div className="container flex items-center justify-between">
-            <p className="text-xs text-muted-foreground">&copy; {new Date().getFullYear()} EcoSnap Global Impact Collective</p>
+        <div className="container flex flex-col sm:flex-row items-center justify-between gap-2">
+            <p className="text-xs text-muted-foreground text-center sm:text-left">&copy; {new Date().getFullYear()} EcoSnap Global Impact Collective</p>
             <div className="flex gap-4">
                 {/* Social links can go here */}
             </div>

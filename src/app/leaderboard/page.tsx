@@ -76,25 +76,27 @@ export default function LeaderboardPage() {
             <Card key={item.userId} className={cn("glass-card p-4 transition-all duration-300", {
                 'border-2 border-yellow-400/50 shadow-lg shadow-yellow-400/10': index === 0
             })}>
-              <div className="flex items-center gap-4">
-                <RankIndicator rank={index + 1} />
-                <Avatar className="h-12 w-12 border-2 border-primary/50">
-                  <AvatarImage src={item.avatar} />
-                  <AvatarFallback>
-                    {item.username.charAt(0)}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="flex-1">
-                  <p className="font-bold text-lg text-foreground">{item.username}</p>
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                <div className="flex items-center gap-4">
+                  <RankIndicator rank={index + 1} />
+                  <Avatar className="h-12 w-12 border-2 border-primary/50">
+                    <AvatarImage src={item.avatar} />
+                    <AvatarFallback>
+                      {item.username.charAt(0)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="flex-1">
+                    <p className="font-bold text-lg text-foreground">{item.username}</p>
+                  </div>
                 </div>
-                <div className='flex items-center gap-6 text-right'>
+                <div className='flex items-center gap-4 sm:gap-6 text-right'>
                     <div className='flex items-center gap-2'>
-                        <Zap className='text-primary' />
-                        <span className="font-bold text-xl">{item.points.toLocaleString()}</span>
+                        <Zap className='text-primary h-5 w-5' />
+                        <span className="font-bold text-lg sm:text-xl">{item.points.toLocaleString()}</span>
                     </div>
                     <div className='flex items-center gap-2 text-muted-foreground'>
-                        <Shield />
-                        <span className="font-mono">{item.totalScans}</span>
+                        <Shield className="h-5 w-5"/>
+                        <span className="font-mono text-sm sm:text-base">{item.totalScans}</span>
                     </div>
                 </div>
               </div>

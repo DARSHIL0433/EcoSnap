@@ -72,19 +72,19 @@ export default function SearchPage() {
         </p>
       </div>
       <div className="mt-8 opacity-0 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
-        <div className="flex w-full max-w-2xl mx-auto items-center space-x-2">
-            <div className="relative flex-grow">
+        <div className="flex w-full max-w-2xl mx-auto flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-2">
+            <div className="relative flex-grow w-full">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                 <Input 
                     placeholder="Search for products like 'water bottle', 'shampoo'..." 
-                    className="pl-12 h-12 text-lg" 
+                    className="pl-12 h-12 text-lg w-full" 
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     onKeyDown={handleKeyPress}
                     disabled={isPending}
                 />
             </div>
-            <Button onClick={handleSearch} disabled={isPending} size="lg" className="button-glow">
+            <Button onClick={handleSearch} disabled={isPending} size="lg" className="button-glow w-full sm:w-auto">
                 {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {isPending ? 'Searching...' : 'Search'}
             </Button>

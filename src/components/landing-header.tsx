@@ -1,12 +1,16 @@
 'use client';
 
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { useAuth, useUser } from '@/firebase';
 import { Button } from './ui/button';
-import { Leaf } from 'lucide-react';
+import { Leaf, Menu } from 'lucide-react';
 import { Skeleton } from './ui/skeleton';
 import { ThemeToggle } from './theme-toggle';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
+import { Sheet, SheetContent, SheetTrigger, SheetClose } from '@/components/ui/sheet';
+import { cn } from '@/lib/utils';
+import { usePathname } from 'next/navigation';
 
 function Logo() {
   return (
@@ -21,10 +25,17 @@ function Logo() {
   );
 }
 
-const NavLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
+const navItems = [
+    { href: '/dashboard', label: 'Scan' },
+    { href: '/search', label: 'Search' },
+    { href: '/assistant', label: 'Assistant' },
+    { href: '/leaderboard', label: 'Leaderboard' },
+];
+
+const NavLink = ({ href, children, isActive }: { href: string; children: React.ReactNode; isActive?: boolean }) => (
     <Link
         href={href}
-        className="transition-colors hover:text-foreground"
+        className={cn("transition-colors", isActive ? "text-foreground" : "hover:text-foreground")}
     >
         {children}
     </Link>
@@ -42,21 +53,23 @@ const getInitials = (name: string | null | undefined) => {
 
 export function LandingHeader() {
   const { user, isUserLoading } = useUser();
-  const auth = useAuth();
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const pathname = usePathname();
 
   return (
     <header className="sticky top-0 z-50 w-full bg-transparent py-3">
       <div className="container flex h-16 items-center justify-between rounded-full bg-background/80 px-4 shadow-lg backdrop-blur-lg sm:px-6">
-        <div className="w-1/3">
+        <div className="flex items-center justify-start md:w-1/3">
           <Logo />
         </div>
         <nav className="hidden items-center justify-center space-x-8 rounded-full bg-background/70 px-8 py-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground shadow-inner md:flex">
-          <NavLink href="/dashboard">Scan</NavLink>
-          <NavLink href="/search">Search</NavLink>
-          <NavLink href="/assistant">Assistant</NavLink>
-          <NavLink href="/leaderboard">Leaderboard</NavLink>
+          {navItems.map((item) => (
+              <NavLink key={item.href} href={item.href} isActive={pathname.startsWith(item.href)}>
+                {item.label}
+              </NavLink>
+          ))}
         </nav>
-        <div className="flex w-1/3 items-center justify-end gap-4">
+        <div className="flex w-1/3 items-center justify-end gap-2 md:gap-4">
           <ThemeToggle />
           {isUserLoading ? (
              <Skeleton className="h-9 w-9 rounded-full" />
@@ -68,10 +81,31 @@ export function LandingHeader() {
               </Avatar>
             </Link>
           ) : (
-            <Button asChild variant="outline" size="sm" className="rounded-full uppercase tracking-widest text-xs">
+            <Button asChild variant="outline" size="sm" className="hidden sm:flex rounded-full uppercase tracking-widest text-xs">
               <Link href="/login">Join Movement</Link>
             </Button>
           )}
+           <div className="md:hidden">
+            <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon">
+                  <Menu />
+                  <span className="sr-only">Toggle Menu</span>
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="w-[80%]">
+                <div className="flex flex-col gap-6 py-8">
+                    {navItems.map(item => (
+                        <SheetClose asChild key={item.href}>
+                            <Link href={item.href} className="text-xl font-medium hover:text-primary">
+                                {item.label}
+                            </Link>
+                        </SheetClose>
+                    ))}
+                </div>
+              </SheetContent>
+            </Sheet>
+          </div>
         </div>
       </div>
     </header>

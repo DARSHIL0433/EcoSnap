@@ -27,10 +27,12 @@ import {
   FirestorePermissionError,
 } from '@/firebase';
 import { useRouter } from 'next/navigation';
-import { Leaf, Loader2, ArrowRight, Globe } from 'lucide-react';
+import { Leaf, Loader2, ArrowRight, Globe, Menu } from 'lucide-react';
 import Link from 'next/link';
 import { FirebaseError } from 'firebase/app';
 import { doc, setDoc } from 'firebase/firestore';
+import { Sheet, SheetContent, SheetTrigger, SheetClose } from '@/components/ui/sheet';
+import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 
 const signUpSchema = z.object({
   firstName: z.string().min(1, { message: 'First name is required.' }),
@@ -46,36 +48,69 @@ const signInSchema = z.object({
   password: z.string().min(1, { message: 'Password is required.' }),
 });
 
-const LoginHeader = () => (
-  <header className="container py-6">
-    <div className="flex items-center justify-between">
-      <Link href="/" className="flex items-center gap-2">
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-inner">
-          <Leaf className="h-6 w-6 text-primary" />
-        </div>
-        <span className="font-headline text-2xl font-bold text-foreground">
-          EcoSnap
-        </span>
-      </Link>
-      <nav className="hidden items-center space-x-6 rounded-full bg-white px-6 py-2 text-sm font-medium text-muted-foreground shadow-inner md:flex">
-        <Link href="/dashboard" className="hover:text-foreground">Scan</Link>
-        <Link href="/search" className="hover:text-foreground">Search</Link>
-        <Link href="/assistant" className="hover:text-foreground">Assistant</Link>
-        <Link href="/leaderboard" className="hover:text-foreground">Leaderboard</Link>
-        <Link href="/profile" className="hover:text-foreground">Profile</Link>
-      </nav>
-      <Button asChild variant="outline" className="rounded-full">
-        <Link href="#">Join Movement</Link>
-      </Button>
-    </div>
-  </header>
-);
+const navLinks = [
+    { href: "/dashboard", label: "Scan" },
+    { href: "/search", label: "Search" },
+    { href: "/assistant", label: "Assistant" },
+    { href: "/leaderboard", label: "Leaderboard" },
+    { href: "/profile", label: "Profile" },
+]
+
+const LoginHeader = () => {
+    const [isSheetOpen, setIsSheetOpen] = useState(false);
+    return (
+        <header className="container py-6">
+            <div className="flex items-center justify-between">
+            <Link href="/" className="flex items-center gap-2">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-inner">
+                <Leaf className="h-6 w-6 text-primary" />
+                </div>
+                <span className="font-headline text-2xl font-bold text-foreground">
+                EcoSnap
+                </span>
+            </Link>
+            <nav className="hidden items-center space-x-6 rounded-full bg-white px-6 py-2 text-sm font-medium text-muted-foreground shadow-inner md:flex">
+                {navLinks.map(link => (
+                     <Link key={link.href} href={link.href} className="hover:text-foreground">{link.label}</Link>
+                ))}
+            </nav>
+            <div className="flex items-center gap-2">
+                <Button asChild variant="outline" className="rounded-full hidden sm:flex">
+                    <Link href="#">Join Movement</Link>
+                </Button>
+                <div className="md:hidden">
+                    <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+                    <SheetTrigger asChild>
+                        <Button variant="ghost" size="icon">
+                        <Menu />
+                        <span className="sr-only">Toggle Menu</span>
+                        </Button>
+                    </SheetTrigger>
+                    <SheetContent side="left">
+                        <div className="flex flex-col gap-4 py-8">
+                        {navLinks.map(link => (
+                            <SheetClose asChild key={link.href}>
+                                <Link href={link.href} className="text-lg font-medium hover:text-primary">
+                                    {link.label}
+                                </Link>
+                            </SheetClose>
+                        ))}
+                        </div>
+                    </SheetContent>
+                    </Sheet>
+                </div>
+            </div>
+            </div>
+        </header>
+    );
+};
+
 
 const LoginFooter = () => (
   <footer className="container py-6 text-xs text-muted-foreground">
-    <div className="flex items-center justify-between">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
       <p>EcoSnap Global Collective</p>
-      <p>&copy; {new Date().getFullYear()} BUILDING A SUSTAINABLE FUTURE, TOGETHER.</p>
+      <p className="text-center sm:text-left">&copy; {new Date().getFullYear()} BUILDING A SUSTAINABLE FUTURE, TOGETHER.</p>
       <div className="flex items-center gap-4">
         <Globe className="h-4 w-4" />
         <p>@</p>
@@ -86,7 +121,6 @@ const LoginFooter = () => (
 
 export default function LoginPage() {
   const [isPending, setIsPending] = useState(false);
-  const [activeForm, setActiveForm] = useState<'signIn' | 'signUp'>('signIn');
   const auth = useAuth();
   const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
@@ -115,10 +149,9 @@ export default function LoginPage() {
 
     switch (error.code) {
       case 'auth/user-not-found':
-        description = 'No account found with this email address.';
-        break;
       case 'auth/wrong-password':
-        description = 'Incorrect password. Please try again.';
+      case 'auth/invalid-credential':
+        description = 'Incorrect email or password. Please try again.';
         break;
       case 'auth/email-already-in-use':
         description = 'This email address is already in use by another account.';
@@ -126,8 +159,14 @@ export default function LoginPage() {
       case 'auth/invalid-email':
         description = 'The email address is not valid.';
         break;
-      case 'auth/invalid-credential':
-        description = 'The email or password you entered is incorrect.';
+      case 'auth/popup-closed-by-user':
+        description = 'The sign-in pop-up was closed. Please try again.';
+        break;
+      case 'auth/cancelled-popup-request':
+        description = 'Multiple sign-in attempts detected. Please complete the one already in progress.';
+        break;
+      case 'auth/unauthorized-domain':
+        description = 'This domain is not authorized for Google Sign-In. Please contact support.';
         break;
       default:
         description = error.message;
@@ -137,52 +176,56 @@ export default function LoginPage() {
     toast({ variant: 'destructive', title, description });
   };
 
+  const handleNewUserSetup = async (user: any, name?: string | null) => {
+    const fullName = name || user.displayName || 'Eco Warrior';
+    const avatar = user.photoURL || `https://picsum.photos/seed/${user.uid}/100`;
+
+    const userRef = doc(firestore, 'users', user.uid);
+    const userData = {
+      id: user.uid,
+      name: fullName,
+      email: user.email,
+      profileImage: avatar,
+      totalScans: 0,
+      totalPoints: 0,
+      rank: 0,
+    };
+    setDoc(userRef, userData, { merge: true }).catch(async (serverError) => {
+      const permissionError = new FirestorePermissionError({
+        path: userRef.path,
+        operation: 'create',
+        requestResourceData: userData,
+      });
+      errorEmitter.emit('permission-error', permissionError);
+    });
+
+    const leaderboardRef = doc(firestore, 'leaderboard', user.uid);
+    const leaderboardData = {
+      userId: user.uid,
+      username: fullName,
+      points: 0,
+      totalScans: 0,
+      avatar: avatar,
+    };
+    await setDoc(leaderboardRef, leaderboardData, { merge: true }).catch(
+      async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+          path: leaderboardRef.path,
+          operation: 'create',
+          requestResourceData: leaderboardData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+      }
+    );
+  };
+
   const onSignUp = async (values: z.infer<typeof signUpSchema>) => {
     setIsPending(true);
     try {
       const userCredential = await initiateEmailSignUp(auth, values.email, values.password);
       if (userCredential.user) {
-        const user = userCredential.user;
         const fullName = `${values.firstName} ${values.lastName}`.trim();
-        const avatar = `https://picsum.photos/seed/${user.uid}/100`;
-
-        const userRef = doc(firestore, 'users', user.uid);
-        const userData = {
-          id: user.uid,
-          name: fullName,
-          email: user.email,
-          profileImage: avatar,
-          totalScans: 0,
-          totalPoints: 0,
-          rank: 0,
-        };
-        setDoc(userRef, userData, { merge: true }).catch(async (serverError) => {
-          const permissionError = new FirestorePermissionError({
-            path: userRef.path,
-            operation: 'create',
-            requestResourceData: userData,
-          });
-          errorEmitter.emit('permission-error', permissionError);
-        });
-
-        const leaderboardRef = doc(firestore, 'leaderboard', user.uid);
-        const leaderboardData = {
-          userId: user.uid,
-          username: fullName,
-          points: 0,
-          totalScans: 0,
-          avatar: avatar,
-        };
-        setDoc(leaderboardRef, leaderboardData, { merge: true }).catch(
-          async (serverError) => {
-            const permissionError = new FirestorePermissionError({
-              path: leaderboardRef.path,
-              operation: 'create',
-              requestResourceData: leaderboardData,
-            });
-            errorEmitter.emit('permission-error', permissionError);
-          }
-        );
+        await handleNewUserSetup(userCredential.user, fullName);
       }
     } catch (e) {
       handleAuthError(e as FirebaseError);
@@ -201,6 +244,23 @@ export default function LoginPage() {
       setIsPending(false);
     }
   };
+
+  const onGoogleSignIn = async () => {
+    setIsPending(true);
+    const provider = new GoogleAuthProvider();
+    try {
+        const result = await signInWithPopup(auth, provider);
+        const isNewUser = result.user.metadata.creationTime === result.user.metadata.lastSignInTime;
+        if (isNewUser) {
+            await handleNewUserSetup(result.user);
+        }
+    } catch (e) {
+        handleAuthError(e as FirebaseError);
+    } finally {
+        setIsPending(false);
+    }
+  };
+
 
   if (isUserLoading || user) {
     return (
@@ -256,14 +316,13 @@ export default function LoginPage() {
                 </div>
 
                 <Button type="submit" size="lg" className="w-full" disabled={isPending}>
-                  {isPending && activeForm === 'signIn' ? <Loader2 className="animate-spin" /> : 'Sign In'}
+                  {isPending ? <Loader2 className="animate-spin" /> : 'Sign In'}
                   <ArrowRight className="ml-2" />
                 </Button>
                 <Separator className="my-6" />
-                <div className="flex items-center justify-center gap-4">
-                    <Button variant="outline" size="icon" className="rounded-full h-12 w-12">Aa</Button>
-                    <Button variant="outline" size="icon" className="rounded-full h-12 w-12">@</Button>
-                </div>
+                <Button variant="outline" size="lg" className="w-full" onClick={onGoogleSignIn} disabled={isPending}>
+                    {isPending ? <Loader2 className="animate-spin" /> : 'Continue with Google'}
+                </Button>
               </form>
             </Form>
           </div>
@@ -334,12 +393,13 @@ export default function LoginPage() {
                     <Link href="#" className="underline">Impact Guidelines</Link>.
                 </p>
                 <Button type="submit" variant="outline" size="lg" className="w-full bg-white" disabled={isPending}>
-                  {isPending && activeForm === 'signUp' ? <Loader2 className="animate-spin" /> : 'Create Account'}
+                  {isPending ? <Loader2 className="animate-spin" /> : 'Create Account'}
                   <ArrowRight className="ml-2" />
                 </Button>
-                <p className="text-center text-sm font-medium">
-                    ALREADY PART OF THE MOVEMENT?
-                </p>
+                <Separator className="my-6" />
+                <Button variant="outline" size="lg" className="w-full bg-white" onClick={onGoogleSignIn} disabled={isPending}>
+                    {isPending ? <Loader2 className="animate-spin" /> : 'Continue with Google'}
+                </Button>
               </form>
             </Form>
           </div>

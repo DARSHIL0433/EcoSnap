@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -8,6 +8,7 @@ import {
   Leaf,
   LogOut,
   User as UserIcon,
+  Menu,
 } from 'lucide-react';
 import { useAuth, useUser } from '@/firebase';
 import { Skeleton } from './ui/skeleton';
@@ -22,6 +23,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
+import { Sheet, SheetContent, SheetTrigger, SheetClose } from '@/components/ui/sheet';
 
 const navItems = [
   { href: '/dashboard', label: 'Scan' },
@@ -69,6 +71,7 @@ export function MainSidebar() {
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
   const router = useRouter();
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
 
   const handleSignOut = () => {
     auth.signOut();
@@ -78,7 +81,7 @@ export function MainSidebar() {
   return (
     <header className="sticky top-0 z-50 w-full bg-transparent py-3">
       <div className="container flex h-16 items-center justify-between rounded-full bg-background/80 px-4 shadow-lg backdrop-blur-lg sm:px-6">
-        <div className="w-1/3">
+        <div className="flex items-center justify-start md:w-1/3">
           <Logo />
         </div>
         <nav className="hidden items-center justify-center space-x-8 rounded-full bg-background/70 px-8 py-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground shadow-inner md:flex">
@@ -88,7 +91,7 @@ export function MainSidebar() {
             </NavLink>
           ))}
         </nav>
-        <div className="flex w-1/3 items-center justify-end gap-4">
+        <div className="flex w-1/3 items-center justify-end gap-2 md:gap-4">
           <ThemeToggle />
           {isUserLoading ? (
             <Skeleton className="h-9 w-9 rounded-full" />
@@ -124,10 +127,41 @@ export function MainSidebar() {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <Button asChild size="sm" className="rounded-full uppercase tracking-widest text-xs">
+            <Button asChild size="sm" className="hidden sm:flex rounded-full uppercase tracking-widest text-xs">
               <Link href="/login">Login</Link>
             </Button>
           )}
+          <div className="md:hidden">
+            <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon">
+                  <Menu />
+                  <span className="sr-only">Toggle Menu</span>
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="w-[80%]">
+                <div className="flex flex-col gap-6 py-8">
+                    {navItems.map(item => (
+                        <SheetClose asChild key={item.href}>
+                            <Link href={item.href} className="text-xl font-medium hover:text-primary">
+                                {item.label}
+                            </Link>
+                        </SheetClose>
+                    ))}
+                    {!user && (
+                        <>
+                        <Separator className="my-4" />
+                        <SheetClose asChild>
+                             <Button asChild>
+                                <Link href="/login">Login / Sign Up</Link>
+                             </Button>
+                        </SheetClose>
+                        </>
+                    )}
+                </div>
+              </SheetContent>
+            </Sheet>
+          </div>
         </div>
       </div>
     </header>
