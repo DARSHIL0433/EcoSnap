@@ -150,6 +150,7 @@ export default function ScanView() {
             `users/${user.uid}/scanHistory`
           );
           const newScanData = {
+            userId: user.uid,
             productName: analysisResult.productName,
             ecoScore: analysisResult.ecoScore,
             scannedAt: serverTimestamp(),
@@ -300,6 +301,11 @@ export default function ScanView() {
       fileInputRef.current.value = '';
     }
   };
+  
+  const handleUploadClick = () => {
+    setScanType('upload');
+    fileInputRef.current?.click();
+  };
 
   const isPending = isScanning || isRecommendationsLoading;
   const showInitialView = mode === 'idle' && !preview && !analysis;
@@ -322,10 +328,7 @@ export default function ScanView() {
             </Button>
             <Button
               variant={scanType === 'upload' ? 'default' : 'ghost'}
-              onClick={() => {
-                setScanType('upload');
-                fileInputRef.current?.click();
-              }}
+              onClick={handleUploadClick}
               className="rounded-full px-6"
             >
               <Upload className="mr-2 h-4 w-4" />
