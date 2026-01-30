@@ -273,19 +273,27 @@ export default function ScanView() {
     }
   };
 
+  const handleUploadButtonClick = () => {
+    setScanType('upload');
+    fileInputRef.current?.click();
+  };
+
   const handleScanTrigger = () => {
     if (scanType === 'live') {
-      if(navigator.mediaDevices && 'getUserMedia' in navigator.mediaDevices){
-          setMode('camera');
+      if (navigator.mediaDevices && 'getUserMedia' in navigator.mediaDevices) {
+        setMode('camera');
       } else {
-          toast({ variant: 'destructive', title: 'Camera not supported', description: 'Please try uploading an image instead.'});
-          setScanType('upload');
+        toast({
+          variant: 'destructive',
+          title: 'Camera not supported',
+          description: 'Please try uploading an image instead.',
+        });
+        setScanType('upload');
       }
     } else {
       fileInputRef.current?.click();
     }
-  }
-
+  };
 
   const handleReset = () => {
     stopCamera();
@@ -308,181 +316,205 @@ export default function ScanView() {
     <div className="w-full">
       {showInitialView && (
         <div className="flex flex-col items-center gap-10">
-            <div className="flex items-center gap-2 rounded-full bg-secondary p-1">
-                <Button
-                    variant={scanType === 'live' ? 'default' : 'ghost'}
-                    onClick={() => setScanType('live')}
-                    className="rounded-full px-6"
-                >
-                    <Camera className="mr-2 h-4 w-4" />
-                    Scan Live
-                </Button>
-                <Button
-                    asChild
-                    variant={scanType === 'upload' ? 'default' : 'ghost'}
-                    onClick={() => setScanType('upload')}
-                    className="rounded-full px-6"
-                >
-                    <label htmlFor="file-upload" className="cursor-pointer">
-                        <Upload />
-                        Upload Image
-                    </label>
-                </Button>
-                <input
-                    id="file-upload"
-                    type="file"
-                    ref={fileInputRef}
-                    className="sr-only"
-                    accept="image/*"
-                    onChange={handleFileChange}
-                    disabled={isScanning}
-                />
-            </div>
-            
-            <div className="relative flex flex-col items-center justify-center gap-4">
-                <div className="absolute w-[350px] h-[350px] border rounded-full border-gray-200" />
-                <div className="absolute w-[450px] h-[450px] border rounded-full border-gray-200" />
-                 <button
-                    onClick={handleScanTrigger}
-                    className="group relative z-10 flex h-48 w-48 flex-col items-center justify-center rounded-full bg-primary/90 text-primary-foreground shadow-2xl shadow-primary/30 transition-transform hover:scale-105 border-8 border-white"
-                  >
-                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-white">
-                        <path d="M3 7V4C3 3.44772 3.44772 3 4 3H7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                        <path d="M17 3H20C20.5523 3 21 3.44772 21 4V7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                        <path d="M21 17V20C21 20.5523 20.5523 21 20 21H17" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                        <path d="M7 21H4C3.44772 21 3 20.5523 3 20V17" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
+          <div className="flex items-center gap-2 rounded-full bg-secondary p-1">
+            <Button
+              variant={scanType === 'live' ? 'default' : 'ghost'}
+              onClick={() => setScanType('live')}
+              className="rounded-full px-6"
+            >
+              <Camera className="mr-2 h-4 w-4" />
+              Scan Live
+            </Button>
+            <Button
+              variant={scanType === 'upload' ? 'default' : 'ghost'}
+              onClick={handleUploadButtonClick}
+              className="rounded-full px-6"
+            >
+              <Upload className="mr-2 h-4 w-4" />
+              Upload Image
+            </Button>
+            <input
+              id="file-upload"
+              type="file"
+              ref={fileInputRef}
+              className="sr-only"
+              accept="image/*"
+              onChange={handleFileChange}
+              disabled={isScanning}
+            />
+          </div>
 
-                  </button>
-                 <p className="font-semibold uppercase tracking-widest text-muted-foreground z-10">
-                    {scanButtonText}
-                </p>
-            </div>
-            
+          <div className="relative flex flex-col items-center justify-center gap-4">
+            <div className="absolute w-[350px] h-[350px] border rounded-full border-gray-200" />
+            <div className="absolute w-[450px] h-[450px] border rounded-full border-gray-200" />
+            <button
+              onClick={handleScanTrigger}
+              className="group relative z-10 flex h-48 w-48 flex-col items-center justify-center rounded-full bg-primary/90 text-primary-foreground shadow-2xl shadow-primary/30 transition-transform hover:scale-105 border-8 border-white"
+            >
+              <svg
+                width="64"
+                height="64"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                className="text-white"
+              >
+                <path
+                  d="M3 7V4C3 3.44772 3.44772 3 4 3H7"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M17 3H20C20.5523 3 21 3.44772 21 4V7"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M21 17V20C21 20.5523 20.5523 21 20 21H17"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M7 21H4C3.44772 21 3 20.5523 3 20V17"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+            <p className="font-semibold uppercase tracking-widest text-muted-foreground z-10">
+              {scanButtonText}
+            </p>
+          </div>
+
           <RecentScansList />
         </div>
       )}
 
       {showCameraView && (
         <div className="w-full max-w-2xl mx-auto">
-             <div className="relative flex w-full flex-col items-center justify-center rounded-2xl border bg-black text-center aspect-video overflow-hidden">
-                <video
-                    ref={videoRef}
-                    className="w-full h-full object-cover"
-                    autoPlay
-                    playsInline
-                    muted
-                />
+          <div className="relative flex w-full flex-col items-center justify-center rounded-2xl border bg-black text-center aspect-video overflow-hidden">
+            <video
+              ref={videoRef}
+              className="w-full h-full object-cover"
+              autoPlay
+              playsInline
+              muted
+            />
 
-                {isCameraInitializing && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/90">
-                    <Loader2 className="mb-4 h-12 w-12 animate-spin text-muted-foreground" />
-                    <p>Starting camera...</p>
-                    </div>
-                )}
+            {isCameraInitializing && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/90">
+                <Loader2 className="mb-4 h-12 w-12 animate-spin text-muted-foreground" />
+                <p>Starting camera...</p>
+              </div>
+            )}
 
-                {hasCameraPermission && !isCameraInitializing && (
-                    <>
-                    <div className="absolute bottom-4 left-1/2 -translate-x-1/2">
-                        <Button
-                        onClick={handleCapture}
-                        size="lg"
-                        className="button-glow h-16 w-16 rounded-full p-0"
-                        >
-                        <Camera className="h-8 w-8" />
-                        </Button>
-                    </div>
-                    <div className="absolute top-4 right-4">
-                        <Button
-                        variant="secondary"
-                        onClick={handleReset}
-                        >
-                        Cancel
-                        </Button>
-                    </div>
-                    </>
-                )}
-            </div>
+            {hasCameraPermission && !isCameraInitializing && (
+              <>
+                <div className="absolute bottom-4 left-1/2 -translate-x-1/2">
+                  <Button
+                    onClick={handleCapture}
+                    size="lg"
+                    className="button-glow h-16 w-16 rounded-full p-0"
+                  >
+                    <Camera className="h-8 w-8" />
+                  </Button>
+                </div>
+                <div className="absolute top-4 right-4">
+                  <Button variant="secondary" onClick={handleReset}>
+                    Cancel
+                  </Button>
+                </div>
+              </>
+            )}
+          </div>
         </div>
       )}
 
       {showResultsView && (
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-            <div className="flex flex-col items-center gap-6">
-                 {preview && (
-                    <div className="relative w-full max-w-md aspect-square flex items-center justify-center">
-                        <Image
-                            src={preview}
-                            alt="Product preview"
-                            width={400}
-                            height={400}
-                            className="rounded-xl object-contain"
-                        />
-                        {isScanning && (
-                            <div className="absolute inset-0 bg-background/70 backdrop-blur-sm flex flex-col items-center justify-center rounded-xl">
-                            <div className="relative w-full h-full overflow-hidden">
-                                <div className="absolute top-0 left-0 w-full h-1 bg-primary animate-scan-line rounded-full" />
-                            </div>
-                            <Loader2 className="w-8 h-8 text-primary animate-spin absolute" />
-                            <p className="absolute bottom-10 text-lg text-foreground font-medium">
-                                Analyzing...
-                            </p>
-                            </div>
-                        )}
+          <div className="flex flex-col items-center gap-6">
+            {preview && (
+              <div className="relative w-full max-w-md aspect-square flex items-center justify-center">
+                <Image
+                  src={preview}
+                  alt="Product preview"
+                  width={400}
+                  height={400}
+                  className="rounded-xl object-contain"
+                />
+                {isScanning && (
+                  <div className="absolute inset-0 bg-background/70 backdrop-blur-sm flex flex-col items-center justify-center rounded-xl">
+                    <div className="relative w-full h-full overflow-hidden">
+                      <div className="absolute top-0 left-0 w-full h-1 bg-primary animate-scan-line rounded-full" />
                     </div>
-                 )}
-                 <Button
-                    onClick={handleReset}
-                    variant="outline"
-                    disabled={isScanning}
-                >
-                    Scan Another Product
-                </Button>
-            </div>
-            <div className="space-y-8">
-                {isScanning && !analysis && (
-                <div className="space-y-8">
-                    <Card className="glass-card">
-                    <CardContent className="p-6">
-                        <Skeleton className="h-8 w-3/4" />
-                        <Skeleton className="mt-2 h-4 w-1/2" />
-                        <div className="mt-6 grid grid-cols-2 gap-4">
-                        <Skeleton className="h-16 w-full rounded-xl" />
-                        <Skeleton className="h-16 w-full rounded-xl" />
-                        <Skeleton className="h-16 w-full rounded-xl" />
-                        <Skeleton className="h-16 w-full rounded-xl" />
-                        </div>
-                    </CardContent>
-                    </Card>
-                </div>
+                    <Loader2 className="w-8 h-8 text-primary animate-spin absolute" />
+                    <p className="absolute bottom-10 text-lg text-foreground font-medium">
+                      Analyzing...
+                    </p>
+                  </div>
                 )}
+              </div>
+            )}
+            <Button
+              onClick={handleReset}
+              variant="outline"
+              disabled={isScanning}
+            >
+              Scan Another Product
+            </Button>
+          </div>
+          <div className="space-y-8">
+            {isScanning && !analysis && (
+              <div className="space-y-8">
+                <Card className="glass-card">
+                  <CardContent className="p-6">
+                    <Skeleton className="h-8 w-3/4" />
+                    <Skeleton className="mt-2 h-4 w-1/2" />
+                    <div className="mt-6 grid grid-cols-2 gap-4">
+                      <Skeleton className="h-16 w-full rounded-xl" />
+                      <Skeleton className="h-16 w-full rounded-xl" />
+                      <Skeleton className="h-16 w-full rounded-xl" />
+                      <Skeleton className="h-16 w-full rounded-xl" />
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            )}
 
-                {analysis && (
-                <>
-                    <EcoAnalysisCard analysis={analysis} />
-                    <div className="mt-8">
-                    {isRecommendationsLoading ? (
-                        <Card className="glass-card">
-                        <CardHeader>
-                            <Skeleton className="h-8 w-1/3" />
-                        </CardHeader>
-                        <CardContent>
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                            {Array.from({ length: 4 }).map((_, i) => (
-                                <SkeletonCard key={i} />
-                            ))}
-                            </div>
-                        </CardContent>
-                        </Card>
-                    ) : (
-                        recommendations && (
-                        <RecommendationsCard recommendations={recommendations} />
-                        )
-                    )}
-                    </div>
-                </>
-                )}
-            </div>
+            {analysis && (
+              <>
+                <EcoAnalysisCard analysis={analysis} />
+                <div className="mt-8">
+                  {isRecommendationsLoading ? (
+                    <Card className="glass-card">
+                      <CardHeader>
+                        <Skeleton className="h-8 w-1/3" />
+                      </CardHeader>
+                      <CardContent>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                          {Array.from({ length: 4 }).map((_, i) => (
+                            <SkeletonCard key={i} />
+                          ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ) : (
+                    recommendations && (
+                      <RecommendationsCard recommendations={recommendations} />
+                    )
+                  )}
+                </div>
+              </>
+            )}
+          </div>
         </div>
       )}
 
