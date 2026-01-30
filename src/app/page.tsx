@@ -132,11 +132,19 @@ export default function Home() {
                     brands.
                 </p>
             </div>
-            <div className="mx-auto mt-12 grid max-w-4xl grid-cols-2 gap-4 md:grid-cols-4 md:gap-8 opacity-0 animate-fade-in-up" style={{ animationDelay: '0.5s' }}>
-                <StatCard value="1.2M" label="Products Scanned" />
-                <StatCard value="45K" label="Tons of CO2 Saved" />
-                <StatCard value="$14M" label="Green Shifted" />
-                <StatCard value="124" label="Countries Active" />
+            <div className="mx-auto mt-12 grid max-w-4xl grid-cols-2 gap-4 md:grid-cols-4 md:gap-8">
+                <div className="opacity-0 animate-fade-in-up" style={{ animationDelay: '0.5s' }}>
+                  <StatCard value="1.2M" label="Products Scanned" />
+                </div>
+                <div className="opacity-0 animate-fade-in-up" style={{ animationDelay: '0.6s' }}>
+                  <StatCard value="45K" label="Tons of CO2 Saved" />
+                </div>
+                <div className="opacity-0 animate-fade-in-up" style={{ animationDelay: '0.7s' }}>
+                  <StatCard value="$14M" label="Green Shifted" />
+                </div>
+                <div className="opacity-0 animate-fade-in-up" style={{ animationDelay: '0.8s' }}>
+                  <StatCard value="124" label="Countries Active" />
+                </div>
             </div>
         </section>
 
