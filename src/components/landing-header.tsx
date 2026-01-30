@@ -28,7 +28,7 @@ export function LandingHeader() {
           <Link href="/search" className="text-muted-foreground hover:text-foreground">Search</Link>
           <Link href="/leaderboard" className="text-muted-foreground hover:text-foreground">Leaderboard</Link>
         </nav>
-        <div className="flex flex-1 items-center justify-end space-x-2 md:space-x-4">
+        <div className="flex items-center justify-end space-x-2 md:space-x-4">
           {isUserLoading ? null : user ? (
             <Button asChild>
               <Link href="/dashboard">Go to Dashboard</Link>
