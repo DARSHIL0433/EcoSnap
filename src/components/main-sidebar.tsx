@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/sidebar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
-  LayoutDashboard,
+  ScanLine,
   Leaf,
   LogOut,
   Search,
@@ -29,8 +29,8 @@ import { ThemeToggle } from './theme-toggle';
 const menuItems = [
   {
     href: '/dashboard',
-    label: 'Dashboard',
-    icon: LayoutDashboard,
+    label: 'Scan',
+    icon: ScanLine,
   },
   {
     href: '/search',

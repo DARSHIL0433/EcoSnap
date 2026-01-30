@@ -24,8 +24,8 @@ export function LandingHeader() {
       <div className="container flex h-20 items-center">
         <Logo />
         <nav className="mx-auto hidden items-center space-x-6 text-sm font-medium md:flex">
-          <Link href="/#impact" className="text-muted-foreground hover:text-foreground">Impact Stories</Link>
-          <Link href="/#mission" className="text-muted-foreground hover:text-foreground">Our Mission</Link>
+          <Link href="/dashboard" className="text-muted-foreground hover:text-foreground">Scan</Link>
+          <Link href="/search" className="text-muted-foreground hover:text-foreground">Search</Link>
           <Link href="/leaderboard" className="text-muted-foreground hover:text-foreground">Leaderboard</Link>
         </nav>
         <div className="flex flex-1 items-center justify-end space-x-2 md:space-x-4">
