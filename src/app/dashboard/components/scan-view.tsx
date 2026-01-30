@@ -10,9 +10,9 @@ import {
   GetEcoFriendlyRecommendationsOutput,
 } from '@/ai/flows/get-eco-friendly-recommendations';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { UploadCloud, Loader2 } from 'lucide-react';
+import { UploadCloud, Loader2, Camera } from 'lucide-react';
 import Image from 'next/image';
 import EcoAnalysisCard from './eco-analysis-card';
 import RecommendationsCard from './recommendations-card';
@@ -34,20 +34,20 @@ const toBase64 = (file: File) =>
   });
 
 const SkeletonCard = () => (
-    <div>
-        <Card className="glass-card h-full">
-            <CardContent className="flex h-full flex-col items-center justify-between gap-4 p-4 text-center">
-                <Skeleton className="aspect-square w-full rounded-xl" />
-                <div className="flex-1 w-full space-y-2">
-                    <Skeleton className="h-5 w-3/4 mx-auto" />
-                    <Skeleton className="h-4 w-full" />
-                    <Skeleton className="h-4 w-5/6 mx-auto" />
-                </div>
-                <Skeleton className="h-10 w-full rounded-lg" />
-            </CardContent>
-        </Card>
-    </div>
-)
+  <div>
+    <Card className="glass-card h-full">
+      <CardContent className="flex h-full flex-col items-center justify-between gap-4 p-4 text-center">
+        <Skeleton className="aspect-square w-full rounded-xl" />
+        <div className="flex-1 w-full space-y-2">
+          <Skeleton className="h-5 w-3/4 mx-auto" />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-5/6 mx-auto" />
+        </div>
+        <Skeleton className="h-10 w-full rounded-lg" />
+      </CardContent>
+    </Card>
+  </div>
+);
 
 export default function ScanView() {
   const [isScanning, startScanTransition] = useTransition();
@@ -58,11 +58,121 @@ export default function ScanView() {
   const [recommendations, setRecommendations] =
     useState<GetEcoFriendlyRecommendationsOutput | null>(null);
 
+  const [mode, setMode] = useState<'select' | 'upload' | 'camera'>('select');
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+  const [isCameraInitializing, setIsCameraInitializing] = useState(false);
+  
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const { toast } = useToast();
   const { user } = useUser();
   const firestore = useFirestore();
+
+  const stopCamera = () => {
+    if (videoRef.current?.srcObject) {
+        const stream = videoRef.current.srcObject as MediaStream;
+        stream.getTracks().forEach(track => track.stop());
+        videoRef.current.srcObject = null;
+    }
+  };
+
+  useEffect(() => {
+    const startCamera = async () => {
+        if (videoRef.current && !videoRef.current.srcObject) {
+            setIsCameraInitializing(true);
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                setHasCameraPermission(true);
+                if (videoRef.current) {
+                    videoRef.current.srcObject = stream;
+                }
+            } catch (error) {
+                console.error('Error accessing camera:', error);
+                setHasCameraPermission(false);
+                toast({
+                    variant: 'destructive',
+                    title: 'Camera Access Denied',
+                    description: 'Please enable camera permissions in your browser settings to use the camera.',
+                });
+                setMode('select');
+            } finally {
+                setIsCameraInitializing(false);
+            }
+        }
+    };
+
+    if (mode === 'camera') {
+        startCamera();
+    } else {
+        stopCamera();
+    }
+
+    return () => {
+        stopCamera();
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode]);
+
+  const performScan = (dataUri: string) => {
+    startScanTransition(async () => {
+      try {
+        const analysisResult = await scanProductForEcoAnalysis({
+          photoDataUri: dataUri,
+        });
+        
+        setAnalysis(analysisResult);
+
+        // Only update points if the analysis was successful and we have a user
+        if (analysisResult.productName !== 'Analysis Failed' && user && firestore) {
+          const pointsEarned = 10 + Math.floor(analysisResult.ecoScore / 10);
+
+          const userRef = doc(firestore, 'users', user.uid);
+          const userUpdateData = {
+            id: user.uid,
+            totalPoints: increment(pointsEarned),
+            totalScans: increment(1),
+          };
+          updateDoc(userRef, userUpdateData).catch(async (serverError) => {
+            const permissionError = new FirestorePermissionError({
+              path: userRef.path,
+              operation: 'update',
+              requestResourceData: userUpdateData,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+          });
+
+          const leaderboardRef = doc(firestore, 'leaderboard', user.uid);
+          const leaderboardUpdateData = {
+            userId: user.uid,
+            points: increment(pointsEarned),
+            totalScans: increment(1),
+          };
+          updateDoc(leaderboardRef, leaderboardUpdateData).catch(
+            async (serverError) => {
+              const permissionError = new FirestorePermissionError({
+                path: leaderboardRef.path,
+                operation: 'update',
+                requestResourceData: leaderboardUpdateData,
+              });
+              errorEmitter.emit('permission-error', permissionError);
+            }
+          );
+        }
+      } catch (error) {
+        console.error('Analysis failed:', error);
+        toast({
+          variant: 'destructive',
+          title: 'Analysis Failed',
+          description:
+            'Could not analyze the product image. Please try another one.',
+        });
+        setPreview(null);
+        setAnalysis(null);
+      }
+    });
+  };
 
   const fetchRecommendations = async (productName: string) => {
     setRecommendationsLoading(true);
@@ -101,71 +211,35 @@ export default function ScanView() {
       setPreview(URL.createObjectURL(file));
       setAnalysis(null);
       setRecommendations(null);
-
-      startScanTransition(async () => {
-        try {
-          const dataUri = await toBase64(file);
-          const analysisResult = await scanProductForEcoAnalysis({
-            photoDataUri: dataUri,
-          });
-          
-          setAnalysis(analysisResult); // Trigger the useEffect for recommendations
-
-          // Only update points if the analysis was successful and we have a user
-          if (analysisResult.productName !== 'Analysis Failed' && user && firestore) {
-            const pointsEarned = 10 + Math.floor(analysisResult.ecoScore / 10);
-
-            const userRef = doc(firestore, 'users', user.uid);
-            const userUpdateData = {
-              id: user.uid,
-              totalPoints: increment(pointsEarned),
-              totalScans: increment(1),
-            };
-            updateDoc(userRef, userUpdateData).catch(async (serverError) => {
-              const permissionError = new FirestorePermissionError({
-                path: userRef.path,
-                operation: 'update',
-                requestResourceData: userUpdateData,
-              });
-              errorEmitter.emit('permission-error', permissionError);
-            });
-
-            const leaderboardRef = doc(firestore, 'leaderboard', user.uid);
-            const leaderboardUpdateData = {
-              userId: user.uid,
-              points: increment(pointsEarned),
-              totalScans: increment(1),
-            };
-            updateDoc(leaderboardRef, leaderboardUpdateData).catch(
-              async (serverError) => {
-                const permissionError = new FirestorePermissionError({
-                  path: leaderboardRef.path,
-                  operation: 'update',
-                  requestResourceData: leaderboardUpdateData,
-                });
-                errorEmitter.emit('permission-error', permissionError);
-              }
-            );
-          }
-        } catch (error) {
-          console.error('Analysis failed:', error);
-          toast({
-            variant: 'destructive',
-            title: 'Analysis Failed',
-            description:
-              'Could not analyze the product image. Please try another one.',
-          });
-          setPreview(null);
-          setAnalysis(null);
+      toBase64(file).then(performScan);
+    }
+  };
+  
+  const handleCapture = () => {
+    if (videoRef.current && canvasRef.current) {
+        const video = videoRef.current;
+        const canvas = canvasRef.current;
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const context = canvas.getContext('2d');
+        if (context) {
+            context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
+            const dataUri = canvas.toDataURL('image/jpeg');
+            stopCamera();
+            setPreview(dataUri);
+            setAnalysis(null);
+            setRecommendations(null);
+            performScan(dataUri);
         }
-      });
     }
   };
 
   const handleReset = () => {
+    stopCamera();
     setPreview(null);
     setAnalysis(null);
     setRecommendations(null);
+    setMode('select');
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
@@ -177,7 +251,28 @@ export default function ScanView() {
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
       <Card className="glass-card flex flex-col">
         <CardContent className="flex flex-1 flex-col items-center justify-center p-6">
-          {!preview && (
+          {!preview && mode === 'select' && (
+              <div className="flex w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-white/5 p-12 text-center">
+                <h3 className="font-headline text-xl font-semibold">
+                  Scan a Product
+                </h3>
+                <p className="mb-4 text-muted-foreground">
+                  Use your camera or upload an image to scan.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-4">
+                  <Button onClick={() => setMode('upload')} className="button-glow">
+                    <UploadCloud className="mr-2"/>
+                    Upload Image
+                  </Button>
+                  <Button onClick={() => setMode('camera')} variant="secondary">
+                    <Camera className="mr-2"/>
+                    Use Camera
+                  </Button>
+                </div>
+              </div>
+          )}
+
+          {!preview && mode === 'upload' && (
             <div className="flex w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-white/5 p-12 text-center">
               <UploadCloud className="mb-4 h-12 w-12 text-muted-foreground" />
               <h3 className="font-headline text-xl font-semibold">
@@ -186,22 +281,57 @@ export default function ScanView() {
               <p className="mb-4 text-muted-foreground">
                 Drag and drop or click to upload an image to scan.
               </p>
-              <Button asChild className="button-glow">
-                <label htmlFor="file-upload">
-                  Browse Files
-                  <input
-                    id="file-upload"
-                    type="file"
-                    ref={fileInputRef}
-                    className="sr-only"
-                    accept="image/*"
-                    onChange={handleFileChange}
-                    disabled={isScanning}
-                  />
-                </label>
-              </Button>
+              <div className="flex flex-col items-center gap-2">
+                <Button asChild className="button-glow">
+                  <label htmlFor="file-upload">
+                    Browse Files
+                    <input
+                      id="file-upload"
+                      type="file"
+                      ref={fileInputRef}
+                      className="sr-only"
+                      accept="image/*"
+                      onChange={handleFileChange}
+                      disabled={isScanning}
+                    />
+                  </label>
+                </Button>
+                <Button variant="link" onClick={() => setMode('select')}>Back</Button>
+              </div>
             </div>
           )}
+          
+          {!preview && mode === 'camera' && (
+            <div className="flex w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-white/5 p-4 text-center aspect-video">
+                {isCameraInitializing && (
+                    <div className="flex flex-col items-center justify-center h-full">
+                        <Loader2 className="mb-4 h-12 w-12 animate-spin text-muted-foreground" />
+                        <p>Starting camera...</p>
+                    </div>
+                )}
+                {!isCameraInitializing && hasCameraPermission === false && (
+                    <div className="flex flex-col items-center justify-center h-full text-destructive">
+                        <p>Camera access was denied.</p>
+                        <p className="text-sm">Please enable it in your browser settings.</p>
+                        <Button variant="secondary" className="mt-4" onClick={() => setMode('select')}>Back</Button>
+                    </div>
+                )}
+                {!isCameraInitializing && hasCameraPermission && (
+                    <div className="relative w-full h-full">
+                        <video ref={videoRef} className="w-full h-full rounded-md object-cover" autoPlay playsInline muted />
+                        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-4">
+                            <Button onClick={handleCapture} size="lg" className="button-glow rounded-full h-16 w-16 p-0">
+                                <Camera className="h-8 w-8" />
+                            </Button>
+                        </div>
+                         <div className="absolute top-4 right-4">
+                            <Button variant="secondary" onClick={() => setMode('select')}>Cancel</Button>
+                        </div>
+                    </div>
+                )}
+            </div>
+          )}
+
           {preview && (
             <div className="relative w-full max-w-md aspect-square flex items-center justify-center">
               <Image
@@ -286,6 +416,7 @@ export default function ScanView() {
             </div>
           </Card>
         )}
+        <canvas ref={canvasRef} className="hidden" />
       </div>
     </div>
   );
