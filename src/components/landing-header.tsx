@@ -53,6 +53,7 @@ export function LandingHeader() {
         <nav className="hidden items-center justify-center space-x-8 rounded-full bg-background/70 px-8 py-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground shadow-inner md:flex">
           <NavLink href="/dashboard">Scan</NavLink>
           <NavLink href="/search">Search</NavLink>
+          <NavLink href="/assistant">Assistant</NavLink>
           <NavLink href="/leaderboard">Leaderboard</NavLink>
         </nav>
         <div className="flex w-1/3 items-center justify-end gap-4">

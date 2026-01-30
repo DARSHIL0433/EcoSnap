@@ -60,6 +60,7 @@ const LoginHeader = () => (
       <nav className="hidden items-center space-x-6 rounded-full bg-white px-6 py-2 text-sm font-medium text-muted-foreground shadow-inner md:flex">
         <Link href="/dashboard" className="hover:text-foreground">Scan</Link>
         <Link href="/search" className="hover:text-foreground">Search</Link>
+        <Link href="/assistant" className="hover:text-foreground">Assistant</Link>
         <Link href="/leaderboard" className="hover:text-foreground">Leaderboard</Link>
         <Link href="/profile" className="hover:text-foreground">Profile</Link>
       </nav>

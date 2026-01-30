@@ -26,6 +26,7 @@ import { cn } from '@/lib/utils';
 const navItems = [
   { href: '/dashboard', label: 'Scan' },
   { href: '/search', label: 'Search' },
+  { href: '/assistant', label: 'Assistant' },
   { href: '/leaderboard', label: 'Leaderboard' },
 ];
 
