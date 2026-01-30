@@ -1,6 +1,6 @@
 'use client';
 
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
+import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import {
   Card,
   CardContent,
@@ -44,38 +44,75 @@ export function SustainabilityChart() {
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
-          <BarChart accessibilityLayer data={chartData}>
+          <AreaChart
+            accessibilityLayer
+            data={chartData}
+            margin={{
+              left: 12,
+              right: 12,
+            }}
+          >
             <CartesianGrid vertical={false} />
             <XAxis
               dataKey="month"
               tickLine={false}
-              tickMargin={10}
               axisLine={false}
+              tickMargin={8}
               tickFormatter={(value) => value.slice(0, 3)}
             />
             <YAxis
               tickLine={false}
               axisLine={false}
-              tickMargin={10}
+              tickMargin={8}
               tickFormatter={(value) => `${value}`}
             />
             <ChartTooltip
-              cursor={false}
+              cursor={true}
               content={<ChartTooltipContent indicator="dot" />}
             />
-            <Bar
+            <defs>
+              <linearGradient id="fillCo2" x1="0" y1="0" x2="0" y2="1">
+                <stop
+                  offset="5%"
+                  stopColor="var(--color-co2Saved)"
+                  stopOpacity={0.8}
+                />
+                <stop
+                  offset="95%"
+                  stopColor="var(--color-co2Saved)"
+                  stopOpacity={0.1}
+                />
+              </linearGradient>
+              <linearGradient id="fillGreenShifted" x1="0" y1="0" x2="0" y2="1">
+                <stop
+                  offset="5%"
+                  stopColor="var(--color-greenShifted)"
+                  stopOpacity={0.7}
+                />
+                <stop
+                  offset="95%"
+                  stopColor="var(--color-greenShifted)"
+                  stopOpacity={0.1}
+                />
+              </linearGradient>
+            </defs>
+            <Area
               dataKey="co2Saved"
-              fill="var(--color-co2Saved)"
-              radius={4}
-              name="CO₂ Saved (Tons)"
+              type="natural"
+              fill="url(#fillCo2)"
+              stroke="var(--color-co2Saved)"
+              strokeWidth={2}
+              stackId="a"
             />
-            <Bar
+            <Area
               dataKey="greenShifted"
-              fill="var(--color-greenShifted)"
-              radius={4}
-              name="Green Shifted ($M)"
+              type="natural"
+              fill="url(#fillGreenShifted)"
+              stroke="var(--color-greenShifted)"
+              strokeWidth={2}
+              stackId="a"
             />
-          </BarChart>
+          </AreaChart>
         </ChartContainer>
       </CardContent>
     </Card>
