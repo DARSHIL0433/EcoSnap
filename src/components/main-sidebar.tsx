@@ -30,17 +30,39 @@ const navItems = [
   { href: '/leaderboard', label: 'Leaderboard' },
 ];
 
+function Logo() {
+  return (
+    <Link href="/" className="flex items-center gap-3">
+      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-background/80 shadow-inner">
+        <Leaf className="h-6 w-6 text-primary" />
+      </div>
+      <span className="hidden font-headline text-2xl font-bold text-foreground sm:block">
+        EcoSnap
+      </span>
+    </Link>
+  );
+}
+
 const NavLink = ({ href, children, isActive }: { href: string; children: React.ReactNode; isActive: boolean }) => (
     <Link
         href={href}
         className={cn(
-            "transition-colors text-sm font-medium",
-            isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
+            "transition-colors",
+            isActive ? "text-foreground" : "hover:text-foreground"
         )}
     >
         {children}
     </Link>
 );
+
+const getInitials = (name: string | null | undefined) => {
+    if (!name) return 'U';
+    const names = name.split(' ');
+    if (names.length > 1) {
+      return `${names[0][0]}${names[names.length - 1][0]}`;
+    }
+    return name[0];
+};
 
 export function MainSidebar() { 
   const pathname = usePathname();
@@ -53,44 +75,28 @@ export function MainSidebar() {
     router.push('/');
   };
 
-  const getInitials = (name: string | null | undefined) => {
-    if (!name) return 'U';
-    const names = name.split(' ');
-    if (names.length > 1) {
-      return `${names[0][0]}${names[names.length - 1][0]}`;
-    }
-    return name[0];
-  };
-
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-16 items-center">
-        <div className="mr-auto flex items-center gap-4">
-          <Link href="/" className="flex items-center gap-2">
-            <Leaf className="h-6 w-6 text-primary" />
-            <span className="font-headline text-xl font-bold text-foreground">
-              EcoSnap
-            </span>
-          </Link>
+    <header className="sticky top-0 z-50 w-full bg-transparent py-3">
+      <div className="container flex h-16 items-center justify-between rounded-full bg-background/80 px-4 shadow-lg backdrop-blur-lg sm:px-6">
+        <div className="w-1/3">
+          <Logo />
         </div>
-
-        <nav className="hidden items-center gap-6 md:flex">
+        <nav className="hidden items-center justify-center space-x-8 rounded-full bg-background/70 px-8 py-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground shadow-inner md:flex">
           {navItems.map((item) => (
             <NavLink key={item.href} href={item.href} isActive={pathname.startsWith(item.href)}>
               {item.label}
             </NavLink>
           ))}
         </nav>
-
-        <div className="ml-auto flex items-center gap-4">
+        <div className="flex w-1/3 items-center justify-end gap-4">
           <ThemeToggle />
           {isUserLoading ? (
-            <Skeleton className="h-8 w-8 rounded-full" />
+            <Skeleton className="h-9 w-9 rounded-full" />
           ) : user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-                  <Avatar className="h-8 w-8">
+                <Button variant="ghost" className="relative h-9 w-9 rounded-full">
+                  <Avatar className="h-9 w-9 border-2 border-transparent transition-colors hover:border-primary">
                     <AvatarImage src={user.photoURL ?? undefined} alt={user.displayName ?? 'user'} />
                     <AvatarFallback>{getInitials(user.displayName)}</AvatarFallback>
                   </Avatar>
@@ -118,7 +124,7 @@ export function MainSidebar() {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <Button asChild size="sm">
+            <Button asChild size="sm" className="rounded-full uppercase tracking-widest text-xs">
               <Link href="/login">Login</Link>
             </Button>
           )}
