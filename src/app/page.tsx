@@ -6,6 +6,7 @@ import { LandingHeader } from '@/components/landing-header';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import React from 'react';
+import { SustainabilityChart } from '@/components/sustainability-chart';
 
 const Logo = () => (
     <Link href="/" className="flex items-center gap-2">
@@ -176,15 +177,7 @@ export default function Home() {
                         </div>
                     </div>
                 </div>
-                <div className="flex items-center justify-center">
-                    <div className="relative rounded-2xl bg-card p-8 shadow-sm">
-                        <Globe className="h-48 w-48 text-primary/80" strokeWidth={0.5} />
-                         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
-                            <p className="font-headline text-sm font-bold">LIVE DATA</p>
-                            <p className="text-xs text-muted-foreground">Global Impact</p>
-                        </div>
-                    </div>
-                </div>
+                <SustainabilityChart />
             </div>
         </section>
 
