@@ -35,14 +35,14 @@ export function LandingHeader() {
 
   return (
     <header className="sticky top-0 z-50 w-full bg-transparent py-3">
-      <div className="container flex h-16 items-center justify-between rounded-full border bg-background/80 px-4 shadow-lg backdrop-blur-lg sm:px-6">
+      <div className="container flex h-16 items-center justify-between rounded-full bg-background/80 px-4 shadow-lg backdrop-blur-lg sm:px-6">
         <div className="w-1/3">
           <Logo />
         </div>
         <nav className="hidden w-1/3 items-center justify-center space-x-8 rounded-full bg-background/70 px-8 py-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground shadow-inner md:flex">
-          <NavLink href="/leaderboard">Community</NavLink>
-          <NavLink href="/#impact">Impact</NavLink>
-          <NavLink href="/#mission">Mission</NavLink>
+          <NavLink href="/dashboard">Scan</NavLink>
+          <NavLink href="/search">Search</NavLink>
+          <NavLink href="/leaderboard">Leaderboard</NavLink>
         </nav>
         <div className="flex w-1/3 items-center justify-end">
           {isUserLoading ? (
