@@ -346,7 +346,7 @@ export default function ScanView() {
               />
             </div>
 
-            <div className="relative flex flex-col items-center justify-center gap-4">
+            <div className="relative w-full flex flex-col items-center justify-center gap-4 overflow-x-hidden">
               <div className="absolute w-[350px] h-[350px] rounded-full border border-border animate-ripple" />
               <div className="absolute w-[450px] h-[450px] rounded-full border border-border animate-ripple" style={{ animationDelay: '1.25s' }} />
               <button
