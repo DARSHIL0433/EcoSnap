@@ -21,23 +21,18 @@ export default function Icon() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          borderRadius: '8px',
-          background: 'hsl(40, 50%, 98%)', // light theme background
+          background: 'transparent',
         }}
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
-          width="24"
-          height="24"
+          width="28"
+          height="28"
           viewBox="0 0 24 24"
-          fill="none"
-          stroke="hsl(95, 30%, 45%)" // light theme primary
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+          fill="hsl(95, 30%, 45%)"
+          stroke="none"
         >
           <path d="M11 20A7 7 0 0 1 4 13V8a7.99 7.99 0 0 1 10-6 7.99 7.99 0 0 1 10 6v5a7 7 0 0 1-7 7h-2Z"></path>
-          <path d="M11 13a3 3 0 0 0-3-3"></path>
         </svg>
       </div>
     ),
