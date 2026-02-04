@@ -13,7 +13,7 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'zod';
+import { z } from 'genkit';
 import { getJson } from 'serpapi';
 
 const GetEcoFriendlyRecommendationsInputSchema = z.object({

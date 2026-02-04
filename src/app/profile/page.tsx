@@ -278,7 +278,7 @@ export default function ProfilePage() {
                     </DialogContent>
                   </Dialog>
                   <Avatar className="h-32 w-32 border-4 border-primary">
-                    <AvatarImage src={userProfile.profileImage} />
+                    <AvatarImage src={userProfile.profileImage} alt={userProfile.name} />
                     <AvatarFallback className="text-4xl">
                       {getInitials(userProfile.name)}
                     </AvatarFallback>

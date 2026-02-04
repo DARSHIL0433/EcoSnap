@@ -149,19 +149,19 @@ export default function Home() {
             <div className="container text-center opacity-0 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
                  <div className="flex justify-center -space-x-2 mb-6">
                     <Avatar className="h-16 w-16 border-2 border-secondary">
-                        <AvatarImage src="https://picsum.photos/seed/1/100" />
+                        <AvatarImage src="https://picsum.photos/seed/1/100" alt="Avatar of a user" />
                         <AvatarFallback>U1</AvatarFallback>
                     </Avatar>
                      <Avatar className="h-16 w-16 border-2 border-secondary">
-                        <AvatarImage src="https://picsum.photos/seed/2/100" />
+                        <AvatarImage src="https://picsum.photos/seed/2/100" alt="Avatar of a user" />
                         <AvatarFallback>U2</AvatarFallback>
                     </Avatar>
                      <Avatar className="h-16 w-16 border-2 border-secondary">
-                        <AvatarImage src="https://picsum.photos/seed/3/100" />
+                        <AvatarImage src="https://picsum.photos/seed/3/100" alt="Avatar of a user" />
                         <AvatarFallback>U3</AvatarFallback>
                     </Avatar>
                      <Avatar className="h-16 w-16 border-2 border-secondary">
-                        <AvatarImage src="https://picsum.photos/seed/4/100" />
+                        <AvatarImage src="https://picsum.photos/seed/4/100" alt="Avatar of a user" />
                         <AvatarFallback>U4</AvatarFallback>
                     </Avatar>
                 </div>
