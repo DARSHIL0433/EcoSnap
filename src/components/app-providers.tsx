@@ -14,7 +14,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
     // In a real app, this could be tied to data fetching.
     const timer = setTimeout(() => {
       setIsLoaded(true);
-    }, 1200); // Duration of the splash screen
+    }, 500); // Duration of the splash screen
 
     return () => clearTimeout(timer);
   }, []);

@@ -1,15 +1,15 @@
+'use client';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { ArrowRight, Globe, MessageSquare, TrendingUp, Users } from 'lucide-react';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { ArrowRight, Users, TrendingUp } from 'lucide-react';
 import Link from 'next/link';
 import { LandingHeader } from '@/components/landing-header';
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import React from 'react';
-import { SustainabilityChart } from '@/components/sustainability-chart';
 import { Footer } from '@/components/footer';
-
+import dynamic from 'next/dynamic';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const StatCard = ({ value, label }: { value: string; label: string }) => (
   <div className="rounded-2xl bg-card p-6 text-center shadow-sm transition-transform duration-300 hover:-translate-y-1 hover:shadow-lg">
@@ -18,43 +18,43 @@ const StatCard = ({ value, label }: { value: string; label: string }) => (
   </div>
 );
 
-const testimonials = [
-    {
-        quote: "EcoSnap changed my grocery routine. I've reduced my household plastic waste by 40% just by choosing the right alternatives.",
-        name: "Elena R.",
-        location: "Stockholm, SE",
-    },
-    {
-        quote: "The community data helped me convince our local cafe to switch to compostable lids. The power of collective data is real.",
-        name: "Marcus T.",
-        location: "Austin, TX",
-    },
-    {
-        quote: "Seeing the live impact stats made me feel like I'm part of something bigger. Every scan contributes to the bigger picture.",
-        name: "Sana K.",
-        location: "Berlin, DE",
-    },
-    {
-        quote: "I never realized how much my choice of shampoo mattered for the environment until I used EcoSnap. Mind-blowing data.",
-        name: "David L.",
-        location: "Sydney, AU",
-    }
-];
-
-const TestimonialCard = ({ quote, name, location }: { quote: string; name: string; location: string; }) => (
-    <Card className="h-full border bg-card p-8 shadow-sm">
-        <CardContent className="relative flex h-full flex-col justify-between p-0">
-            <MessageSquare className="absolute -top-2 -left-2 h-8 w-8 text-secondary" strokeWidth={1} />
-            <blockquote className="text-base text-foreground z-10">
-                “{quote}”
-            </blockquote>
-            <div className="mt-6">
-                <p className="font-semibold">{name}</p>
-                <p className="text-sm text-muted-foreground">{location}</p>
-            </div>
-        </CardContent>
+const ChartSkeleton = () => (
+    <Card className="glass-card w-full">
+      <CardHeader>
+        <Skeleton className="h-7 w-1/2" />
+        <Skeleton className="h-4 w-1/3 mt-2" />
+      </CardHeader>
+      <CardContent className="pt-0">
+        <Skeleton className="min-h-[200px] w-full" />
+      </CardContent>
     </Card>
 );
+
+const SustainabilityChart = dynamic(
+  () =>
+    import('@/components/sustainability-chart').then(
+      (mod) => mod.SustainabilityChart
+    ),
+  {
+    ssr: false,
+    loading: () => <ChartSkeleton />,
+  }
+);
+
+const ImpactStories = dynamic(
+  () => import('@/components/impact-stories').then((mod) => mod.ImpactStories),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="bg-secondary py-24 md:py-32">
+        <div className="container">
+          <Skeleton className="h-[300px] w-full rounded-2xl" />
+        </div>
+      </div>
+    ),
+  }
+);
+
 
 export default function Home() {
   return (
@@ -95,27 +95,7 @@ export default function Home() {
             </div>
         </section>
 
-        {/* Impact Stories */}
-        <section id="impact" className="bg-secondary py-24 md:py-32">
-            <div className="container opacity-0 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
-                <h2 className="text-center font-headline text-4xl font-bold">Impact Stories</h2>
-                <p className="mb-12 text-center text-lg text-muted-foreground">Real stories from our community members around the world.</p>
-                
-                <Carousel opts={{ loop: true, align: 'start' }} className="mx-auto max-w-6xl">
-                    <CarouselContent className="-ml-4">
-                        {testimonials.map((testimonial, index) => (
-                            <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/3 pl-4">
-                                <TestimonialCard {...testimonial} />
-                            </CarouselItem>
-                        ))}
-                    </CarouselContent>
-                    <div className="mt-8 flex justify-center gap-4">
-                        <CarouselPrevious className="static -translate-x-0" />
-                        <CarouselNext className="static -translate-x-0" />
-                    </div>
-                </Carousel>
-            </div>
-        </section>
+        <ImpactStories />
         
         {/* Global Sustainability Graph */}
         <section id="mission" className="container py-24 md:py-32">
