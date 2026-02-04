@@ -33,6 +33,7 @@ import { FirebaseError } from 'firebase/app';
 import { doc, setDoc } from 'firebase/firestore';
 import { Sheet, SheetContent, SheetTrigger, SheetClose, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
+import { Footer } from '@/components/footer';
 
 const signUpSchema = z.object({
   firstName: z.string().min(1, { message: 'First name is required.' }),
@@ -87,9 +88,9 @@ const LoginHeader = () => {
                         </Button>
                     </SheetTrigger>
                     <SheetContent side="left">
-                        <SheetHeader className="sr-only">
-                            <SheetTitle>Menu</SheetTitle>
-                            <SheetDescription>Mobile navigation menu</SheetDescription>
+                        <SheetHeader>
+                            <SheetTitle className="sr-only">Menu</SheetTitle>
+                            <SheetDescription className="sr-only">Mobile navigation menu</SheetDescription>
                         </SheetHeader>
                         <div className="flex flex-col gap-4 py-8">
                         {navLinks.map(link => (
@@ -108,20 +109,6 @@ const LoginHeader = () => {
         </header>
     );
 };
-
-
-const LoginFooter = () => (
-  <footer className="container py-6 text-xs text-muted-foreground">
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-      <p>EcoSnap Global Collective</p>
-      <p className="text-center sm:text-left">&copy; {new Date().getFullYear()} BUILDING A SUSTAINABLE FUTURE, TOGETHER.</p>
-      <div className="flex items-center gap-4">
-        <Globe className="h-4 w-4" />
-        <p>@</p>
-      </div>
-    </div>
-  </footer>
-);
 
 export default function LoginPage() {
   const [isPending, setIsPending] = useState(false);
@@ -409,7 +396,7 @@ export default function LoginPage() {
           </div>
         </div>
       </main>
-      <LoginFooter />
+      <Footer />
     </div>
   );
 }

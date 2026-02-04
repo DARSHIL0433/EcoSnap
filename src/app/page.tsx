@@ -8,61 +8,8 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import React from 'react';
 import { SustainabilityChart } from '@/components/sustainability-chart';
+import { Footer } from '@/components/footer';
 
-const Logo = () => (
-    <Link href="/" className="flex items-center gap-2">
-      <span className="font-headline text-2xl font-bold text-foreground">
-        EcoSnap
-      </span>
-    </Link>
-);
-
-
-const Footer = () => (
-    <footer className="border-t border-border bg-secondary">
-      <div className="container grid grid-cols-1 gap-8 py-16 md:grid-cols-4">
-        <div className="flex flex-col gap-4">
-          <Logo />
-          <p className="text-sm text-muted-foreground">
-            Harnessing collective intelligence to drive environmental transparency and global sustainable growth.
-          </p>
-        </div>
-        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-3">
-          <div className="space-y-4">
-            <h4 className="font-semibold uppercase tracking-wider text-muted-foreground">Product</h4>
-            <nav className="flex flex-col gap-2">
-              <Link href="/dashboard" className="text-sm hover:underline">Scan</Link>
-              <Link href="/search" className="text-sm hover:underline">Search</Link>
-              <Link href="/leaderboard" className="text-sm hover:underline">Leaderboard</Link>
-            </nav>
-          </div>
-          <div className="space-y-4">
-            <h4 className="font-semibold uppercase tracking-wider text-muted-foreground">Community</h4>
-            <nav className="flex flex-col gap-2">
-              <Link href="#" className="text-sm hover:underline">Impact Stories</Link>
-              <Link href="#" className="text-sm hover:underline">Ambassador Program</Link>
-            </nav>
-          </div>
-          <div className="space-y-4">
-            <h4 className="font-semibold uppercase tracking-wider text-muted-foreground">Get Involved</h4>
-            <nav className="flex flex-col gap-2">
-                <Link href="/login" className="text-sm hover:underline">Join the Movement</Link>
-                <Link href="/#mission" className="text-sm hover:underline">Our Mission</Link>
-            </nav>
-          </div>
-        </div>
-      </div>
-      <div className="border-t border-border py-4">
-        <div className="container flex flex-col sm:flex-row items-center justify-between gap-2">
-            <p className="text-xs text-muted-foreground text-center sm:text-left">&copy; {new Date().getFullYear()} EcoSnap Global Impact Collective</p>
-            <div className="flex gap-4">
-                {/* Social links can go here */}
-            </div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">MADE BY DARSHIL DESAI</p>
-        </div>
-      </div>
-    </footer>
-);
 
 const StatCard = ({ value, label }: { value: string; label: string }) => (
   <div className="rounded-2xl bg-card p-6 text-center shadow-sm transition-transform duration-300 hover:-translate-y-1 hover:shadow-lg">
