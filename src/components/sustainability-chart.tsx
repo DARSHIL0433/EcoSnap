@@ -48,8 +48,8 @@ export function SustainabilityChart() {
             accessibilityLayer
             data={chartData}
             margin={{
-              left: 12,
-              right: 12,
+              left: -4,
+              right: 16,
             }}
           >
             <CartesianGrid vertical={false} />
