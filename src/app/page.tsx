@@ -41,7 +41,7 @@ export default function Home() {
         <section className="relative h-[80vh] w-full overflow-hidden md:h-screen">
           <iframe
             src="https://my.spline.design/thebluemarble-mW0nBeviGLQsch7HXWqdw5tB/?logo=0"
-            className="absolute inset-0 h-full w-full scale-110 border-0"
+            className="absolute inset-0 h-full w-full scale-[1.4] border-0"
           ></iframe>
           <div className="relative z-10 flex h-full flex-col items-center justify-center bg-gradient-to-t from-background/80 via-background/20 to-transparent text-center">
             <div className="container">
