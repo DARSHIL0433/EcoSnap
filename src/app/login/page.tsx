@@ -63,14 +63,14 @@ const LoginHeader = () => {
         <header className="container py-6">
             <div className="flex items-center justify-between">
             <Link href="/" className="flex items-center gap-2">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-inner">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-card shadow-inner">
                 <Leaf className="h-6 w-6 text-primary" />
                 </div>
                 <span className="font-headline text-2xl font-bold text-foreground">
                 EcoSnap
                 </span>
             </Link>
-            <nav className="hidden items-center space-x-6 rounded-full bg-white px-6 py-2 text-sm font-medium text-muted-foreground shadow-inner md:flex">
+            <nav className="hidden items-center space-x-6 rounded-full bg-card px-6 py-2 text-sm font-medium text-muted-foreground shadow-inner md:flex">
                 {navLinks.map(link => (
                      <Link key={link.href} href={link.href} className="hover:text-foreground">{link.label}</Link>
                 ))}
@@ -279,7 +279,7 @@ export default function LoginPage() {
                     <FormItem>
                       <FormLabel className="font-semibold text-xs uppercase tracking-wider">Email Address</FormLabel>
                       <FormControl>
-                        <Input placeholder="hello@ecosnap.com" {...field} className="bg-secondary border-none h-12" />
+                        <Input placeholder="hello@ecosnap.com" {...field} className="border-none h-12" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -292,7 +292,7 @@ export default function LoginPage() {
                     <FormItem>
                       <FormLabel className="font-semibold text-xs uppercase tracking-wider">Password</FormLabel>
                       <FormControl>
-                        <Input type="password" placeholder="••••••••" {...field} className="bg-secondary border-none h-12" />
+                        <Input type="password" placeholder="••••••••" {...field} className="border-none h-12" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -332,7 +332,7 @@ export default function LoginPage() {
                         <FormItem>
                         <FormLabel className="font-semibold text-xs uppercase tracking-wider">First Name</FormLabel>
                         <FormControl>
-                            <Input placeholder="Jane" {...field} className="bg-white border-none h-12"/>
+                            <Input placeholder="Jane" {...field} className="border-none h-12"/>
                         </FormControl>
                         <FormMessage />
                         </FormItem>
@@ -345,7 +345,7 @@ export default function LoginPage() {
                         <FormItem>
                         <FormLabel className="font-semibold text-xs uppercase tracking-wider">Last Name</FormLabel>
                         <FormControl>
-                            <Input placeholder="Doe" {...field} className="bg-white border-none h-12" />
+                            <Input placeholder="Doe" {...field} className="border-none h-12" />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
@@ -359,7 +359,7 @@ export default function LoginPage() {
                     <FormItem>
                       <FormLabel className="font-semibold text-xs uppercase tracking-wider">Email Address</FormLabel>
                       <FormControl>
-                        <Input placeholder="jane.doe@ecosnap.com" {...field} className="bg-white border-none h-12" />
+                        <Input placeholder="jane.doe@ecosnap.com" {...field} className="border-none h-12" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -372,7 +372,7 @@ export default function LoginPage() {
                     <FormItem>
                       <FormLabel className="font-semibold text-xs uppercase tracking-wider">Password</FormLabel>
                       <FormControl>
-                        <Input type="password" placeholder="Create strong password" {...field} className="bg-white border-none h-12"/>
+                        <Input type="password" placeholder="Create strong password" {...field} className="border-none h-12"/>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -383,12 +383,12 @@ export default function LoginPage() {
                     <Link href="#" className="underline">Terms</Link> and{' '}
                     <Link href="#" className="underline">Impact Guidelines</Link>.
                 </p>
-                <Button type="submit" variant="outline" size="lg" className="w-full bg-white" disabled={isPending}>
+                <Button type="submit" variant="outline" size="lg" className="w-full" disabled={isPending}>
                   {isPending ? <Loader2 className="animate-spin" /> : 'Create Account'}
                   <ArrowRight className="ml-2" />
                 </Button>
                 <Separator className="my-6" />
-                <Button variant="outline" size="lg" className="w-full bg-white" onClick={onGoogleSignIn} disabled={isPending}>
+                <Button variant="outline" size="lg" className="w-full" onClick={onGoogleSignIn} disabled={isPending}>
                     {isPending ? <Loader2 className="animate-spin" /> : 'Continue with Google'}
                 </Button>
               </form>

@@ -11,13 +11,6 @@ import { Footer } from '@/components/footer';
 import dynamic from 'next/dynamic';
 import { Skeleton } from '@/components/ui/skeleton';
 
-const StatCard = ({ value, label }: { value: string; label: string }) => (
-  <div className="rounded-2xl bg-card p-6 text-center shadow-sm transition-transform duration-300 hover:-translate-y-1 hover:shadow-lg">
-    <p className="font-headline text-4xl font-bold text-foreground">{value}</p>
-    <p className="text-xs uppercase tracking-wider text-muted-foreground">{label}</p>
-  </div>
-);
-
 const ChartSkeleton = () => (
     <Card className="glass-card w-full">
       <CardHeader>
@@ -63,36 +56,32 @@ export default function Home() {
       <main className="flex-1">
         
         {/* Hero Section */}
-        <section className="container py-24 text-center md:py-32 lg:py-40">
-            <div className="opacity-0 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
-                <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-muted-foreground">The Collective Power of Change</p>
-            </div>
-            <div className="opacity-0 animate-fade-in-up" style={{ animationDelay: '0.3s' }}>
-                <h1 className="font-headline text-5xl font-bold !leading-tight md:text-7xl lg:text-8xl">
-                    Small Snaps. <br /> Global Impact.
-                </h1>
-            </div>
-            <div className="opacity-0 animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
-                <p className="mx-auto mt-6 max-w-[700px] text-lg text-muted-foreground">
-                    We're more than an app. We're a global community of 450,000+
-                    conscious consumers redirecting billions of dollars toward sustainable
-                    brands.
-                </p>
-            </div>
-            <div className="mx-auto mt-12 grid max-w-4xl grid-cols-2 gap-4 md:grid-cols-4 md:gap-8">
+        <section className="relative h-[80vh] w-full md:h-screen">
+          <iframe
+            src="https://my.spline.design/thebluemarble-mW0nBeviGLQsch7HXWqdw5tB/"
+            className="absolute inset-0 h-full w-full border-0"
+          ></iframe>
+          <div className="relative z-10 flex h-full flex-col items-center justify-center bg-gradient-to-t from-background/80 via-background/20 to-transparent text-center">
+            <div className="container">
+                <div className="opacity-0 animate-fade-in-up" style={{ animationDelay: '0.3s' }}>
+                    <h1 className="font-headline text-5xl font-bold !leading-tight text-white md:text-7xl lg:text-8xl" style={{textShadow: '0 2px 10px rgba(0,0,0,0.5)'}}>
+                        One Planet. <br /> One Choice at a Time.
+                    </h1>
+                </div>
+                <div className="opacity-0 animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
+                    <p className="mx-auto mt-6 max-w-[700px] text-lg text-white/90" style={{textShadow: '0 1px 5px rgba(0,0,0,0.5)'}}>
+                        Join a global movement to protect our blue marble. Your scans create a ripple effect for a sustainable future.
+                    </p>
+                </div>
                 <div className="opacity-0 animate-fade-in-up" style={{ animationDelay: '0.5s' }}>
-                  <StatCard value="1.2M" label="Products Scanned" />
-                </div>
-                <div className="opacity-0 animate-fade-in-up" style={{ animationDelay: '0.6s' }}>
-                  <StatCard value="45K" label="Tons of CO2 Saved" />
-                </div>
-                <div className="opacity-0 animate-fade-in-up" style={{ animationDelay: '0.7s' }}>
-                  <StatCard value="$14M" label="Green Shifted" />
-                </div>
-                <div className="opacity-0 animate-fade-in-up" style={{ animationDelay: '0.8s' }}>
-                  <StatCard value="124" label="Countries Active" />
+                    <Button asChild size="lg" className="mt-8 button-glow">
+                        <Link href="/dashboard" className="flex items-center gap-2">
+                            Start Scanning <ArrowRight className="h-4 w-4" />
+                        </Link>
+                    </Button>
                 </div>
             </div>
+          </div>
         </section>
 
         <ImpactStories />

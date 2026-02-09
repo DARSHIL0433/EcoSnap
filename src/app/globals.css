@@ -4,56 +4,48 @@
 
 @layer base {
   :root {
-    --background: 40 50% 98%;
-    --foreground: 220 10% 25%;
-    --card: 40 10% 100%;
-    --card-foreground: 220 10% 25%;
-    --popover: 40 10% 100%;
-    --popover-foreground: 220 10% 25%;
-    --primary: 95 30% 45%;
-    --primary-foreground: 40 50% 98%;
-    --secondary: 40 10% 94%;
-    --secondary-foreground: 220 10% 25%;
-    --muted: 40 10% 94%;
-    --muted-foreground: 220 10% 45%;
-    --accent: 40 10% 94%;
-    --accent-foreground: 220 10% 25%;
+    --background: 0 0% 100%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 210 90% 55%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 210 39% 42%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222 47% 11%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 40 10% 88%;
-    --input: 40 10% 88%;
-    --ring: 95 30% 45%;
+    --border: 210 40% 90%;
+    --input: 210 40% 90%;
+    --ring: 210 90% 55%;
     --radius: 0.75rem;
   }
  
   .dark {
-    --background: 224 71% 4%;
+    --background: 220 40% 5%;
     --foreground: 210 40% 98%;
-
-    --card: 224 71% 5%;
+    --card: 220 40% 8%;
     --card-foreground: 210 40% 98%;
-
-    --popover: 224 71% 4%;
+    --popover: 220 40% 8%;
     --popover-foreground: 210 40% 98%;
-
-    --primary: 95 30% 55%;
-    --primary-foreground: 95 30% 10%;
-
-    --secondary: 215 28% 17%;
+    --primary: 210 90% 60%;
+    --primary-foreground: 222 47% 11%;
+    --secondary: 220 30% 15%;
     --secondary-foreground: 210 40% 98%;
-
-    --muted: 215 28% 17%;
-    --muted-foreground: 215 20% 65%;
-
-    --accent: 215 28% 17%;
+    --muted: 220 30% 15%;
+    --muted-foreground: 210 40% 60%;
+    --accent: 220 30% 15%;
     --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 63% 31%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 215 28% 20%;
-    --input: 215 28% 17%;
-    --ring: 95 30% 55%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 220 30% 18%;
+    --input: 220 30% 18%;
+    --ring: 210 90% 60%;
   }
 }
 
@@ -63,6 +55,7 @@
   }
   body {
     @apply bg-background text-foreground;
+    background-image: radial-gradient(ellipse 80% 80% at 50% -20%, hsl(var(--primary) / 0.1), transparent);
   }
   .dark body {
     background-image: radial-gradient(ellipse 80% 80% at 50% -20%, hsl(var(--primary) / 0.1), transparent);
