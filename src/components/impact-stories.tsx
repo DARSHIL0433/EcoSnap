@@ -10,7 +10,7 @@ export function ImpactStories() {
         style={{ animationDelay: '0.2s' }}
       >
         <h2 className="text-center font-headline text-4xl font-bold">
-          A Toolkit for Conscious Consumption
+          Making Sustainability Simple
         </h2>
         <p className="mb-24 max-w-2xl text-center text-lg text-muted-foreground">
           EcoSnap provides a suite of powerful tools designed to integrate
@@ -32,8 +32,13 @@ export function ImpactStories() {
                   viewBox="0 0 24 24"
                   className="svg-icon"
                   xmlns="http://www.w3.org/2000/svg"
+                  fill="currentColor"
                 >
-                  <path d="M2 6h2v12H2zm3 0h1v12H5zm2 0h2v12H7zm3 0h1v12h-1zm2 0h1v12h-1zm2 0h2v12h-2zm3 0h1v12h-1zm2 0h3v12h-3z" />
+                  <path d="M3 7V4C3 3.44772 3.44772 3 4 3H7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M17 3H20C20.5523 3 21 3.44772 21 4V7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M21 17V20C21 20.5523 20.5523 21 20 21H17" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M7 21H4C3.44772 21 3 20.5523 3 20V17" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M7 12L17 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
                 <p className="px-2 text-xs font-medium text-foreground/80">
                   Get instant eco-analysis from any product.
