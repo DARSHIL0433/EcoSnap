@@ -1,7 +1,6 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { ArrowRight, Users, TrendingUp } from 'lucide-react';
 import Link from 'next/link';
 import { LandingHeader } from '@/components/landing-header';
@@ -10,17 +9,14 @@ import React from 'react';
 import { Footer } from '@/components/footer';
 import dynamic from 'next/dynamic';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ImpactStories } from '@/components/impact-stories';
 
 const ChartSkeleton = () => (
-    <Card className="glass-card w-full">
-      <CardHeader>
-        <Skeleton className="h-7 w-1/2" />
-        <Skeleton className="h-4 w-1/3 mt-2" />
-      </CardHeader>
-      <CardContent className="pt-0">
-        <Skeleton className="min-h-[200px] w-full" />
-      </CardContent>
-    </Card>
+    <div className="w-[300px] h-[300px] bg-secondary rounded-3xl">
+      <div className="w-full h-full flex items-center justify-center">
+        <Skeleton className="h-[250px] w-[250px]" />
+      </div>
+    </div>
 );
 
 const SustainabilityChart = dynamic(
@@ -31,20 +27,6 @@ const SustainabilityChart = dynamic(
   {
     ssr: false,
     loading: () => <ChartSkeleton />,
-  }
-);
-
-const ImpactStories = dynamic(
-  () => import('@/components/impact-stories').then((mod) => mod.ImpactStories),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="bg-secondary py-24 md:py-32">
-        <div className="container">
-          <Skeleton className="h-[300px] w-full rounded-2xl" />
-        </div>
-      </div>
-    ),
   }
 );
 
@@ -88,7 +70,7 @@ export default function Home() {
         
         {/* Global Sustainability Graph */}
         <section id="mission" className="container py-24 md:py-32">
-            <div className="grid items-center gap-12 md:grid-cols-2 opacity-0 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
+            <div className="grid items-center justify-center gap-12 md:grid-cols-2 opacity-0 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
                 <div className="space-y-6">
                     <h2 className="font-headline text-4xl font-bold">The Global Sustainability Graph.</h2>
                     <p className="text-lg text-muted-foreground">
@@ -109,7 +91,9 @@ export default function Home() {
                         </div>
                     </div>
                 </div>
-                <SustainabilityChart />
+                <div className="flex justify-center">
+                  <SustainabilityChart />
+                </div>
             </div>
         </section>
 
