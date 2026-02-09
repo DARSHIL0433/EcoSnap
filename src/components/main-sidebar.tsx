@@ -12,7 +12,6 @@ import {
 } from 'lucide-react';
 import { useAuth, useUser } from '@/firebase';
 import { Skeleton } from './ui/skeleton';
-import { ThemeToggle } from './theme-toggle';
 import { Button } from './ui/button';
 import {
   DropdownMenu,
@@ -93,7 +92,6 @@ export function MainSidebar() {
           ))}
         </nav>
         <div className="flex w-1/3 items-center justify-end gap-2 md:gap-4">
-          <ThemeToggle />
           {isUserLoading ? (
             <Skeleton className="h-9 w-9 rounded-full" />
           ) : user ? (
