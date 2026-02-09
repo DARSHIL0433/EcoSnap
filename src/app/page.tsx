@@ -65,12 +65,12 @@ export default function Home() {
             <div className="container">
                 <div className="opacity-0 animate-fade-in-up" style={{ animationDelay: '0.3s' }}>
                     <h1 className="font-headline text-5xl font-bold !leading-tight text-white md:text-7xl lg:text-8xl" style={{textShadow: '0 2px 10px rgba(0,0,0,0.5)'}}>
-                        One Planet. <br /> One Choice at a Time.
+                        Small Snaps. <br /> Global Impact.
                     </h1>
                 </div>
                 <div className="opacity-0 animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
                     <p className="mx-auto mt-6 max-w-[700px] text-lg text-white/90" style={{textShadow: '0 1px 5px rgba(0,0,0,0.5)'}}>
-                        Join a global movement to protect our blue marble. Your scans create a ripple effect for a sustainable future.
+                        Empowering you to make sustainable choices, one scan at a time.
                     </p>
                 </div>
                 <div className="opacity-0 animate-fade-in-up" style={{ animationDelay: '0.5s' }}>
