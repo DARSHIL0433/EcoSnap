@@ -210,6 +210,12 @@
   .dark .impact-container .glass .svg-icon {
     fill: hsl(var(--primary));
   }
+
+  .animated-bg-gradient {
+    background: linear-gradient(-45deg, hsl(var(--secondary)), hsl(var(--background)), hsl(var(--secondary)));
+    background-size: 200% 200%;
+    animation: animated-gradient 20s ease infinite;
+  }
 }
 
 @keyframes ripple {
@@ -258,4 +264,10 @@
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+@keyframes animated-gradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
 }
