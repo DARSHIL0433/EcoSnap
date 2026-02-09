@@ -15,10 +15,10 @@ import { usePathname } from 'next/navigation';
 function Logo() {
   return (
     <Link href="/" className="flex items-center gap-3">
-      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-background/80 shadow-inner">
+      <div className="flex h-10 w-10 items-center justify-center rounded-full">
         <Leaf className="h-6 w-6 text-primary" />
       </div>
-      <span className="hidden font-headline text-2xl font-bold text-foreground sm:block">
+      <span className="hidden font-headline text-2xl font-bold text-primary-foreground sm:block">
         EcoSnap
       </span>
     </Link>
@@ -35,7 +35,7 @@ const navItems = [
 const NavLink = ({ href, children, isActive }: { href: string; children: React.ReactNode; isActive?: boolean }) => (
     <Link
         href={href}
-        className={cn("transition-colors", isActive ? "text-foreground" : "hover:text-foreground")}
+        className={cn("transition-colors hover:text-primary-foreground", isActive ? "text-primary-foreground" : "")}
     >
         {children}
     </Link>
@@ -58,11 +58,11 @@ export function LandingHeader() {
 
   return (
     <header className="sticky top-0 z-50 w-full bg-transparent py-3">
-      <div className="container flex h-16 items-center justify-between rounded-full bg-background/80 px-4 shadow-lg backdrop-blur-lg sm:px-6">
+      <div className="container flex h-16 items-center justify-between rounded-full px-4 sm:px-6">
         <div className="flex items-center justify-start md:w-1/3">
           <Logo />
         </div>
-        <nav className="hidden items-center justify-center space-x-8 rounded-full bg-background/70 px-8 py-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground shadow-inner md:flex">
+        <nav className="hidden items-center justify-center space-x-8 rounded-full px-8 py-3 text-xs font-semibold uppercase tracking-wider text-primary-foreground/80 md:flex">
           {navItems.map((item) => (
               <NavLink key={item.href} href={item.href} isActive={pathname.startsWith(item.href)}>
                 {item.label}
