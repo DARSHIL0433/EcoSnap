@@ -16,9 +16,9 @@ function Logo() {
   return (
     <Link href="/" className="flex items-center gap-3">
       <div className="flex h-10 w-10 items-center justify-center rounded-full">
-        <Leaf className="h-6 w-6 text-primary" />
+        <Leaf className="h-6 w-6 text-white" />
       </div>
-      <span className="hidden font-headline text-2xl font-bold text-primary-foreground sm:block">
+      <span className="hidden font-headline text-2xl font-bold text-white sm:block">
         EcoSnap
       </span>
     </Link>
@@ -35,7 +35,7 @@ const navItems = [
 const NavLink = ({ href, children, isActive }: { href: string; children: React.ReactNode; isActive?: boolean }) => (
     <Link
         href={href}
-        className={cn("transition-colors hover:text-primary-foreground", isActive ? "text-primary-foreground" : "")}
+        className={cn("transition-colors hover:text-white", isActive ? "text-white" : "text-white/80")}
     >
         {children}
     </Link>
@@ -62,7 +62,7 @@ export function LandingHeader() {
         <div className="flex items-center justify-start md:w-1/3">
           <Logo />
         </div>
-        <nav className="hidden items-center justify-center space-x-8 rounded-full px-8 py-3 text-xs font-semibold uppercase tracking-wider text-primary-foreground/80 md:flex">
+        <nav className="hidden items-center justify-center space-x-8 rounded-full px-8 py-3 text-xs font-semibold uppercase tracking-wider text-white/80 md:flex">
           {navItems.map((item) => (
               <NavLink key={item.href} href={item.href} isActive={pathname.startsWith(item.href)}>
                 {item.label}
@@ -75,20 +75,20 @@ export function LandingHeader() {
              <Skeleton className="h-9 w-9 rounded-full" />
           ) : user ? (
             <Link href="/profile">
-              <Avatar className="h-9 w-9 border-2 border-transparent transition-colors hover:border-primary">
+              <Avatar className="h-9 w-9 border-2 border-transparent transition-colors hover:border-white">
                 <AvatarImage src={user.photoURL ?? undefined} alt={user.displayName ?? 'user'} />
                 <AvatarFallback>{getInitials(user.displayName)}</AvatarFallback>
               </Avatar>
             </Link>
           ) : (
-            <Button asChild variant="outline" size="sm" className="hidden sm:flex rounded-full uppercase tracking-widest text-xs">
+            <Button asChild variant="outline" size="sm" className="hidden sm:flex rounded-full uppercase tracking-widest text-xs text-white border-white hover:bg-white/10 hover:text-white">
               <Link href="/login">Join Movement</Link>
             </Button>
           )}
            <div className="md:hidden">
             <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon">
+                <Button variant="ghost" size="icon" className="text-white hover:text-white hover:bg-white/10">
                   <Menu />
                   <span className="sr-only">Toggle Menu</span>
                 </Button>

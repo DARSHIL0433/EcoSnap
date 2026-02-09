@@ -81,7 +81,7 @@ export function MainSidebar() {
 
   return (
     <header className="sticky top-0 z-50 w-full bg-transparent py-3">
-      <div className="container flex h-16 items-center justify-between rounded-full bg-background/80 px-4 shadow-lg backdrop-blur-lg sm:px-6">
+      <div className="container flex h-16 items-center justify-between rounded-full bg-transparent px-4 shadow-lg backdrop-blur-lg sm:px-6">
         <div className="flex items-center justify-start md:w-1/3">
           <Logo />
         </div>
