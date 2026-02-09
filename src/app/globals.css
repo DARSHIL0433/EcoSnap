@@ -4,28 +4,27 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222 47% 11%;
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 210 90% 55%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222 47% 11%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 210 39% 42%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222 47% 11%;
-    --destructive: 0 84.2% 60.2%;
+    --background: 220 40% 5%;
+    --foreground: 210 40% 98%;
+    --card: 220 40% 8%;
+    --card-foreground: 210 40% 98%;
+    --popover: 220 40% 8%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 210 90% 60%;
+    --primary-foreground: 222 47% 11%;
+    --secondary: 220 30% 15%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 220 30% 15%;
+    --muted-foreground: 210 40% 60%;
+    --accent: 220 30% 15%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 210 40% 90%;
-    --input: 210 40% 90%;
-    --ring: 210 90% 55%;
-    --radius: 0.75rem;
+    --border: 220 30% 18%;
+    --input: 220 30% 18%;
+    --ring: 210 90% 60%;
   }
- 
+
   .dark {
     --background: 220 40% 5%;
     --foreground: 210 40% 98%;
@@ -55,20 +54,28 @@
   }
   body {
     @apply bg-background text-foreground;
-    background-image: radial-gradient(ellipse 80% 80% at 50% -20%, hsl(var(--primary) / 0.1), transparent);
+    background-image: radial-gradient(
+      ellipse 80% 80% at 50% -20%,
+      hsl(var(--primary) / 0.1),
+      transparent
+    );
   }
   .dark body {
-    background-image: radial-gradient(ellipse 80% 80% at 50% -20%, hsl(var(--primary) / 0.1), transparent);
+    background-image: radial-gradient(
+      ellipse 80% 80% at 50% -20%,
+      hsl(var(--primary) / 0.1),
+      transparent
+    );
   }
 }
 
 @layer utilities {
   .glass-card {
-    @apply bg-card/80 backdrop-blur-lg border border-border rounded-2xl;
+    @apply rounded-2xl border bg-card/80 backdrop-blur-lg border-border;
   }
 
   .dark .glass-card {
-    @apply bg-card/60 backdrop-blur-lg border border-white/10 rounded-2xl;
+    @apply rounded-2xl border bg-card/60 backdrop-blur-lg border-white/10;
   }
 
   .button-glow {
@@ -76,12 +83,14 @@
   }
 
   .button-glow:hover {
-    box-shadow: 0 0 15px 1px hsl(var(--primary) / 0.4), 0 0 5px 1px hsl(var(--primary) / 0.3);
+    box-shadow: 0 0 15px 1px hsl(var(--primary) / 0.4),
+      0 0 5px 1px hsl(var(--primary) / 0.3);
   }
 
   .animate-scan-line {
     animation: scan 2s ease-in-out infinite;
-    box-shadow: 0 0 10px 2px hsl(var(--primary)), 0 0 20px 5px hsl(var(--primary) / 0.5);
+    box-shadow: 0 0 10px 2px hsl(var(--primary)),
+      0 0 20px 5px hsl(var(--primary) / 0.5);
     transform: translateY(-50%);
   }
 
@@ -94,7 +103,7 @@
     left: 0;
     width: 100%;
     height: 50.5vh; /* 0.5vh overlap to prevent thin line */
-    transition: transform 1.2s cubic-bezier(0.86, 0, 0.07, 1);
+    transition: transform 0.5s cubic-bezier(0.86, 0, 0.07, 1);
   }
 
   .reveal-loader-panel-1 {
@@ -110,7 +119,7 @@
   [data-loaded='true'] .reveal-loader-panel {
     transform: scaleY(0);
   }
-  
+
   .reveal-loader-logo-container {
     position: fixed;
     top: 50%;
@@ -129,6 +138,77 @@
 
   .animate-ripple {
     animation: ripple 2.5s cubic-bezier(0, 0.2, 0.8, 1) infinite;
+  }
+
+  .animate-fade-in-up {
+    animation: fade-in-up 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  }
+
+  .impact-container {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2rem;
+    min-height: 250px;
+  }
+
+  .impact-container .glass {
+    position: relative;
+    width: 200px;
+    height: 220px;
+    background: linear-gradient(hsl(var(--primary) / 0.1), transparent);
+    border: 1px solid hsl(var(--primary) / 0.2);
+    box-shadow: 0 25px 25px rgba(0, 0, 0, 0.1);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: 0.5s;
+    border-radius: 10px;
+    margin: 0 -45px;
+    backdrop-filter: blur(10px);
+    transform: rotate(calc(var(--r) * 1deg));
+  }
+
+  .dark .impact-container .glass {
+    background: linear-gradient(hsl(var(--primary) / 0.15), transparent);
+    border: 1px solid hsl(var(--primary) / 0.3);
+    box-shadow: 0 25px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .impact-container:hover .glass {
+    transform: rotate(0deg);
+    margin: 0 20px;
+  }
+
+  .impact-container .glass::before {
+    content: attr(data-text);
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 40px;
+    background: hsl(var(--primary) / 0.05);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: hsl(var(--foreground));
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .dark .impact-container .glass::before {
+    color: hsl(var(--foreground));
+    background: hsl(var(--primary) / 0.1);
+  }
+
+  .impact-container .glass .svg-icon {
+    width: 3.5rem; /* 56px */
+    height: 3.5rem; /* 56px */
+    fill: hsl(var(--primary));
+  }
+  .dark .impact-container .glass .svg-icon {
+    fill: hsl(var(--primary));
   }
 }
 
@@ -172,14 +252,10 @@
 @keyframes fade-in-up {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(20px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-.animate-fade-in-up {
-  animation: fade-in-up 0.5s ease-out forwards;
 }
