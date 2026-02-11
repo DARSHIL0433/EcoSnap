@@ -117,13 +117,6 @@ export function LandingHeader() {
                             </SheetClose>
                         ))}
                     </div>
-                    <div className="mt-auto mb-8">
-                        <SheetClose asChild>
-                             <Link href="/login" className="button w-full">
-                               <span className="button-content">Join Movement</span>
-                             </Link>
-                        </SheetClose>
-                    </div>
                 </div>
               </SheetContent>
             </Sheet>
