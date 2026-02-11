@@ -56,11 +56,25 @@ export default function Home() {
                     </p>
                 </div>
                 <div className="opacity-0 animate-fade-in-up" style={{ animationDelay: '0.8s' }}>
-                    <Button asChild size="lg" className="mt-8 button-glow">
-                        <Link href="/dashboard" className="flex items-center gap-2">
-                            Start Scanning <ArrowRight className="h-4 w-4" />
-                        </Link>
-                    </Button>
+                    <Link href="/dashboard" className="mt-8 inline-block">
+                        <button className="cssbuttons-io-button">
+                        Start Scanning
+                        <div className="icon">
+                            <svg
+                            height="24"
+                            width="24"
+                            viewBox="0 0 24 24"
+                            xmlns="http://www.w3.org/2000/svg"
+                            >
+                            <path d="M0 0h24v24H0z" fill="none"></path>
+                            <path
+                                d="M16.172 11l-5.364-5.364 1.414-1.414L20 12l-7.778 7.778-1.414-1.414L16.172 13H4v-2z"
+                                fill="currentColor"
+                            ></path>
+                            </svg>
+                        </div>
+                        </button>
+                    </Link>
                 </div>
             </div>
           </div>
@@ -120,11 +134,25 @@ export default function Home() {
                 </div>
                 <h2 className="font-headline text-4xl font-bold">Join the Movement</h2>
                 <p className="mx-auto mt-4 max-w-xl text-lg text-muted-foreground">Become part of a community that’s making a measurable difference for our planet.</p>
-                <Button asChild size="lg" className="mt-8">
-                    <Link href="/login" className="flex items-center gap-2">
-                        Start Your Journey <ArrowRight className="h-4 w-4" />
-                    </Link>
-                </Button>
+                <Link href="/login" className="mt-8 inline-block">
+                    <button className="cssbuttons-io-button">
+                        Start Your Journey
+                        <div className="icon">
+                            <svg
+                            height="24"
+                            width="24"
+                            viewBox="0 0 24 24"
+                            xmlns="http://www.w3.org/2000/svg"
+                            >
+                            <path d="M0 0h24v24H0z" fill="none"></path>
+                            <path
+                                d="M16.172 11l-5.364-5.364 1.414-1.414L20 12l-7.778 7.778-1.414-1.414L16.172 13H4v-2z"
+                                fill="currentColor"
+                            ></path>
+                            </svg>
+                        </div>
+                    </button>
+                </Link>
             </div>
         </section>
       </main>
