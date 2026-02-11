@@ -7,7 +7,7 @@ export function GlobalImpactSection() {
   return (
     <section className="py-24 animated-bg-gradient">
       <div className="container">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
+        <div className="grid lg:grid-cols-2 gap-12 items-start">
           <div className="opacity-0 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
             <h2 className="font-headline text-4xl font-bold">Small snaps. Global impact.</h2>
             <div className="mt-8 space-y-6">
@@ -34,7 +34,7 @@ export function GlobalImpactSection() {
                 </div>
             </div>
           </div>
-          <div className="flex justify-center opacity-0 animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
+          <div className="flex justify-center lg:justify-end opacity-0 animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
             <SustainabilityChart />
           </div>
         </div>
