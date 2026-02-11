@@ -107,14 +107,23 @@ export function LandingHeader() {
                     <SheetTitle>Menu</SheetTitle>
                     <SheetDescription>Mobile navigation menu</SheetDescription>
                 </SheetHeader>
-                <div className="flex flex-col gap-6 py-8">
-                    {navItems.map(item => (
-                        <SheetClose asChild key={item.href}>
-                            <Link href={item.href} className="text-xl font-medium hover:text-primary">
-                                {item.label}
-                            </Link>
+                <div className="flex h-full flex-col">
+                    <div className="flex flex-1 flex-col gap-6 py-8">
+                        {navItems.map(item => (
+                            <SheetClose asChild key={item.href}>
+                                <Link href={item.href} className="text-xl font-medium hover:text-primary">
+                                    {item.label}
+                                </Link>
+                            </SheetClose>
+                        ))}
+                    </div>
+                    <div className="mt-auto mb-8">
+                        <SheetClose asChild>
+                             <Link href="/login" className="button w-full">
+                               <span className="button-content">Join Movement</span>
+                             </Link>
                         </SheetClose>
-                    ))}
+                    </div>
                 </div>
               </SheetContent>
             </Sheet>

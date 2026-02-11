@@ -87,7 +87,7 @@ const LoginHeader = () => {
                 ))}
             </nav>
             <div className="flex items-center gap-2">
-                <Link href="#" className="button hidden sm:flex">
+                <Link href="/login" className="button hidden sm:flex">
                     <span className="button-content">Join Movement</span>
                 </Link>
                 <div className="md:hidden">
@@ -103,14 +103,23 @@ const LoginHeader = () => {
                             <SheetTitle className="sr-only">Menu</SheetTitle>
                             <SheetDescription className="sr-only">Mobile navigation menu</SheetDescription>
                         </SheetHeader>
-                        <div className="flex flex-col gap-4 py-8">
-                        {navLinks.map(link => (
-                            <SheetClose asChild key={link.href}>
-                                <Link href={link.href} className="text-lg font-medium hover:text-primary">
-                                    {link.label}
-                                </Link>
-                            </SheetClose>
-                        ))}
+                        <div className="flex h-full flex-col">
+                            <div className="flex flex-1 flex-col gap-4 py-8">
+                            {navLinks.map(link => (
+                                <SheetClose asChild key={link.href}>
+                                    <Link href={link.href} className="text-lg font-medium hover:text-primary">
+                                        {link.label}
+                                    </Link>
+                                </SheetClose>
+                            ))}
+                            </div>
+                            <div className="mt-auto mb-8">
+                                <SheetClose asChild>
+                                    <Link href="/login" className="button w-full">
+                                        <span className="button-content">Join Movement</span>
+                                    </Link>
+                                </SheetClose>
+                            </div>
                         </div>
                     </SheetContent>
                     </Sheet>
