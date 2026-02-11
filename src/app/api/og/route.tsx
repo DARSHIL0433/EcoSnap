@@ -42,6 +42,7 @@ export async function GET() {
               <circle cx="15" cy="10.5" r="0.8" fill="#FFD700"/>
               <path d="M9 13C2 10 3 21 9 20C13 18 12 11 9 13Z" fill="url(#leafGrad)" transform="translate(-2, -2) scale(1.1)"/>
           </svg>
+          <h1 style={{ fontSize: '72px', fontFamily: '"Playfair Display"', fontWeight: 700 }}>EcoSnap</h1>
         </div>
         <p style={{ fontSize: '36px', fontFamily: '"PT Sans"', textAlign: 'center', marginTop: '32px', maxWidth: '1000px' }}>
           AI-Powered Sustainable Product Scanner & Comparison Platform.

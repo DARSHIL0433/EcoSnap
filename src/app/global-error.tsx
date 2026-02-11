@@ -13,7 +13,7 @@ export default function GlobalError({
     <html>
       <body>
         <div className="flex min-h-screen flex-col items-center justify-center bg-background text-center p-4">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-4">
                 <svg width="48" height="48" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <defs>
                         <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -28,6 +28,7 @@ export default function GlobalError({
                     <circle cx="15" cy="10.5" r="0.8" fill="#FFD700"/>
                     <path d="M9 13C2 10 3 21 9 20C13 18 12 11 9 13Z" fill="url(#leafGrad)" transform="translate(-2, -2) scale(1.1)"/>
                 </svg>
+                <h1 className="font-headline text-4xl font-black">EcoSnap</h1>
             </div>
             <h2 className="mt-8 font-headline text-5xl font-bold">Oops! A critical error occurred.</h2>
             <p className="mt-4 max-w-lg text-lg text-muted-foreground">

@@ -30,6 +30,7 @@ function Logo() {
             <path d="M9 13C2 10 3 21 9 20C13 18 12 11 9 13Z" fill="url(#leafGrad)" transform="translate(-2, -2) scale(1.1)"/>
         </svg>
       </div>
+      <span className="text-2xl font-bold font-headline text-white">EcoSnap</span>
     </Link>
   );
 }

@@ -62,7 +62,7 @@ const LoginHeader = () => {
     return (
         <header className="container py-6">
             <div className="flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-2">
+            <Link href="/" className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-full bg-transparent">
                   <svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                       <defs>
@@ -79,6 +79,7 @@ const LoginHeader = () => {
                       <path d="M9 13C2 10 3 21 9 20C13 18 12 11 9 13Z" fill="url(#leafGrad)" transform="translate(-2, -2) scale(1.1)"/>
                   </svg>
                 </div>
+                <span className="font-headline text-2xl font-bold">EcoSnap</span>
             </Link>
             <nav className="hidden items-center space-x-6 rounded-full bg-card px-6 py-2 text-sm font-medium text-muted-foreground shadow-inner md:flex">
                 {navLinks.map(link => (
