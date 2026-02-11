@@ -117,6 +117,30 @@ export function LandingHeader() {
                             </SheetClose>
                         ))}
                     </div>
+                    <div className="py-6">
+                        {isUserLoading ? (
+                            <Skeleton className="h-12 w-full" />
+                        ) : user ? (
+                            <SheetClose asChild>
+                                <Link href="/profile" className="flex items-center gap-4">
+                                    <Avatar className="h-12 w-12 border-2 border-transparent transition-colors hover:border-primary">
+                                        <AvatarImage src={user.photoURL ?? undefined} alt={user.displayName ?? 'user'} />
+                                        <AvatarFallback>{getInitials(user.displayName)}</AvatarFallback>
+                                    </Avatar>
+                                    <div>
+                                        <p className="font-semibold">{user.displayName}</p>
+                                        {user.email && <p className="text-sm text-muted-foreground">{user.email}</p>}
+                                    </div>
+                                </Link>
+                            </SheetClose>
+                        ) : (
+                            <SheetClose asChild>
+                                <Link href="/login" className="button flex w-full justify-center uppercase tracking-widest">
+                                    <span className="button-content">Join Movement</span>
+                                </Link>
+                            </SheetClose>
+                        )}
+                    </div>
                 </div>
               </SheetContent>
             </Sheet>

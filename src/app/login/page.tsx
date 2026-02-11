@@ -113,6 +113,13 @@ const LoginHeader = () => {
                                 </SheetClose>
                             ))}
                             </div>
+                            <div className="py-6">
+                                <SheetClose asChild>
+                                    <Link href="/login" className="button flex w-full justify-center">
+                                        <span className="button-content">Join Movement</span>
+                                    </Link>
+                                </SheetClose>
+                            </div>
                         </div>
                     </SheetContent>
                     </Sheet>
