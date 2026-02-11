@@ -9,6 +9,7 @@ import { Features } from '@/components/landing/features';
 import { SampleResult } from '@/components/landing/sample-result';
 import { AiAssistant } from '@/components/landing/ai-assistant';
 import { LeaderboardPromo } from '@/components/landing/leaderboard-promo';
+import { GlobalImpactSection } from '@/components/landing/global-impact-section';
 
 export default function Home() {
   return (
@@ -64,6 +65,7 @@ export default function Home() {
         <SampleResult />
         <AiAssistant />
         <LeaderboardPromo />
+        <GlobalImpactSection />
 
       </main>
       <Footer />
