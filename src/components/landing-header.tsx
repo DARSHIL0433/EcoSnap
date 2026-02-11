@@ -13,7 +13,7 @@ import { usePathname } from 'next/navigation';
 
 function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-3">
+    <Link href="/" className="flex items-center gap-2">
       <div className="flex h-10 w-10 items-center justify-center rounded-full">
         <svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
             <defs>

@@ -27,7 +27,7 @@ export async function GET() {
           backgroundImage: 'radial-gradient(ellipse 80% 80% at 50% -20%, hsla(95, 30%, 45%, 0.1), transparent)',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <svg width="100" height="100" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
               <defs>
                   <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">

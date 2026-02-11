@@ -13,7 +13,7 @@ export default function GlobalError({
     <html>
       <body>
         <div className="flex min-h-screen flex-col items-center justify-center bg-background text-center p-4">
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2">
                 <svg width="48" height="48" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <defs>
                         <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
