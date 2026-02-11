@@ -13,7 +13,7 @@ import { usePathname } from 'next/navigation';
 
 function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-2">
+    <Link href="/" className="flex items-center gap-1">
       <div className="flex h-10 w-10 items-center justify-center rounded-full">
         <svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
             <defs>
@@ -90,9 +90,9 @@ export function LandingHeader() {
               </Avatar>
             </Link>
           ) : (
-            <Button asChild variant="outline" size="sm" className="hidden sm:flex rounded-full uppercase tracking-widest text-xs text-white border-white hover:bg-white/10 hover:text-white">
-              <Link href="/login">Join Movement</Link>
-            </Button>
+            <Link href="/login" className="button hidden sm:flex uppercase tracking-widest">
+              <span className="button-content">Join Movement</span>
+            </Link>
           )}
            <div className="md:hidden">
             <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>

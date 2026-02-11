@@ -62,7 +62,7 @@ const LoginHeader = () => {
     return (
         <header className="container py-6">
             <div className="flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-2">
+            <Link href="/" className="flex items-center gap-1">
                 <div className="flex h-10 w-10 items-center justify-center rounded-full bg-transparent">
                   <svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                       <defs>
@@ -87,9 +87,9 @@ const LoginHeader = () => {
                 ))}
             </nav>
             <div className="flex items-center gap-2">
-                <Button asChild variant="outline" className="rounded-full hidden sm:flex">
-                    <Link href="#">Join Movement</Link>
-                </Button>
+                <Link href="#" className="button hidden sm:flex">
+                    <span className="button-content">Join Movement</span>
+                </Link>
                 <div className="md:hidden">
                     <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
                     <SheetTrigger asChild>
