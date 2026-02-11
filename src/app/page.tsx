@@ -41,21 +41,21 @@ export default function Home() {
         <section className="relative h-[80vh] w-full overflow-hidden md:h-screen">
           <iframe
             src="https://my.spline.design/thebluemarble-mW0nBeviGLQsch7HXWqdw5tB/?logo=0"
-            className="absolute inset-0 h-full w-full scale-[1.5] border-0"
+            className="absolute inset-0 h-full w-full scale-[1.8] border-0"
           ></iframe>
           <div className="relative z-10 flex h-full flex-col items-center justify-center bg-gradient-to-t from-background/80 via-background/20 to-transparent text-center">
             <div className="container">
-                <div className="opacity-0 animate-fade-in-up" style={{ animationDelay: '0.3s' }}>
+                <div className="opacity-0 animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
                     <h1 className="font-headline text-5xl font-black !leading-tight text-white md:text-7xl lg:text-8xl" style={{textShadow: '0 2px 10px rgba(0,0,0,0.5)'}}>
                         Small Snaps. <br /> Global Impact.
                     </h1>
                 </div>
-                <div className="opacity-0 animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
+                <div className="opacity-0 animate-fade-in-up" style={{ animationDelay: '0.6s' }}>
                     <p className="mx-auto mt-6 max-w-[700px] text-lg text-white/90" style={{textShadow: '0 1px 5px rgba(0,0,0,0.5)'}}>
                         Empowering you to make sustainable choices, one scan at a time.
                     </p>
                 </div>
-                <div className="opacity-0 animate-fade-in-up" style={{ animationDelay: '0.5s' }}>
+                <div className="opacity-0 animate-fade-in-up" style={{ animationDelay: '0.8s' }}>
                     <Button asChild size="lg" className="mt-8 button-glow">
                         <Link href="/dashboard" className="flex items-center gap-2">
                             Start Scanning <ArrowRight className="h-4 w-4" />
