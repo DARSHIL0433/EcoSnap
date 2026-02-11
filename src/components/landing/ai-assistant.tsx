@@ -1,0 +1,51 @@
+'use client';
+
+import { Button } from '@/components/ui/button';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Sparkles } from 'lucide-react';
+import Link from 'next/link';
+
+export function AiAssistant() {
+  return (
+    <section className="py-24">
+      <div className="container">
+        <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <div className="p-8 rounded-2xl bg-secondary opacity-0 animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
+                <div className="space-y-6">
+                    {/* User message */}
+                    <div className='flex items-start gap-4 justify-end'>
+                        <div className='max-w-md rounded-2xl p-4 bg-primary text-primary-foreground'>
+                            <p className="text-sm font-medium">"Is this shampoo eco-friendly?"</p>
+                        </div>
+                        <Avatar className="h-9 w-9">
+                            <AvatarImage src="https://picsum.photos/seed/user/100" />
+                            <AvatarFallback>U</AvatarFallback>
+                        </Avatar>
+                    </div>
+                    {/* AI message */}
+                    <div className='flex items-start gap-4 justify-start'>
+                        <Avatar className="h-9 w-9 border-2 border-primary">
+                            <AvatarFallback>
+                                <Sparkles />
+                            </AvatarFallback>
+                        </Avatar>
+                        <div className='max-w-md rounded-2xl p-4 bg-card'>
+                            <p className="text-sm">"This product contains microplastics. Here are better alternatives with higher eco scores to consider."</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div className="opacity-0 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
+                <h2 className="font-headline text-4xl font-bold">Your personal sustainability guide.</h2>
+                <p className="mt-4 text-lg text-muted-foreground">
+                    Have questions about recycling, ingredients, or sustainable living? Our AI assistant has the answers.
+                </p>
+                <Button asChild className="mt-6" size="lg">
+                    <Link href="/assistant">Ask EcoSnap AI</Link>
+                </Button>
+            </div>
+        </div>
+      </div>
+    </section>
+  );
+}

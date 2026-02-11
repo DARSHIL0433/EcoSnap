@@ -1,35 +1,14 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Users, TrendingUp } from 'lucide-react';
 import Link from 'next/link';
 import { LandingHeader } from '@/components/landing-header';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import React from 'react';
 import { Footer } from '@/components/footer';
-import dynamic from 'next/dynamic';
-import { Skeleton } from '@/components/ui/skeleton';
-import { ImpactStories } from '@/components/impact-stories';
-
-const ChartSkeleton = () => (
-    <div className="w-[300px] h-[300px] bg-secondary rounded-3xl">
-      <div className="w-full h-full flex items-center justify-center">
-        <Skeleton className="h-[250px] w-[250px]" />
-      </div>
-    </div>
-);
-
-const SustainabilityChart = dynamic(
-  () =>
-    import('@/components/sustainability-chart').then(
-      (mod) => mod.SustainabilityChart
-    ),
-  {
-    ssr: false,
-    loading: () => <ChartSkeleton />,
-  }
-);
-
+import { HowItWorks } from '@/components/landing/how-it-works';
+import { Features } from '@/components/landing/features';
+import { SampleResult } from '@/components/landing/sample-result';
+import { AiAssistant } from '@/components/landing/ai-assistant';
+import { LeaderboardPromo } from '@/components/landing/leaderboard-promo';
 
 export default function Home() {
   return (
@@ -80,81 +59,12 @@ export default function Home() {
           </div>
         </section>
 
-        <ImpactStories />
-        
-        {/* Global Sustainability Graph */}
-        <section id="mission" className="container py-24 md:py-32">
-            <div className="grid items-center justify-center gap-12 md:grid-cols-2 opacity-0 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
-                <div className="space-y-6">
-                    <h2 className="font-headline text-4xl font-bold">The Global Sustainability Graph.</h2>
-                    <p className="text-lg text-muted-foreground">
-                        Our real-time dashboard aggregates individual choices into a powerful map of global change. Watch the movement grow, block by block.
-                    </p>
-                    <div className="space-y-4">
-                        <div className="flex items-start gap-4">
-                            <TrendingUp className="h-6 w-6 flex-shrink-0 text-primary" />
-                            <div>
-                                <p className="font-semibold">28% increase in eco-purchasing year-over-year</p>
-                            </div>
-                        </div>
-                        <div className="flex items-start gap-4">
-                            <Users className="h-6 w-6 flex-shrink-0 text-primary" />
-                            <div>
-                                <p className="font-semibold">3,400+ Local community hubs worldwide</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div className="flex justify-center">
-                  <SustainabilityChart />
-                </div>
-            </div>
-        </section>
+        <HowItWorks />
+        <Features />
+        <SampleResult />
+        <AiAssistant />
+        <LeaderboardPromo />
 
-        {/* Join the Movement */}
-        <section className="bg-secondary py-24 md:py-32">
-            <div className="container text-center opacity-0 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
-                 <div className="flex justify-center -space-x-2 mb-6">
-                    <Avatar className="h-16 w-16 border-2 border-secondary">
-                        <AvatarImage src="https://picsum.photos/seed/1/100" alt="Avatar of a user" />
-                        <AvatarFallback>U1</AvatarFallback>
-                    </Avatar>
-                     <Avatar className="h-16 w-16 border-2 border-secondary">
-                        <AvatarImage src="https://picsum.photos/seed/2/100" alt="Avatar of a user" />
-                        <AvatarFallback>U2</AvatarFallback>
-                    </Avatar>
-                     <Avatar className="h-16 w-16 border-2 border-secondary">
-                        <AvatarImage src="https://picsum.photos/seed/3/100" alt="Avatar of a user" />
-                        <AvatarFallback>U3</AvatarFallback>
-                    </Avatar>
-                     <Avatar className="h-16 w-16 border-2 border-secondary">
-                        <AvatarImage src="https://picsum.photos/seed/4/100" alt="Avatar of a user" />
-                        <AvatarFallback>U4</AvatarFallback>
-                    </Avatar>
-                </div>
-                <h2 className="font-headline text-4xl font-bold">Join the Movement</h2>
-                <p className="mx-auto mt-4 max-w-xl text-lg text-muted-foreground">Become part of a community that’s making a measurable difference for our planet.</p>
-                <Link href="/login" className="mt-8 inline-block">
-                    <button className="cssbuttons-io-button">
-                        Start Your Journey
-                        <div className="icon">
-                            <svg
-                            height="24"
-                            width="24"
-                            viewBox="0 0 24 24"
-                            xmlns="http://www.w3.org/2000/svg"
-                            >
-                            <path d="M0 0h24v24H0z" fill="none"></path>
-                            <path
-                                d="M16.172 11l-5.364-5.364 1.414-1.414L20 12l-7.778 7.778-1.414-1.414L16.172 13H4v-2z"
-                                fill="currentColor"
-                            ></path>
-                            </svg>
-                        </div>
-                    </button>
-                </Link>
-            </div>
-        </section>
       </main>
       <Footer />
     </div>
