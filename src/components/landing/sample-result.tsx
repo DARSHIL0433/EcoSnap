@@ -6,8 +6,10 @@ import { Progress } from '@/components/ui/progress';
 import { CheckCircle, XCircle } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export function SampleResult() {
+  const bottleImage = PlaceHolderImages.find((p) => p.id === 'product-bottle');
   return (
     <section className="py-24 bg-secondary">
       <div className="container">
@@ -24,7 +26,9 @@ export function SampleResult() {
           <Card className="glass-card opacity-0 animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
             <CardHeader>
                 <div className="flex items-center gap-4">
-                    <Image src="https://picsum.photos/seed/bottle/200/200" width={80} height={80} alt="Plastic Water Bottle" className="rounded-lg" />
+                    {bottleImage && (
+                        <Image src={bottleImage.imageUrl} width={80} height={80} alt="Plastic Water Bottle" className="rounded-lg" data-ai-hint={bottleImage.imageHint} />
+                    )}
                     <div>
                         <CardTitle className="font-headline text-2xl">Plastic Water Bottle</CardTitle>
                         <CardDescription>Generic Brand</CardDescription>

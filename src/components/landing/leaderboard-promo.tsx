@@ -5,22 +5,23 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Trophy, Zap } from 'lucide-react';
 import Link from 'next/link';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const leaderboardData = [
     {
         username: 'Aanya',
         points: 1240,
-        avatar: 'https://picsum.photos/seed/aanya/100',
+        avatar: PlaceHolderImages.find(p => p.id === 'user-avatar-1')?.imageUrl || '',
     },
     {
         username: 'Rohan',
         points: 1110,
-        avatar: 'https://picsum.photos/seed/rohan/100',
+        avatar: PlaceHolderImages.find(p => p.id === 'user-avatar-2')?.imageUrl || '',
     },
     {
         username: 'Meera',
         points: 980,
-        avatar: 'https://picsum.photos/seed/meera/100',
+        avatar: PlaceHolderImages.find(p => p.id === 'user-avatar-3')?.imageUrl || '',
     }
 ];
 

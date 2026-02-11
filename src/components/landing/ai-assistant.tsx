@@ -4,8 +4,10 @@ import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Sparkles } from 'lucide-react';
 import Link from 'next/link';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export function AiAssistant() {
+  const userAvatar = PlaceHolderImages.find((p) => p.id === 'user-avatar-generic');
   return (
     <section className="py-24">
       <div className="container">
@@ -18,7 +20,7 @@ export function AiAssistant() {
                             <p className="text-sm font-medium">"Is this shampoo eco-friendly?"</p>
                         </div>
                         <Avatar className="h-9 w-9">
-                            <AvatarImage src="https://picsum.photos/seed/user/100" />
+                            <AvatarImage src={userAvatar?.imageUrl} />
                             <AvatarFallback>U</AvatarFallback>
                         </Avatar>
                     </div>
