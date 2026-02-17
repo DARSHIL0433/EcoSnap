@@ -32,11 +32,10 @@ export function HeroSection() {
                         Empowering you to make sustainable choices, one scan at a time. Get instant eco-scores and discover greener alternatives with a single snap.
                     </p>
                     <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-                        <Button size="lg" asChild>
-                            <Link href="/dashboard">
-                                Start Scanning <ArrowRight className="ml-2" />
-                            </Link>
-                        </Button>
+                        <Link href="/dashboard" className="button-glow">
+                            <span className="button-glow-text">Start Scanning</span>
+                            <span className="button-glow-hover-content" />
+                        </Link>
                         <Button variant="ghost" size="lg" asChild className="text-white hover:text-white hover:bg-white/10">
                             <Link href="/search">
                                 Try Smart Search

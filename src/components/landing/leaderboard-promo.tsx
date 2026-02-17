@@ -56,9 +56,10 @@ export function LeaderboardPromo() {
             ))}
         </div>
         <div className="mt-12 opacity-0 animate-fade-in-up" style={{ animationDelay: '0.6s' }}>
-            <Button asChild size="lg" className="button-glow">
-                <Link href="/leaderboard">Join the Leaderboard <ArrowRight className="ml-2" /></Link>
-            </Button>
+            <Link href="/leaderboard" className="button-glow">
+                <span className="button-glow-text">View Leaderboard</span>
+                <span className="button-glow-hover-content" />
+            </Link>
         </div>
       </div>
     </section>

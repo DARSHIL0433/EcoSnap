@@ -42,9 +42,10 @@ export function AiAssistant() {
                 <p className="mt-4 text-lg text-muted-foreground">
                     Have questions about recycling, ingredients, or sustainable living? Our AI assistant has the answers.
                 </p>
-                <Button asChild className="mt-6 button-glow" size="lg">
-                    <Link href="/assistant">Ask EcoSnap AI <ArrowRight className="ml-2" /></Link>
-                </Button>
+                <Link href="/assistant" className="button-glow mt-6">
+                    <span className="button-glow-text">Ask EcoSnap AI</span>
+                    <span className="button-glow-hover-content" />
+                </Link>
             </div>
         </div>
       </div>

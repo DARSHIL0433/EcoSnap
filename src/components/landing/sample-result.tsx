@@ -19,9 +19,10 @@ export function SampleResult() {
             <p className="mt-4 text-lg text-muted-foreground">
               EcoSnap breaks down complex data into a simple score, so you can make confident, conscious decisions in seconds.
             </p>
-            <Button asChild className="mt-6 button-glow" size="lg">
-                <Link href="/dashboard">Scan Your First Product <ArrowRight className="ml-2" /></Link>
-            </Button>
+            <Link href="/dashboard" className="button-glow mt-6">
+                <span className="button-glow-text">Scan a Product</span>
+                <span className="button-glow-hover-content" />
+            </Link>
           </div>
           <Card className="border-white/10 bg-background/50 opacity-0 animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
             <CardHeader>
