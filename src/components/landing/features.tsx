@@ -3,6 +3,7 @@
 import { Scan, Search, Bot, Trophy } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { motion } from 'framer-motion';
 
 // Define the feature data here
 const features = [
@@ -85,28 +86,39 @@ const FeatureCard = ({ feature }: { feature: (typeof features)[0] }) => {
   );
 };
 
+
+const fadeIn = {
+  initial: { opacity: 0, y: 20 },
+  animate: { opacity: 1, y: 0 },
+};
+
 export function Features() {
   return (
-    <section className="py-24">
+    <motion.section 
+      initial="initial"
+      whileInView="animate"
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ staggerChildren: 0.1 }}
+      className="py-24"
+    >
       <div className="container">
-        <div className="mx-auto max-w-2xl text-center">
+        <motion.div variants={fadeIn} className="mx-auto max-w-2xl text-center">
           <h2 className="font-headline text-4xl font-bold">Core Features</h2>
           <p className="mt-4 text-lg text-muted-foreground">
             A suite of powerful tools to guide your eco-friendly journey.
           </p>
-        </div>
+        </motion.div>
         <div className="mt-16 flex flex-wrap justify-center gap-8">
           {features.map((feature, index) => (
-            <div
+            <motion.div
               key={index}
-              className="opacity-0 animate-fade-in-up"
-              style={{ animationDelay: `${0.1 * (index + 1)}s` }}
+              variants={fadeIn}
             >
               <FeatureCard feature={feature} />
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>
-    </section>
+    </motion.section>
   );
 }

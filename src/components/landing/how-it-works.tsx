@@ -1,6 +1,7 @@
 'use client';
 
 import { ScanLine, Sparkles, TrendingUp } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 const steps = [
   {
@@ -20,33 +21,50 @@ const steps = [
   },
 ];
 
+const fadeIn = {
+  initial: { opacity: 0, y: 20 },
+  animate: { opacity: 1, y: 0 },
+};
+
 export function HowItWorks() {
   return (
-    <section className="py-24 bg-secondary/30">
+    <motion.section 
+      initial="initial"
+      whileInView="animate"
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ staggerChildren: 0.2 }}
+      className="py-24 bg-secondary/30"
+    >
       <div className="container">
-        <div className="text-center max-w-2xl mx-auto">
+        <motion.div variants={fadeIn} className="text-center max-w-2xl mx-auto">
           <h2 className="font-headline text-4xl font-bold">How EcoSnap Works</h2>
           <p className="mt-4 text-lg text-muted-foreground">
             Get sustainability insights in three simple steps.
           </p>
-        </div>
+        </motion.div>
         <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
           {steps.map((step, index) => (
-            <div key={index} className="text-center opacity-0 animate-fade-in-up" style={{ animationDelay: `${0.2 * (index + 1)}s` }}>
+            <motion.div 
+              key={index} 
+              variants={fadeIn}
+              className="text-center"
+            >
               <div className="flex justify-center mb-6">
-                <div 
-                  className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-primary/20 bg-primary/10 animate-float-up-down"
-                  style={{ animationDelay: `${index * 0.4}s` }}
+                <motion.div 
+                  initial={{ y: 0 }}
+                  animate={{ y: [0, -8, 0] }}
+                  transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: index * 0.4 }}
+                  className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-primary/20 bg-primary/10"
                 >
                   {step.icon}
-                </div>
+                </motion.div>
               </div>
               <h3 className="font-headline text-2xl font-bold">{step.title}</h3>
               <p className="mt-2 text-muted-foreground max-w-xs mx-auto">{step.description}</p>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>
-    </section>
+    </motion.section>
   );
 }

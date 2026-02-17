@@ -6,6 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Trophy, Zap, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { motion } from 'framer-motion';
 
 const leaderboardData = [
     {
@@ -25,17 +26,32 @@ const leaderboardData = [
     }
 ];
 
+const fadeIn = {
+  initial: { opacity: 0, y: 20 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.5 }
+};
+
 export function LeaderboardPromo() {
   return (
-    <section className="py-24 bg-secondary/30">
+    <motion.section 
+      initial="initial"
+      whileInView="animate"
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ staggerChildren: 0.2 }}
+      className="py-24 bg-secondary/30"
+    >
       <div className="container text-center">
-        <div className="max-w-2xl mx-auto opacity-0 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
+        <motion.div variants={fadeIn} className="max-w-2xl mx-auto">
             <h2 className="font-headline text-4xl font-bold">Compete. Improve. Make an impact.</h2>
             <p className="mt-4 text-lg text-muted-foreground">
                 Join thousands of users making a difference. Earn points for sustainable choices and climb the leaderboard.
             </p>
-        </div>
-        <div className="mt-12 max-w-lg mx-auto space-y-4 opacity-0 animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
+        </motion.div>
+        <motion.div 
+            variants={fadeIn}
+            className="mt-12 max-w-lg mx-auto space-y-4"
+        >
             {leaderboardData.map((item, index) => (
                 <Card key={item.username} className="p-4 bg-background/50 border-white/10">
                     <div className="flex items-center gap-4">
@@ -54,14 +70,14 @@ export function LeaderboardPromo() {
                     </div>
                 </Card>
             ))}
-        </div>
-        <div className="mt-12 opacity-0 animate-fade-in-up" style={{ animationDelay: '0.6s' }}>
+        </motion.div>
+        <motion.div variants={fadeIn} className="mt-12">
             <Link href="/leaderboard" className="button-glow">
                 <span className="button-glow-text">View Leaderboard</span>
                 <span className="button-glow-hover-content" />
             </Link>
-        </div>
+        </motion.div>
       </div>
-    </section>
+    </motion.section>
   );
 }

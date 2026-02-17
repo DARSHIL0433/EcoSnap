@@ -194,8 +194,8 @@
   }
   .button-glow::after {
     content: "";
-    @apply absolute top-[5%] left-[-5%] z-[-1] h-[90%] w-[5%] bg-white;
     transition: all 400ms ease-in 20ms;
+    @apply absolute top-[5%] left-[-5%] z-[-1] h-[90%] w-[5%] bg-white;
   }
   .button-glow:hover .button-glow-text {
     @apply text-transparent;
@@ -392,8 +392,4 @@
 @keyframes shoes-float {
   from { transform: translateY(0px) }
   to { transform: translateY(-8px) }
-}
-@keyframes float-up-down {
-  0%, 100% { transform: translateY(0) }
-  50% { transform: translateY(-8px) }
 }
