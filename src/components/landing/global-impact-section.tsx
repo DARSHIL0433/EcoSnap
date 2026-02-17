@@ -1,7 +1,7 @@
 'use client';
 
 import { Globe, ScanLine, Sparkles } from 'lucide-react';
-import Image from 'next/image';
+import { SustainabilityChart } from '../sustainability-chart';
 
 export function GlobalImpactSection() {
   return (
@@ -38,8 +38,8 @@ export function GlobalImpactSection() {
                 </div>
             </div>
           </div>
-          <div className="flex justify-center lg:justify-end opacity-0 animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
-            <Image src="/images/world-map.svg" width={600} height={400} alt="World map with impact points" />
+          <div className="opacity-0 animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
+            <SustainabilityChart />
           </div>
         </div>
       </div>
