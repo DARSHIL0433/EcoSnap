@@ -118,6 +118,9 @@ export default {
         'fade-in-up': 'fade-in-up 0.5s ease-out forwards',
         'shoes-float': 'shoes-float 1s ease-in-out infinite alternate',
       },
+      transitionTimingFunction: {
+        'custom-ease': 'cubic-bezier(0.15, 0.83, 0.66, 1)',
+      }
     },
   },
   plugins: [require('tailwindcss-animate')],

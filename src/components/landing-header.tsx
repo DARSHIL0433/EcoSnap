@@ -178,10 +178,8 @@ export function LandingHeader() {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <Link href="/login" className="hidden sm:flex">
-              <Button variant="outline" className="border-white/50 text-white hover:bg-white/10 hover:border-white">
-                Join Movement <ArrowRight className="ml-2" />
-              </Button>
+            <Link href="/login" className="join-button hidden sm:inline-flex">
+              Join Movement <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
           )}
 
@@ -240,10 +238,8 @@ export function LandingHeader() {
                       </SheetClose>
                     ) : (
                       <SheetClose asChild>
-                        <Link href="/login" className="w-full">
-                          <Button className="w-full">
-                            Join Movement <ArrowRight className="ml-2" />
-                          </Button>
+                        <Link href="/login" className="join-button w-full">
+                          Join Movement <ArrowRight className="ml-2 h-4 w-4" />
                         </Link>
                       </SheetClose>
                     )}

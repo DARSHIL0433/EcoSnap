@@ -177,10 +177,8 @@ export function MainSidebar() {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <Link href="/login" className="hidden sm:flex">
-              <Button>
-                Join Movement <ArrowRight className="ml-2" />
-              </Button>
+             <Link href="/login" className="join-button hidden sm:inline-flex">
+              Join Movement <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
           )}
 
@@ -239,10 +237,8 @@ export function MainSidebar() {
                       </SheetClose>
                     ) : (
                       <SheetClose asChild>
-                        <Link href="/login" className="w-full">
-                          <Button className="w-full">
-                            Join Movement <ArrowRight className="ml-2" />
-                          </Button>
+                         <Link href="/login" className="join-button w-full">
+                          Join Movement <ArrowRight className="ml-2 h-4 w-4" />
                         </Link>
                       </SheetClose>
                     )}
