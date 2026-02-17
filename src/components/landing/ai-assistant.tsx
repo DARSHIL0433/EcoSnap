@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
@@ -12,7 +12,7 @@ export function AiAssistant() {
     <section className="py-24">
       <div className="container">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div className="p-8 rounded-2xl bg-secondary opacity-0 animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
+            <div className="p-8 rounded-2xl bg-secondary/30 opacity-0 animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
                 <div className="space-y-6">
                     {/* User message */}
                     <div className='flex items-start gap-4 justify-end'>
@@ -31,8 +31,8 @@ export function AiAssistant() {
                                 <Sparkles />
                             </AvatarFallback>
                         </Avatar>
-                        <div className='max-w-md rounded-2xl p-4 bg-card'>
-                            <p className="text-sm">"This product contains microplastics. Here are better alternatives with higher eco scores to consider."</p>
+                        <div className='max-w-md rounded-2xl p-4 bg-card border border-border'>
+                            <p className="text-sm text-muted-foreground">"This product contains microplastics. Here are better alternatives with higher eco scores to consider."</p>
                         </div>
                     </div>
                 </div>
@@ -42,8 +42,8 @@ export function AiAssistant() {
                 <p className="mt-4 text-lg text-muted-foreground">
                     Have questions about recycling, ingredients, or sustainable living? Our AI assistant has the answers.
                 </p>
-                <Button asChild className="mt-6" size="lg">
-                    <Link href="/assistant">Ask EcoSnap AI</Link>
+                <Button asChild className="mt-6 button-glow" size="lg">
+                    <Link href="/assistant">Ask EcoSnap AI <ArrowRight className="ml-2" /></Link>
                 </Button>
             </div>
         </div>

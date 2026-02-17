@@ -3,6 +3,7 @@
 import { Scan, Search, Bot, Trophy } from 'lucide-react';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useEffect } from 'react';
 
 const features = [
   {
@@ -31,6 +32,31 @@ const features = [
   },
 ];
 
+const FeatureCard = ({ feature, index }: { feature: (typeof features)[0], index: number }) => {
+  
+  useEffect(() => {
+    const card = document.getElementById(`feature-card-${index}`);
+    if (card) {
+      card.addEventListener('mousemove', (e: MouseEvent) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        card.style.setProperty('--x', `${x}px`);
+        card.style.setProperty('--y', `${y}px`);
+      });
+    }
+  }, [index]);
+
+  return (
+    <Link href={feature.href} id={`feature-card-${index}`} className="feature-card opacity-0 animate-fade-in-up" style={{ animationDelay: `${0.1 * (index + 1)}s` }}>
+        <div className="text-primary mb-4">{feature.icon}</div>
+        <h3 className="font-headline text-xl font-bold">{feature.title}</h3>
+        <p className="mt-2 text-muted-foreground">{feature.description}</p>
+    </Link>
+  );
+};
+
+
 export function Features() {
   return (
     <section className="py-24">
@@ -43,17 +69,7 @@ export function Features() {
         </div>
         <div className="mt-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {features.map((feature, index) => (
-            <Link href={feature.href} key={index}>
-              <Card className="glass-card h-full text-left transition-all duration-300 hover:-translate-y-2 hover:border-primary/50 opacity-0 animate-fade-in-up" style={{ animationDelay: `${0.2 * (index + 1)}s` }}>
-                <CardHeader>
-                  <div className="text-primary">{feature.icon}</div>
-                </CardHeader>
-                <CardContent>
-                  <h3 className="font-headline text-xl font-bold">{feature.title}</h3>
-                  <p className="mt-2 text-muted-foreground">{feature.description}</p>
-                </CardContent>
-              </Card>
-            </Link>
+            <FeatureCard feature={feature} key={index} index={index} />
           ))}
         </div>
       </div>

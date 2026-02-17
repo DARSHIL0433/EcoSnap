@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useAuth, useUser } from '@/firebase';
 import { Button } from './ui/button';
-import { Menu } from 'lucide-react';
+import { Menu, ArrowRight } from 'lucide-react';
 import { Skeleton } from './ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { Sheet, SheetContent, SheetTrigger, SheetClose, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
@@ -18,11 +18,11 @@ function Logo() {
         <svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
             <defs>
                 <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" style={{stopColor:'#6B8E23',stopOpacity:1}} />
+                    <stop offset="0%" style={{stopColor:'hsl(var(--primary))',stopOpacity:1}} />
                     <stop offset="100%" style={{stopColor:'#3A7D34',stopOpacity:1}} />
                 </linearGradient>
             </defs>
-            <path fill="#345B32" d="M1.5 7C1.5 5.067 3.067 3.5 5 3.5H7.5L9 2H15L16.5 3.5H19C20.933 3.5 22.5 5.067 22.5 7V17C22.5 18.933 20.933 20.5 19 20.5H5C3.067 20.5 1.5 18.933 1.5 17V7Z"/>
+            <path fill="hsl(var(--primary))" d="M1.5 7C1.5 5.067 3.067 3.5 5 3.5H7.5L9 2H15L16.5 3.5H19C20.933 3.5 22.5 5.067 22.5 7V17C22.5 18.933 20.933 20.5 19 20.5H5C3.067 20.5 1.5 18.933 1.5 17V7Z"/>
             <circle cx="12.5" cy="12.5" r="5" fill="#87CEEB" stroke="white" strokeWidth="0.5"/>
             <path d="M9.5 14L11.5 12L13.5 13.5L15.5 11.5L17.5 14V15.5H9.5V14Z" fill="#2E8B57" />
             <path d="M9.5 15.5H17.5V17.5H9.5V15.5Z" fill="#4169E1" />
@@ -45,7 +45,7 @@ const navItems = [
 const NavLink = ({ href, children, isActive }: { href: string; children: React.ReactNode; isActive?: boolean }) => (
     <Link
         href={href}
-        className={cn("transition-colors hover:text-white", isActive ? "text-white" : "text-white/80")}
+        className={cn("transition-colors hover:text-white text-sm", isActive ? "text-white" : "text-white/60")}
     >
         {children}
     </Link>
@@ -60,28 +60,36 @@ const getInitials = (name: string | null | undefined) => {
     return name[0];
 };
 
-
 export function LandingHeader() {
   const { user, isUserLoading } = useUser();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const pathname = usePathname();
 
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 10);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
   return (
-    <header className="sticky top-0 z-50 w-full bg-transparent py-3">
-      <div className="container flex h-16 items-center justify-between rounded-full px-4 sm:px-6">
-        <div className="flex items-center justify-start md:w-1/3">
+    <header className={cn("sticky top-0 z-50 w-full transition-all duration-300", isScrolled ? "bg-background/80 backdrop-blur-lg border-b border-white/10" : "bg-transparent")}>
+      <div className="container flex h-20 items-center justify-between px-4 sm:px-6">
+        <div className="flex items-center justify-start">
           <Logo />
         </div>
-        <nav className="hidden items-center justify-center space-x-8 rounded-full px-8 py-3 text-xs font-semibold uppercase tracking-wider text-white/80 md:flex">
+        <nav className="hidden items-center justify-center gap-8 md:flex">
           {navItems.map((item) => (
               <NavLink key={item.href} href={item.href} isActive={pathname.startsWith(item.href)}>
                 {item.label}
               </NavLink>
           ))}
         </nav>
-        <div className="flex w-1/3 items-center justify-end gap-2 md:gap-4">
+        <div className="flex items-center justify-end gap-2 md:gap-4">
           {isUserLoading ? (
-             <Skeleton className="h-9 w-9 rounded-full" />
+             <Skeleton className="h-9 w-24 rounded-full" />
           ) : user ? (
             <Link href="/profile">
               <Avatar className="h-9 w-9 border-2 border-transparent transition-colors hover:border-white">
@@ -90,8 +98,10 @@ export function LandingHeader() {
               </Avatar>
             </Link>
           ) : (
-            <Link href="/login" className="button hidden sm:flex uppercase tracking-widest">
-              <span className="button-content">Join Movement</span>
+            <Link href="/login" className="hidden sm:flex">
+                <Button>
+                    Join Movement <ArrowRight className="ml-2" />
+                </Button>
             </Link>
           )}
            <div className="md:hidden">
@@ -135,8 +145,10 @@ export function LandingHeader() {
                             </SheetClose>
                         ) : (
                             <SheetClose asChild>
-                                <Link href="/login" className="button flex w-full justify-center uppercase tracking-widest">
-                                    <span className="button-content">Join Movement</span>
+                                <Link href="/login" className="w-full">
+                                    <Button className="w-full">
+                                        Join Movement <ArrowRight className="ml-2" />
+                                    </Button>
                                 </Link>
                             </SheetClose>
                         )}

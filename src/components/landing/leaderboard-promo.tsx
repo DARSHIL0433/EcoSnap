@@ -1,9 +1,9 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Trophy, Zap } from 'lucide-react';
+import { Trophy, Zap, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
@@ -27,7 +27,7 @@ const leaderboardData = [
 
 export function LeaderboardPromo() {
   return (
-    <section className="py-24 bg-secondary">
+    <section className="py-24 bg-secondary/30">
       <div className="container text-center">
         <div className="max-w-2xl mx-auto opacity-0 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
             <h2 className="font-headline text-4xl font-bold">Compete. Improve. Make an impact.</h2>
@@ -37,7 +37,7 @@ export function LeaderboardPromo() {
         </div>
         <div className="mt-12 max-w-lg mx-auto space-y-4 opacity-0 animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
             {leaderboardData.map((item, index) => (
-                <Card key={item.username} className="glass-card p-4">
+                <Card key={item.username} className="p-4 bg-background/50 border-white/10">
                     <div className="flex items-center gap-4">
                         <div className="flex items-center justify-center w-8 h-8 rounded-full font-bold text-lg bg-card text-card-foreground">
                             {index + 1}
@@ -56,8 +56,8 @@ export function LeaderboardPromo() {
             ))}
         </div>
         <div className="mt-12 opacity-0 animate-fade-in-up" style={{ animationDelay: '0.6s' }}>
-            <Button asChild size="lg">
-                <Link href="/leaderboard">Join the Leaderboard</Link>
+            <Button asChild size="lg" className="button-glow">
+                <Link href="/leaderboard">Join the Leaderboard <ArrowRight className="ml-2" /></Link>
             </Button>
         </div>
       </div>

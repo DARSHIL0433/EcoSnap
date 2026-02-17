@@ -1,0 +1,50 @@
+<svg width="600" height="300" viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <style>
+    .land {
+      fill: hsl(215, 28%, 17%);
+    }
+    .sphere {
+      fill: none;
+      stroke: hsl(215, 28%, 25%);
+      stroke-width: 1px;
+    }
+    .point {
+      fill: hsl(142, 76%, 36%);
+      stroke: hsl(142, 76%, 56%);
+    }
+    .point-pulse {
+      animation: pulse 2s infinite ease-out;
+      transform-origin: center;
+    }
+    @keyframes pulse {
+      0% {
+        r: 3;
+        opacity: 1;
+      }
+      100% {
+        r: 15;
+        opacity: 0;
+      }
+    }
+  </style>
+  <path class="sphere" d="M499.5,0.5 C775.462199,0.5 999.5,223.869092 999.5,499.5 M0.5,499.5 C0.5,223.869092 224.537801,0.5 499.5,0.5 "></path>
+  <path class="land" d="M499.5,0.5 C224.537801,0.5 0.5,223.869092 0.5,499.5 M999.5,499.5 C999.5,223.869092 775.462199,0.5 499.5,0.5 M 161,250 L 163,252 L 165,252 L 166,250 L 161,250 M 224,228 L 225,230 L 226,230 L 227,228 L 224,228 M 250,172 L 253,174 L 255,174 L 256,172 L 250,172 M 283,184 L 285,186 L 287,186 L 288,184 L 283,184 M 313,205 L 315,207 L 317,207 L 318,205 L 313,205 M 346,220 L 348,222 L 350,222 L 351,220 L 346,220 M 377,225 L 379,227 L 381,227 L 382,225 L 377,225 M 372,243 L 374,245 L 376,245 L 377,243 L 372,243 M 369,262 L 371,264 L 373,264 L 374,262 L 369,262 M 382,283 L 384,285 L 386,285 L 387,283 L 382,283 M 403,293 L 405,295 L 407,295 L 408,293 L 403,293 M 428,299 L 430,301 L 432,301 L 433,299 L 428,299 M 453,296 L 455,298 L 457,298 L 458,296 L 453,296 M 471,288 L 473,290 L 475,290 L 476,288 L 471,288 M 486,275 L 488,277 L 490,277 L 491,275 L 486,275 M 500,260 L 502,262 L 504,262 L 505,260 L 500,260 M 520,248 L 522,250 L 524,250 L 525,248 L 520,248 M 543,238 L 545,240 L 547,240 L 548,238 L 543,238 M 567,233 L 569,235 L 571,235 L 572,233 L 567,233 M 590,230 L 592,232 L 594,232 L 595,230 L 590,230 M 612,228 L 614,230 L 616,230 L 617,228 L 612,228 M 633,228 L 635,230 L 637,230 L 638,228 L 633,228 M 654,230 L 656,232 L 658,232 L 659,230 L 654,230 M 673,238 L 675,240 L 677,240 L 678,238 L 673,238 M 690,248 L 692,250 L 694,250 L 695,248 L 690,248 M 703,260 L 705,262 L 707,262 L 708,260 L 703,260 M 715,275 L 717,277 L 719,277 L 720,275 L 715,275 M 724,288 L 726,290 L 728,290 L 729,288 L 724,288 M 733,296 L 735,298 L 737,298 L 738,296 L 733,296 M 738,299 L 740,301 L 742,301 L 743,299 L 738,299 M 743,293 L 745,295 L 747,295 L 748,293 L 743,293 M 748,283 L 750,285 L 752,285 L 753,283 L 748,283 M 753,262 L 755,264 L 757,264 L 758,262 L 753,262 M 758,243 L 760,245 L 762,245 L 763,243 L 758,243 M 763,225 L 765,227 L 767,227 L 768,225 L 763,225 M 768,220 L 770,222 L 772,222 L 773,220 L 768,220 M 773,205 L 775,207 L 777,207 L 778,205 L 773,205 M 778,184 L 780,186 L 782,186 L 783,184 L 778,184 M 783,172 L 785,174 L 787,174 L 788,172 L 783,172 M 788,228 L 790,230 L 792,230 L 793,228 L 788,228 M 793,250 L 795,252 L 797,252 L 798,250 L 793,250"></path>
+  <g class="points">
+    <circle class="point" cx="253" cy="173" r="3" />
+    <circle class="point-pulse" cx="253" cy="173" r="3" />
+    <circle class="point" cx="675" cy="239" r="3" />
+    <circle class="point-pulse" style="animation-delay: 0.2s" cx="675" cy="239" r="3" />
+    <circle class="point" cx="502" cy="261" r="3" />
+    <circle class="point-pulse" style="animation-delay: 0.4s" cx="502" cy="261" r="3" />
+    <circle class="point" cx="378" cy="226" r="3" />
+    <circle class="point-pulse" style="animation-delay: 0.6s" cx="378" cy="226" r="3" />
+    <circle class="point" cx="725" cy="289" r="3" />
+    <circle class="point-pulse" style="animation-delay: 0.8s" cx="725" cy="289" r="3" />
+    <circle class="point" cx="190" cy="240" r="3" />
+    <circle class="point-pulse" style="animation-delay: 1s" cx="190" cy="240" r="3" />
+    <circle class="point" cx="785" cy="190" r="3" />
+    <circle class="point-pulse" style="animation-delay: 1.2s" cx="785" cy="190" r="3" />
+    <circle class="point" cx="430" cy="300" r="3" />
+    <circle class="point-pulse" style="animation-delay: 1.4s" cx="430" cy="300" r="3" />
+  </g>
+</svg>
