@@ -2,18 +2,10 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, CheckCircle } from 'lucide-react';
-import Image from 'next/image';
 
 export function HeroSection() {
     return (
-        <section className="relative w-full overflow-hidden bg-background">
-            <Image
-                src="/back.webp"
-                alt="Abstract green and black background"
-                fill
-                className="object-cover"
-                priority
-            />
+        <section className="relative w-full overflow-hidden hero-background">
             <div className="absolute inset-0 bg-black/50 z-0" />
             <div className="relative z-10 container text-center flex flex-col items-center min-h-[80vh] md:min-h-[calc(100vh-80px)] justify-center py-24">
                 <div className="opacity-0 animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
