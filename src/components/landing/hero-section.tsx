@@ -25,18 +25,18 @@ export function HeroSection() {
                     <h1 className="font-headline text-5xl font-black text-white md:text-7xl lg:text-8xl !leading-tight">
                         Small Snaps.
                         <br />
-                        <span className="text-gradient-green">Global Impact.</span>
+                        <span className="text-primary">Global Impact.</span>
                     </h1>
                     <p className="mx-auto mt-6 max-w-2xl text-lg text-neutral-200">
                         Empowering you to make sustainable choices, one scan at a time. Get instant eco-scores and discover greener alternatives with a single snap.
                     </p>
                     <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-                        <Button size="lg" asChild className="button-glow">
+                        <Button size="lg" asChild>
                             <Link href="/dashboard">
                                 Start Scanning <ArrowRight className="ml-2" />
                             </Link>
                         </Button>
-                        <Button variant="ghost" size="lg" asChild>
+                        <Button variant="ghost" size="lg" asChild className="text-white hover:text-white hover:bg-white/10">
                             <Link href="/search">
                                 Try Smart Search
                             </Link>

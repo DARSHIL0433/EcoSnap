@@ -39,19 +39,19 @@ function Logo() {
           xmlns="http://www.w3.org/2000/svg"
         >
           <defs>
-            <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <linearGradient id="leafGradHeader" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop
                 offset="0%"
-                style={{ stopColor: 'hsl(var(--primary))', stopOpacity: 1 }}
+                style={{ stopColor: 'white', stopOpacity: 1 }}
               />
               <stop
                 offset="100%"
-                style={{ stopColor: '#3A7D34', stopOpacity: 1 }}
+                style={{ stopColor: '#E0E0E0', stopOpacity: 1 }}
               />
             </linearGradient>
           </defs>
           <path
-            fill="hsl(var(--primary))"
+            fill="white"
             d="M1.5 7C1.5 5.067 3.067 3.5 5 3.5H7.5L9 2H15L16.5 3.5H19C20.933 3.5 22.5 5.067 22.5 7V17C22.5 18.933 20.933 20.5 19 20.5H5C3.067 20.5 1.5 18.933 1.5 17V7Z"
           />
           <circle
@@ -73,12 +73,12 @@ function Logo() {
           <circle cx="15" cy="10.5" r="0.8" fill="#FFD700" />
           <path
             d="M9 13C2 10 3 21 9 20C13 18 12 11 9 13Z"
-            fill="url(#leafGrad)"
+            fill="url(#leafGradHeader)"
             transform="translate(-2, -2) scale(1.1)"
           />
         </svg>
       </div>
-      <span className="font-headline text-2xl font-bold text-foreground">
+      <span className="font-headline text-2xl font-bold text-white">
         EcoSnap
       </span>
     </Link>
@@ -191,7 +191,7 @@ export function LandingHeader() {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="text-foreground hover:text-foreground hover:bg-white/10"
+                  className="text-white hover:text-white hover:bg-white/10"
                 >
                   <Menu />
                   <span className="sr-only">Toggle Menu</span>
