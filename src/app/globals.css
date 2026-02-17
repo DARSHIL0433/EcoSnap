@@ -114,6 +114,19 @@
       @apply backdrop-blur-lg;
   }
 
+  /* Animated Graph Styles */
+  .charts-lines path {
+    opacity: 0;
+  }
+  .graph-svg {
+    transition: transform 0.5s ease;
+  }
+  .charts-lines:hover .graph-svg {
+    transform: scale(1.2);
+  }
+  .icon-week path {
+    animation: draw 8s ease infinite;
+  }
 }
 
 @keyframes pulse {
@@ -169,4 +182,18 @@
     100% {
         transform: translate(0px, 0px) scale(1);
     }
+}
+
+@keyframes draw {
+  0% {
+    stroke-dashoffset: 1500;
+    opacity: 0.8;
+  }
+  50% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -1500;
+    opacity: 0.8;
+  }
 }
