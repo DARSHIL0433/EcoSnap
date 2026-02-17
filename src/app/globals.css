@@ -70,26 +70,51 @@
   }
 
   .feature-card {
-    @apply relative overflow-hidden rounded-2xl border border-white/10 p-8;
-    background: radial-gradient(
-      circle at 50% 50%,
-      hsl(var(--secondary) / 0.3),
-      hsl(var(--background))
-    );
+    @apply relative overflow-hidden rounded-tr-lg bg-card p-8 shadow-lg transition-all duration-300 ease-out;
   }
 
-  .feature-card::before, .feature-card::after {
-    @apply content-[''] absolute rounded-full;
+  .feature-card:hover {
+    transform: translateY(-5px) scale(1.005) translateZ(0);
+    box-shadow: 0 24px 36px rgba(0, 0, 0, 0.11), 0 24px 46px var(--box-shadow-color);
+  }
+
+  .feature-card .overlay {
+    @apply absolute w-[118px] h-[118px] rounded-full z-0 transition-transform duration-300 ease-out;
+    background: var(--bg-color);
+    top: 70px;
+    left: 50px;
+  }
+
+  .feature-card:hover .overlay {
+    transform: scale(4) translateZ(0);
+  }
+
+  .feature-card .circle {
+    @apply w-[136px] h-[136px] rounded-full bg-white border-2 flex justify-center items-center relative z-[1] transition-all duration-300 ease-out;
+    border-color: var(--bg-color);
+  }
+
+  .feature-card:hover .circle {
+    border-color: var(--bg-color-light);
+    background: var(--bg-color);
+  }
+
+  .feature-card .circle:after {
+    content: "";
+    @apply w-[118px] h-[118px] block absolute rounded-full top-[7px] left-[7px] transition-opacity duration-300 ease-out;
+    background: var(--bg-color);
   }
   
-  .feature-card::before {
-    @apply w-48 h-48 bg-gradient-to-r from-green-500 to-teal-500 blur-3xl -z-10;
-    animation: pulse 8s infinite;
+  .feature-card:hover .circle:after {
+    background: var(--bg-color-light);
+  }
+
+  .feature-card p {
+    @apply text-lg font-bold text-muted-foreground mt-[30px] z-10 transition-colors duration-300 ease-out;
   }
   
-  .feature-card::after {
-    @apply w-72 h-72 bg-gradient-to-r from-blue-500 to-purple-500 blur-3xl -z-10;
-    animation: pulse 12s infinite;
+  .feature-card:hover p {
+    color: var(--text-color-hover);
   }
 
   .aurora-background {
@@ -114,7 +139,6 @@
       @apply backdrop-blur-lg;
   }
 
-  /* Animated Graph Styles */
   .charts-lines path {
     opacity: 0;
   }
@@ -196,6 +220,104 @@
     font-family: sans-serif;
     @apply absolute top-1/2 right-5 -translate-y-1/2 text-2xl text-white;
   }
+
+  .btn-12,
+  .btn-12 *,
+  .btn-12 :after,
+  .btn-12 :before,
+  .btn-12:after,
+  .btn-12:before {
+    border: 0 solid;
+    box-sizing: border-box;
+  }
+
+  .btn-12 {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-appearance: button;
+    background-color: #fff;
+    background-image: none;
+    color: #fff;
+    cursor: pointer;
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+      "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif,
+      "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
+      "Noto Color Emoji";
+    font-size: 100%;
+    font-weight: 900;
+    line-height: 1.5;
+    margin: 0;
+    -webkit-mask-image: -webkit-radial-gradient(#000, #fff);
+    padding: 0;
+    text-transform: uppercase;
+  }
+
+  .btn-12:disabled {
+    cursor: default;
+  }
+
+  .btn-12:-moz-focusring {
+    outline: auto;
+  }
+
+  .btn-12 svg {
+    display: block;
+    vertical-align: middle;
+  }
+
+  .btn-12 [hidden] {
+    display: none;
+  }
+
+  .btn-12 {
+    border-radius: 99rem;
+    border-width: 2px;
+    border-color: #fff;
+    overflow: hidden;
+    padding: 0.8rem 3rem;
+    position: relative;
+  }
+
+  .btn-12 span {
+    mix-blend-mode: difference;
+  }
+
+  .btn-12:after,
+  .btn-12:before {
+    background: linear-gradient(
+      90deg,
+      #000 25%,
+      transparent 0,
+      transparent 50%,
+      #000 0,
+      #000 75%,
+      transparent 0
+    );
+    content: "";
+    inset: 0;
+    position: absolute;
+    transform: translateY(var(--progress, 100%));
+    transition: transform 0.2s ease;
+  }
+
+  .btn-12:after {
+    --progress: -100%;
+    background: linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 25%,
+      #000 0,
+      #000 50%,
+      transparent 0,
+      transparent 75%,
+      #000 0
+    );
+    z-index: -1;
+  }
+
+  .btn-12:hover:after,
+  .btn-12:hover:before {
+    --progress: 0;
+  }
 }
 
 @keyframes pulse {
@@ -265,4 +387,13 @@
     stroke-dashoffset: -1500;
     opacity: 0.8;
   }
+}
+
+@keyframes shoes-float {
+  from { transform: translateY(0px) }
+  to { transform: translateY(-8px) }
+}
+@keyframes float-up-down {
+  0%, 100% { transform: translateY(0) }
+  50% { transform: translateY(-8px) }
 }

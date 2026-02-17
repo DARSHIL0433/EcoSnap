@@ -11,8 +11,8 @@ export function HeroSection() {
     const router = useRouter();
 
     return (
-        <section className="relative w-full overflow-hidden hero-bg">
-            {heroBg && (
+        <section className="relative w-full overflow-hidden">
+             {heroBg && (
                 <Image
                     src={heroBg.imageUrl}
                     alt={heroBg.description}
@@ -34,12 +34,11 @@ export function HeroSection() {
                         Empowering you to make sustainable choices, one scan at a time. Get instant eco-scores and discover greener alternatives with a single snap.
                     </p>
                     <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-                        <Link href="/dashboard" className="button-glow">
-                            <span className="button-glow-text">Start Scanning</span>
-                            <span className="button-glow-hover-content" />
+                        <Link href="/dashboard" className="btn-12">
+                            <span>Start Scanning</span>
                         </Link>
                         <AnimatedButton
-                            className="bg-transparent border border-white text-white hover:bg-white/10 text-base h-12 px-8"
+                            className="bg-transparent border border-white text-white hover:bg-white/10 text-base h-auto px-8"
                             onClick={() => router.push('/search')}
                         >
                             Try Smart Search
