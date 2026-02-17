@@ -12,7 +12,7 @@ export function HeroSection() {
 
     return (
         <section className="relative w-full overflow-hidden">
-            <div className="absolute inset-0 z-[-1]">
+            <div className="absolute inset-0">
               {heroBg && (
                   <Image
                       src={heroBg.imageUrl}
@@ -24,7 +24,7 @@ export function HeroSection() {
                   />
               )}
             </div>
-            <div className="absolute inset-0 bg-black/50 z-0" />
+            <div className="absolute inset-0 bg-black/50" />
             <div className="relative z-10 container text-center flex flex-col items-center min-h-[80vh] md:min-h-[calc(100vh-80px)] justify-center py-24">
                 <div className="opacity-0 animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
                     <h1 className="font-headline text-5xl font-black text-white md:text-7xl lg:text-8xl !leading-tight">
