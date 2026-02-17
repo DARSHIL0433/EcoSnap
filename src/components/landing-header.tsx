@@ -127,6 +127,7 @@ export function LandingHeader() {
             items={navItems}
             defaultActiveIndex={activeIndex === -1 ? undefined : activeIndex}
             onItemClick={(item) => router.push(item.href)}
+            transparent
           />
         </div>
 
@@ -178,7 +179,7 @@ export function LandingHeader() {
             </DropdownMenu>
           ) : (
             <Link href="/login" className="hidden sm:flex">
-              <Button>
+              <Button variant="outline" className="border-white/50 text-white hover:bg-white/10 hover:border-white">
                 Join Movement <ArrowRight className="ml-2" />
               </Button>
             </Link>

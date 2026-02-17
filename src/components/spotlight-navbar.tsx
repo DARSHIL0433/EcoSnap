@@ -15,6 +15,7 @@ export interface SpotlightNavbarProps {
   className?: string;
   onItemClick?: (item: NavItem, index: number) => void;
   defaultActiveIndex?: number;
+  transparent?: boolean;
 }
 
 export function SpotlightNavbar({
@@ -22,6 +23,7 @@ export function SpotlightNavbar({
   className,
   onItemClick,
   defaultActiveIndex,
+  transparent = false,
 }: SpotlightNavbarProps) {
   const navRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(defaultActiveIndex ?? -1);
@@ -124,7 +126,8 @@ export function SpotlightNavbar({
       <nav
         ref={navRef}
         className={cn(
-          "spotlight-nav spotlight-nav-bg glass-border spotlight-nav-shadow",
+          "spotlight-nav spotlight-nav-shadow",
+          !transparent && "spotlight-nav-bg glass-border",
           "relative h-11 rounded-full transition-all duration-300 overflow-hidden"
         )}
       >
@@ -146,7 +149,7 @@ export function SpotlightNavbar({
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 dark:focus-visible:ring-white/30",
                   activeIndex === idx
                     ? "text-foreground"
-                    : "text-muted-foreground hover:text-foreground"
+                    : transparent ? "text-neutral-300 hover:text-white" : "text-muted-foreground hover:text-foreground"
                 )}
               >
                 {item.label}
