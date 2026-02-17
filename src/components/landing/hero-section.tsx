@@ -12,16 +12,18 @@ export function HeroSection() {
 
     return (
         <section className="relative w-full overflow-hidden">
-             {heroBg && (
-                <Image
-                    src={heroBg.imageUrl}
-                    alt={heroBg.description}
-                    fill
-                    className="object-cover z-[-1]"
-                    data-ai-hint={heroBg.imageHint}
-                    priority
-                />
-            )}
+            <div className="absolute inset-0 z-[-1]">
+              {heroBg && (
+                  <Image
+                      src={heroBg.imageUrl}
+                      alt={heroBg.description}
+                      fill
+                      className="object-cover"
+                      data-ai-hint={heroBg.imageHint}
+                      priority
+                  />
+              )}
+            </div>
             <div className="absolute inset-0 bg-black/50 z-0" />
             <div className="relative z-10 container text-center flex flex-col items-center min-h-[80vh] md:min-h-[calc(100vh-80px)] justify-center py-24">
                 <div className="opacity-0 animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
