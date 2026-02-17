@@ -37,6 +37,13 @@ function QuickSearchCard() {
 }
 
 function ScanProductCard() {
+    const [gridPattern, setGridPattern] = useState<boolean[] | null>(null);
+
+    useEffect(() => {
+        // This code runs only on the client, after the initial render.
+        setGridPattern(Array.from({ length: 49 }, () => Math.random() > 0.4));
+    }, []); // Empty dependency array ensures this runs only once on mount.
+
     return (
         <Card className="bg-secondary/50">
             <CardContent className="p-6">
@@ -46,8 +53,9 @@ function ScanProductCard() {
                         <p className="text-sm text-muted-foreground max-w-[180px] mt-1">Point your camera at a barcode to see its eco-score instantly.</p>
                     </div>
                     <div className="grid grid-cols-7 gap-px w-14 h-14 p-1 bg-foreground rounded-md">
-                        {[...Array(49)].map((_, i) => (
-                            <div key={i} className={cn('w-full h-full rounded-[1px]', Math.random() > 0.4 ? 'bg-background' : 'opacity-10')} />
+                        {/* Only render the grid on the client after mount to avoid hydration mismatch */}
+                        {gridPattern && gridPattern.map((isActive, i) => (
+                            <div key={i} className={cn('w-full h-full rounded-[1px]', isActive ? 'bg-background' : 'opacity-10')} />
                         ))}
                     </div>
                 </div>
