@@ -114,11 +114,6 @@
       @apply backdrop-blur-lg;
   }
 
-  .hero-background {
-    background-image: url('/back.webp');
-    background-size: cover;
-    background-position: center;
-  }
 }
 
 @keyframes pulse {
