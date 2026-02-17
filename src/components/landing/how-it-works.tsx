@@ -34,7 +34,10 @@ export function HowItWorks() {
           {steps.map((step, index) => (
             <div key={index} className="text-center opacity-0 animate-fade-in-up" style={{ animationDelay: `${0.2 * (index + 1)}s` }}>
               <div className="flex justify-center mb-6">
-                <div className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-primary/20 bg-primary/10">
+                <div 
+                  className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-primary/20 bg-primary/10 animate-float-up-down"
+                  style={{ animationDelay: `${index * 0.4}s` }}
+                >
                   {step.icon}
                 </div>
               </div>
