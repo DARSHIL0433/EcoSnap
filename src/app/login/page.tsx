@@ -27,13 +27,13 @@ import {
   FirestorePermissionError,
 } from '@/firebase';
 import { useRouter } from 'next/navigation';
-import { Loader2, ArrowRight, Globe, Menu } from 'lucide-react';
+import { Loader2, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { FirebaseError } from 'firebase/app';
 import { doc, setDoc } from 'firebase/firestore';
-import { Sheet, SheetContent, SheetTrigger, SheetClose, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 import { Footer } from '@/components/footer';
+import { MainSidebar } from '@/components/main-sidebar';
 
 const signUpSchema = z.object({
   firstName: z.string().min(1, { message: 'First name is required.' }),
@@ -48,87 +48,6 @@ const signInSchema = z.object({
   email: z.string().email({ message: 'Invalid email address.' }),
   password: z.string().min(1, { message: 'Password is required.' }),
 });
-
-const navLinks = [
-    { href: "/dashboard", label: "Scan" },
-    { href: "/search", label: "Search" },
-    { href: "/assistant", label: "Assistant" },
-    { href: "/leaderboard", label: "Leaderboard" },
-    { href: "/profile", label: "Profile" },
-]
-
-const LoginHeader = () => {
-    const [isSheetOpen, setIsSheetOpen] = useState(false);
-    return (
-        <header className="container py-6">
-            <div className="flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-1">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-transparent">
-                  <svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                      <defs>
-                          <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                              <stop offset="0%" style={{stopColor:'#6B8E23',stopOpacity:1}} />
-                              <stop offset="100%" style={{stopColor:'#3A7D34',stopOpacity:1}} />
-                          </linearGradient>
-                      </defs>
-                      <path fill="#345B32" d="M1.5 7C1.5 5.067 3.067 3.5 5 3.5H7.5L9 2H15L16.5 3.5H19C20.933 3.5 22.5 5.067 22.5 7V17C22.5 18.933 20.933 20.5 19 20.5H5C3.067 20.5 1.5 18.933 1.5 17V7Z"/>
-                      <circle cx="12.5" cy="12.5" r="5" fill="#87CEEB" stroke="white" strokeWidth="0.5"/>
-                      <path d="M9.5 14L11.5 12L13.5 13.5L15.5 11.5L17.5 14V15.5H9.5V14Z" fill="#2E8B57" />
-                      <path d="M9.5 15.5H17.5V17.5H9.5V15.5Z" fill="#4169E1" />
-                      <circle cx="15" cy="10.5" r="0.8" fill="#FFD700"/>
-                      <path d="M9 13C2 10 3 21 9 20C13 18 12 11 9 13Z" fill="url(#leafGrad)" transform="translate(-2, -2) scale(1.1)"/>
-                  </svg>
-                </div>
-                <span className="font-headline text-2xl font-bold">EcoSnap</span>
-            </Link>
-            <nav className="hidden items-center space-x-6 rounded-full bg-card px-6 py-2 text-sm font-medium text-muted-foreground shadow-inner md:flex">
-                {navLinks.map(link => (
-                     <Link key={link.href} href={link.href} className="hover:text-foreground">{link.label}</Link>
-                ))}
-            </nav>
-            <div className="flex items-center gap-2">
-                <Link href="/login" className="button hidden sm:flex">
-                    <span className="button-content">Join Movement</span>
-                </Link>
-                <div className="md:hidden">
-                    <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
-                    <SheetTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                        <Menu />
-                        <span className="sr-only">Toggle Menu</span>
-                        </Button>
-                    </SheetTrigger>
-                    <SheetContent side="left">
-                        <SheetHeader>
-                            <SheetTitle className="sr-only">Menu</SheetTitle>
-                            <SheetDescription className="sr-only">Mobile navigation menu</SheetDescription>
-                        </SheetHeader>
-                        <div className="flex h-full flex-col">
-                            <div className="flex flex-1 flex-col gap-4 py-8">
-                            {navLinks.map(link => (
-                                <SheetClose asChild key={link.href}>
-                                    <Link href={link.href} className="text-lg font-medium hover:text-primary">
-                                        {link.label}
-                                    </Link>
-                                </SheetClose>
-                            ))}
-                            </div>
-                            <div className="py-6">
-                                <SheetClose asChild>
-                                    <Link href="/login" className="button flex w-full justify-center">
-                                        <span className="button-content">Join Movement</span>
-                                    </Link>
-                                </SheetClose>
-                            </div>
-                        </div>
-                    </SheetContent>
-                    </Sheet>
-                </div>
-            </div>
-            </div>
-        </header>
-    );
-};
 
 export default function LoginPage() {
   const [isPending, setIsPending] = useState(false);
@@ -283,8 +202,8 @@ export default function LoginPage() {
 
   return (
     <div className="flex flex-col min-h-screen">
-      <LoginHeader />
-      <main className="flex-1 flex items-center justify-center p-4">
+      <MainSidebar />
+      <main className="flex-1 flex items-center justify-center p-4 pt-20">
         <div className="grid grid-cols-1 md:grid-cols-2 w-full max-w-5xl bg-card rounded-2xl shadow-lg overflow-hidden">
           {/* Sign In Section */}
           <div className="p-10">

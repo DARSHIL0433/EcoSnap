@@ -97,6 +97,22 @@
       radial-gradient(ellipse 50% 50% at 20% 40%, hsl(var(--primary) / 0.1), transparent),
       radial-gradient(ellipse 50% 50% at 80% 60%, hsl(210 90% 60% / 0.1), transparent);
   }
+
+  .spotlight-nav-bg {
+    @apply bg-background/50;
+  }
+  .glass-border {
+      @apply border border-white/10;
+  }
+  .spotlight-nav-shadow {
+      @apply shadow-lg shadow-black/5;
+  }
+  .dark .spotlight-nav-shadow {
+      @apply shadow-2xl shadow-black/20;
+  }
+  .spotlight-nav {
+      @apply backdrop-blur-lg;
+  }
 }
 
 @keyframes pulse {
