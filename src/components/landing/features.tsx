@@ -2,34 +2,62 @@
 
 import { Scan, Search, Bot, Trophy } from 'lucide-react';
 import Link from 'next/link';
+import { cn } from '@/lib/utils';
 
 // Define the feature data here
 const features = [
   {
     icon: Scan,
     title: 'Scan Products',
-    description: 'Instantly analyze any item with your camera.',
     href: '/dashboard',
+    theme: 'green',
   },
   {
     icon: Search,
     title: 'Smart Search',
-    description: 'Find detailed sustainability insights on products.',
     href: '/search',
+    theme: 'blue',
   },
   {
     icon: Bot,
     title: 'AI Assistant',
-    description: 'Ask our AI anything about sustainable living.',
     href: '/assistant',
+    theme: 'purple',
   },
   {
     icon: Trophy,
     title: 'Leaderboard',
-    description: 'Earn eco-points and compete with others.',
     href: '/leaderboard',
+    theme: 'yellow',
   },
 ];
+
+const themes = {
+    green: {
+        '--bg-color': 'hsl(var(--primary))',
+        '--bg-color-light': 'hsl(var(--primary) / 0.2)',
+        '--text-color-hover': 'hsl(var(--primary-foreground))',
+        '--box-shadow-color': 'hsl(var(--primary) / 0.4)',
+    },
+    blue: {
+        '--bg-color': 'hsl(210, 90%, 60%)',
+        '--bg-color-light': 'hsl(210, 90%, 80%)',
+        '--text-color-hover': '#fff',
+        '--box-shadow-color': 'rgba(59, 130, 246, 0.4)',
+    },
+    purple: {
+        '--bg-color': 'hsl(262, 82%, 60%)',
+        '--bg-color-light': 'hsl(262, 82%, 80%)',
+        '--text-color-hover': '#fff',
+        '--box-shadow-color': 'rgba(139, 92, 246, 0.4)',
+    },
+    yellow: {
+        '--bg-color': 'hsl(48, 96%, 56%)',
+        '--bg-color-light': 'hsl(48, 96%, 76%)',
+        '--text-color-hover': '#4c5656',
+        '--box-shadow-color': 'rgba(250, 204, 21, 0.4)',
+    }
+}
 
 const FeatureCard = ({ feature }: { feature: (typeof features)[0] }) => {
   const Icon = feature.icon;
@@ -37,28 +65,22 @@ const FeatureCard = ({ feature }: { feature: (typeof features)[0] }) => {
   return (
     <Link
       href={feature.href}
-      className="group relative block h-[265px] w-[190px] cursor-pointer overflow-hidden rounded-lg bg-white shadow-md transition-all duration-100 active:scale-95"
+      className={cn(
+          "group w-[220px] h-[321px] bg-card rounded-tr-lg overflow-hidden flex flex-col justify-center items-center relative shadow-lg transition-all duration-300 ease-out no-underline",
+          "hover:-translate-y-1 hover:scale-105 active:scale-100",
+          "hover:shadow-[0_24px_36px_rgba(0,0,0,0.11),_0_24px_46px_var(--box-shadow-color)]",
+          "active:shadow-[0_15px_24px_rgba(0,0,0,0.11),_0_15px_24px_var(--box-shadow-color)]"
+      )}
+      style={themes[feature.theme as keyof typeof themes] as React.CSSProperties}
     >
-      {/* Inner shadow overlay */}
-      <div className="pointer-events-none absolute inset-0 z-10 h-full w-full shadow-[inset_0px_0px_25px_5px_rgba(255,255,255,0.5)]"></div>
-
-      {/* "Explore" banner */}
-      <div className="absolute -bottom-1/2 left-0 z-20 h-[60px] w-full bg-neutral-800 pl-4 uppercase leading-[50px] text-white transition-all duration-200 ease-in group-hover:bottom-0 group-active:h-[65px]">
-        Explore
-      </div>
-
-      {/* Icon container */}
-      <div className="absolute left-1/2 top-1/2 z-0 h-auto w-24 -translate-x-1/2 -translate-y-1/2 animate-shoes-float transition-all duration-500 ease-in group-hover:w-40 group-hover:-translate-x-1/4 group-hover:-translate-y-1/2 group-hover:rotate-15 group-hover:animate-none">
-        <Icon className="h-full w-full text-amber-700 drop-shadow-lg" />
-      </div>
-
-      {/* Text container */}
-      <div className="absolute top-[15%] -left-[80%] z-10 text-neutral-800 transition-all duration-300 ease-in group-hover:left-[5%]">
-        <span className="text-xl font-bold">{feature.title}</span>
-        <p className="max-w-[150px] text-sm text-neutral-600">
-          {feature.description}
+        <div className="absolute w-[118px] h-[118px] rounded-full bg-[var(--bg-color)] top-[70px] left-[50px] z-0 transition-transform duration-300 ease-out group-hover:scale-[4]" />
+        <div className="w-[136px] h-[136px] rounded-full bg-card border-2 border-[var(--bg-color)] flex justify-center items-center relative z-[1] transition-all duration-300 ease-out group-hover:border-[var(--bg-color-light)] group-hover:bg-[var(--bg-color)]">
+            <div className="content-[''] w-[118px] h-[118px] block absolute bg-[var(--bg-color)] rounded-full top-[7px] left-[7px] transition-opacity duration-300 ease-out group-hover:bg-[var(--bg-color-light)]" />
+            <Icon className="h-14 w-14 z-10 text-[var(--bg-color)] group-hover:text-[var(--text-color-hover)] transition-colors duration-300 ease-out" />
+        </div>
+        <p className="text-lg font-bold text-muted-foreground mt-[30px] z-10 transition-colors duration-300 ease-out group-hover:text-[var(--text-color-hover)]">
+            {feature.title}
         </p>
-      </div>
     </Link>
   );
 };
@@ -73,7 +95,7 @@ export function Features() {
             A suite of powerful tools to guide your eco-friendly journey.
           </p>
         </div>
-        <div className="mt-16 grid grid-cols-1 justify-items-center gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-16 flex flex-wrap justify-center gap-8">
           {features.map((feature, index) => (
             <div
               key={index}
