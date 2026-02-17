@@ -45,7 +45,7 @@ const navItems = [
 const NavLink = ({ href, children, isActive }: { href: string; children: React.ReactNode; isActive?: boolean }) => (
     <Link
         href={href}
-        className={cn("transition-colors hover:text-white text-sm", isActive ? "text-white" : "text-white/60")}
+        className={cn("transition-colors hover:text-white text-sm", isActive ? "text-white" : "text-white/80")}
     >
         {children}
     </Link>

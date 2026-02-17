@@ -2,17 +2,17 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { AppProviders } from '@/components/app-providers';
-import { Inter, Poppins } from 'next/font/google';
+import { Inter, Playfair_Display } from 'next/font/google';
 
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
 });
 
-const poppins = Poppins({
+const headlineFont = Playfair_Display({
   subsets: ['latin'],
-  weight: ['400', '600', '700', '900'],
-  variable: '--font-poppins',
+  weight: ['700', '900'],
+  variable: '--font-headline',
 });
 
 const siteUrl = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000';
@@ -54,7 +54,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${poppins.variable} dark`}>
+    <html lang="en" className={`${inter.variable} ${headlineFont.variable} dark`}>
       <body className="font-body antialiased" suppressHydrationWarning={true}>
         <AppProviders>{children}</AppProviders>
       </body>
