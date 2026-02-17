@@ -1,16 +1,18 @@
 'use client';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Button } from '@/components/ui/button';
-import { ArrowRight, CheckCircle } from 'lucide-react';
+import { CheckCircle } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { useRouter } from 'next/navigation';
+import AnimatedButton from '@/components/ui/animated-button';
 
 export function HeroSection() {
     const heroBg = PlaceHolderImages.find(p => p.id === 'hero-background');
+    const router = useRouter();
 
     return (
-        <section className="relative w-full overflow-hidden">
-             {heroBg && (
+        <section className="relative w-full overflow-hidden hero-bg">
+            {heroBg && (
                 <Image
                     src={heroBg.imageUrl}
                     alt={heroBg.description}
@@ -36,11 +38,12 @@ export function HeroSection() {
                             <span className="button-glow-text">Start Scanning</span>
                             <span className="button-glow-hover-content" />
                         </Link>
-                        <Button variant="ghost" size="lg" asChild className="text-white hover:text-white hover:bg-white/10">
-                            <Link href="/search">
-                                Try Smart Search
-                            </Link>
-                        </Button>
+                        <AnimatedButton
+                            className="bg-transparent border border-white text-white hover:bg-white/10 text-base h-12 px-8"
+                            onClick={() => router.push('/search')}
+                        >
+                            Try Smart Search
+                        </AnimatedButton>
                     </div>
                      <div className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-neutral-300">
                         <div className="flex items-center gap-2">
