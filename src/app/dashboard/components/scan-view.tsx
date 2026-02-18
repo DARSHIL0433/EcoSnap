@@ -17,7 +17,7 @@ import {
   Camera,
   ScanLine as ScanLineIcon,
   Zap,
-  CameraReverse,
+  RefreshCw,
   X,
 } from 'lucide-react';
 import Image from 'next/image';
@@ -462,7 +462,7 @@ export default function ScanView() {
               size="icon"
               onClick={toggleFacingMode}
             >
-              <CameraReverse />
+              <RefreshCw />
             </Button>
           </div>
         </div>
