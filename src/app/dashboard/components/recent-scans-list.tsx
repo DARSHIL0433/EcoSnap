@@ -21,7 +21,7 @@ interface ScanHistory {
   id: string;
   productName: string;
   ecoScore: number;
-  scannedAt: { toDate: () => Date };
+  scannedAt: { toDate: () => Date } | null;
   packagingType?: string;
 }
 
@@ -113,9 +113,11 @@ export function RecentScansList() {
                     <GradeBadge score={scan.ecoScore} />
                     <span>•</span>
                     <span>
-                      {formatDistanceToNow(scan.scannedAt.toDate(), {
-                        addSuffix: true,
-                      })}
+                      {scan.scannedAt
+                        ? formatDistanceToNow(scan.scannedAt.toDate(), {
+                            addSuffix: true,
+                          })
+                        : 'just now'}
                     </span>
                   </div>
                 </div>
