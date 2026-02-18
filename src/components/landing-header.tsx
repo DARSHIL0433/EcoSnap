@@ -42,16 +42,16 @@ function Logo() {
             <linearGradient id="leafGradHeader" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop
                 offset="0%"
-                style={{ stopColor: 'white', stopOpacity: 1 }}
+                style={{ stopColor: 'hsl(var(--primary))', stopOpacity: 1 }}
               />
               <stop
                 offset="100%"
-                style={{ stopColor: '#E0E0E0', stopOpacity: 1 }}
+                style={{ stopColor: '#3A7D34', stopOpacity: 1 }}
               />
             </linearGradient>
           </defs>
           <path
-            fill="white"
+            fill="hsl(var(--primary))"
             d="M1.5 7C1.5 5.067 3.067 3.5 5 3.5H7.5L9 2H15L16.5 3.5H19C20.933 3.5 22.5 5.067 22.5 7V17C22.5 18.933 20.933 20.5 19 20.5H5C3.067 20.5 1.5 18.933 1.5 17V7Z"
           />
           <circle
