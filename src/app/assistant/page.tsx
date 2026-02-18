@@ -7,11 +7,13 @@ import { ecoAssistant, EcoAssistantOutput } from '@/ai/flows/eco-assistant-flow'
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { useUser } from '@/firebase';
+import { useUser, useFirestore, useMemoFirebase, useCollection } from '@/firebase';
+import { collection, query, orderBy, limit } from 'firebase/firestore';
 import { Loader2, Sparkles, Home, MoreHorizontal, Paperclip, Mic, Send, Search, ArrowRight, Camera, Star, GitCompareArrows, Leaf } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 
 // --- Reusable Sidebar Components ---
 
@@ -67,12 +69,24 @@ function ScanProductCard() {
     )
 }
 
-const leaderboardData = [
-    { name: 'Sarah Jenkins', points: '2,450 pts' },
-    { name: 'Mike Ross', points: '1,980 pts' }
-];
+interface LeaderboardEntry {
+    userId: string;
+    username: string;
+    points: number;
+    totalScans: number;
+    avatar: string;
+}
 
 function LeaderboardPreviewCard() {
+    const firestore = useFirestore();
+
+    const leaderboardQuery = useMemoFirebase(() => {
+        if (!firestore) return null;
+        return query(collection(firestore, 'leaderboard'), orderBy('points', 'desc'), limit(2));
+    }, [firestore]);
+
+    const { data: leaderboardData, isLoading } = useCollection<LeaderboardEntry>(leaderboardQuery);
+
     return (
         <Card className="bg-secondary/50">
             <CardHeader className="flex flex-row items-center justify-between pb-4">
@@ -81,17 +95,34 @@ function LeaderboardPreviewCard() {
             </CardHeader>
             <CardContent>
                 <ul className="space-y-4">
-                    {leaderboardData.map((user, index) => (
-                        <li key={index} className="flex items-center gap-4">
+                     {isLoading && (
+                        <>
+                            <li className="flex items-center gap-4">
+                                <Skeleton className="h-8 w-8 rounded-full" />
+                                <Skeleton className="h-4 flex-1" />
+                                <Skeleton className="h-4 w-16" />
+                            </li>
+                            <li className="flex items-center gap-4">
+                                <Skeleton className="h-8 w-8 rounded-full" />
+                                <Skeleton className="h-4 flex-1" />
+                                <Skeleton className="h-4 w-16" />
+                            </li>
+                        </>
+                    )}
+                    {leaderboardData && leaderboardData.map((user, index) => (
+                        <li key={user.userId} className="flex items-center gap-4">
                             <div className="flex items-center justify-center font-bold text-base h-8 w-8 rounded-full bg-background">{index + 1}</div>
-                            <span className="font-semibold flex-1">{user.name}</span>
-                            <span className="font-bold text-primary">{user.points}</span>
+                            <span className="font-semibold flex-1 truncate" title={user.username}>{user.username}</span>
+                            <span className="font-bold text-primary whitespace-nowrap">{user.points.toLocaleString()} pts</span>
                         </li>
                     ))}
+                    {!isLoading && leaderboardData?.length === 0 && (
+                        <p className="text-sm text-center text-muted-foreground">No warriors yet.</p>
+                    )}
                 </ul>
             </CardContent>
         </Card>
-    )
+    );
 }
 
 // --- Chat-specific Components ---
