@@ -7,188 +7,79 @@ import { ecoAssistant, EcoAssistantOutput } from '@/ai/flows/eco-assistant-flow'
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { useUser, useFirestore, useMemoFirebase, useCollection } from '@/firebase';
-import { collection, query, orderBy, limit } from 'firebase/firestore';
-import { Loader2, Sparkles, Home, MoreHorizontal, Paperclip, Mic, Send, Search, ArrowRight, Camera, Star, GitCompareArrows, Leaf } from 'lucide-react';
+import { useUser } from '@/firebase';
+import { 
+  Loader2, 
+  Sparkles, 
+  Settings, 
+  History, 
+  Leaf, 
+  Recycle, 
+  Lightbulb, 
+  Share, 
+  MoreHorizontal, 
+  Camera, 
+  Mic, 
+  Send,
+  Droplet,
+  Cloud
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
 
-// --- Reusable Sidebar Components ---
-
-function QuickSearchCard() {
-    return (
-        <Card className="bg-secondary/50">
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-lg">
-                    <Search className="h-5 w-5 text-muted-foreground" />
-                    Quick Search
-                </CardTitle>
-            </CardHeader>
-            <CardContent>
-                <form action="/search" className="relative">
-                    <Input name="q" placeholder="Search eco-brands..." className="pr-12 h-11 rounded-full bg-background border-border" />
-                    <Button type="submit" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-primary">
-                        <ArrowRight className="h-5 w-5" />
-                    </Button>
-                </form>
-            </CardContent>
-        </Card>
-    )
-}
-
-function ScanProductCard() {
-    const [gridPattern, setGridPattern] = useState<boolean[] | null>(null);
-
-    useEffect(() => {
-        // This code runs only on the client, after the initial render.
-        setGridPattern(Array.from({ length: 49 }, () => Math.random() > 0.4));
-    }, []); // Empty dependency array ensures this runs only once on mount.
-
-    return (
-        <Card className="bg-secondary/50">
-            <CardContent className="p-6">
-                <div className="flex justify-between items-start">
-                    <div>
-                        <h3 className="text-lg font-bold">Scan Product</h3>
-                        <p className="text-sm text-muted-foreground max-w-[180px] mt-1">Point your camera at a barcode to see its eco-score instantly.</p>
-                    </div>
-                    <div className="grid grid-cols-7 gap-px w-14 h-14 p-1 bg-foreground rounded-md">
-                        {/* Only render the grid on the client after mount to avoid hydration mismatch */}
-                        {gridPattern && gridPattern.map((isActive, i) => (
-                            <div key={i} className={cn('w-full h-full rounded-[1px]', isActive ? 'bg-background' : 'opacity-10')} />
-                        ))}
-                    </div>
-                </div>
-                <Button className="w-full mt-4 h-12" asChild>
-                    <Link href="/dashboard"><Camera className="mr-2" /> Open Scanner</Link>
-                </Button>
-            </CardContent>
-        </Card>
-    )
-}
-
-interface LeaderboardEntry {
-    userId: string;
-    username: string;
-    points: number;
-    totalScans: number;
-    avatar: string;
-}
-
-function LeaderboardPreviewCard() {
-    const firestore = useFirestore();
-
-    const leaderboardQuery = useMemoFirebase(() => {
-        if (!firestore) return null;
-        return query(collection(firestore, 'leaderboard'), orderBy('points', 'desc'), limit(2));
-    }, [firestore]);
-
-    const { data: leaderboardData, isLoading } = useCollection<LeaderboardEntry>(leaderboardQuery);
-
-    return (
-        <Card className="bg-secondary/50">
-            <CardHeader className="flex flex-row items-center justify-between pb-4">
-                <CardTitle className="text-lg">Leaderboard</CardTitle>
-                <Link href="/leaderboard" className="text-sm text-primary font-semibold hover:underline">View All</Link>
-            </CardHeader>
-            <CardContent>
-                <ul className="space-y-4">
-                     {isLoading && (
-                        <>
-                            <li className="flex items-center gap-4">
-                                <Skeleton className="h-8 w-8 rounded-full" />
-                                <Skeleton className="h-4 flex-1" />
-                                <Skeleton className="h-4 w-16" />
-                            </li>
-                            <li className="flex items-center gap-4">
-                                <Skeleton className="h-8 w-8 rounded-full" />
-                                <Skeleton className="h-4 flex-1" />
-                                <Skeleton className="h-4 w-16" />
-                            </li>
-                        </>
-                    )}
-                    {leaderboardData && leaderboardData.map((user, index) => (
-                        <li key={user.userId} className="flex items-center gap-4">
-                            <div className="flex items-center justify-center font-bold text-base h-8 w-8 rounded-full bg-background">{index + 1}</div>
-                            <span className="font-semibold flex-1 truncate" title={user.username}>{user.username}</span>
-                            <span className="font-bold text-primary whitespace-nowrap">{user.points.toLocaleString()} pts</span>
-                        </li>
-                    ))}
-                    {!isLoading && leaderboardData?.length === 0 && (
-                        <p className="text-sm text-center text-muted-foreground">No warriors yet.</p>
-                    )}
-                </ul>
-            </CardContent>
-        </Card>
-    );
-}
-
-// --- Chat-specific Components ---
-
-const ProductRecommendation = ({ product }: { product: any }) => (
-    <div className="mt-2 bg-secondary/50 rounded-lg p-3 flex items-center gap-4 border border-border">
-        <Image src={product.image} alt={product.name} width={60} height={60} className="rounded-md bg-background" data-ai-hint="laundry sheets" />
-        <div>
-            <h4 className="font-bold">{product.name}</h4>
-            <p className="text-sm text-primary flex items-center gap-1"><Star className="h-4 w-4 fill-primary" /> {product.score} Eco-Score</p>
-            <p className="text-xs text-muted-foreground">{product.description}</p>
-        </div>
-    </div>
-);
-
-const SuggestedActions = ({ actions, onActionClick }: { actions: string[], onActionClick: (action: string) => void }) => (
-    <div className="flex flex-wrap gap-2 mt-4">
-        <Button onClick={() => onActionClick('Compare brands')} variant="outline" size="sm" className="rounded-full border-border bg-secondary/50 hover:bg-secondary"><GitCompareArrows className="mr-2 h-4 w-4" /> Compare brands</Button>
-        <Button onClick={() => onActionClick('Find alternatives')} variant="outline" size="sm" className="rounded-full border-border bg-secondary/50 hover:bg-secondary"><Search className="mr-2 h-4 w-4" /> Find alternatives</Button>
-        <Button onClick={() => onActionClick('Eco-shipping info')} variant="outline" size="sm" className="rounded-full border-border bg-secondary/50 hover:bg-secondary"><Leaf className="mr-2 h-4 w-4" /> Eco-shipping info</Button>
-    </div>
-);
-
-
-// --- Main Page Component ---
+// --- Types ---
 
 interface Message {
   role: 'user' | 'assistant';
   content: string;
-  timestamp?: string;
   isRich?: boolean;
-  product?: {
-      name: string;
-      score: string;
-      description: string;
-      image: string;
+  richData?: {
+    type: 'comparison';
+    items: Array<{
+      label: string;
+      value: string;
+      sub: string;
+      icon: any;
+      color: string;
+    }>;
   };
-  actions?: string[];
 }
+
+// --- Initial Data ---
 
 const initialMessages: Message[] = [
   {
     role: 'assistant',
-    content: "Hi there! I'm your Eco-Assistant. How can I help you make more sustainable choices today?",
-    timestamp: '10:30 AM',
+    content: "Hello! I'm your Ecosnap guide. I can help you understand the environmental footprint of your purchases or find more sustainable alternatives. \n\nWhat's on your mind today? You can try asking about a specific material or scan a product barcode to get started.",
   },
   {
     role: 'user',
-    content: "Can you find me some eco-friendly laundry detergents? I want something plastic-free.",
-    timestamp: '10:31 AM',
+    content: "Is this oat milk brand better for the planet than almond milk? I just scanned it in the app.",
   },
   {
     role: 'assistant',
-    content: "Absolutely! Plastic-free laundry detergents are a great swap. Here are my top recommendations based on their environmental impact score:",
+    content: "Great question! Based on my analysis, oat milk generally has a lower environmental impact compared to almond milk. Here's why:",
     isRich: true,
-    timestamp: '10:31 AM',
-    product: {
-      name: 'Earth Breeze Laundry Sheets',
-      score: '9.8',
-      description: 'Completely plastic-free & carbon neutral shipping.',
-      image: 'https://picsum.photos/seed/laundry/100/100',
-    },
-    actions: ['Compare brands', 'Find alternatives', 'Eco-shipping info'],
+    richData: {
+      type: 'comparison',
+      items: [
+        { label: 'Water Usage', value: '80% Less', sub: 'Compared to almonds', icon: Droplet, color: 'text-ecosnap-green' },
+        { label: 'Carbon footprint', value: 'Minimal', sub: 'Low production emissions', icon: Cloud, color: 'text-ecosnap-purple' }
+      ]
+    }
   }
 ];
 
+// --- Sub-components ---
+
+function SidebarButton({ icon: Icon, label, colorClass }: { icon: any, label: string, colorClass: string }) {
+    return (
+        <button className="w-full text-left p-3 rounded-2xl bg-white/5 hover:bg-white/10 transition-all border border-white/5 flex items-center gap-3 group">
+            <Icon className={cn("h-5 w-5 transition-transform group-hover:scale-110", colorClass)} />
+            <span className="text-sm text-ecosnap-off-white font-medium">{label}</span>
+        </button>
+    );
+}
 
 const getInitials = (name: string | null | undefined) => {
   if (!name) return 'U';
@@ -208,20 +99,18 @@ export default function AssistantPage() {
 
   useEffect(() => {
     if (scrollAreaRef.current) {
-        setTimeout(() => {
-             const viewport = scrollAreaRef.current?.querySelector('div');
-             if (viewport) {
-                viewport.scrollTo({ top: viewport.scrollHeight, behavior: 'smooth' });
-             }
-        }, 100);
+        const viewport = scrollAreaRef.current.querySelector('[data-radix-scroll-area-viewport]');
+        if (viewport) {
+            viewport.scrollTo({ top: viewport.scrollHeight, behavior: 'smooth' });
+        }
     }
   }, [messages]);
 
   const handleSendMessage = (messageContent?: string) => {
     const text = messageContent || input;
-    if (!text.trim()) return;
+    if (!text.trim() || isPending) return;
 
-    const userMessage: Message = { role: 'user', content: text, timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) };
+    const userMessage: Message = { role: 'user', content: text };
     setMessages((prev) => [...prev, userMessage]);
     if (!messageContent) setInput('');
 
@@ -231,15 +120,13 @@ export default function AssistantPage() {
         const assistantMessage: Message = {
           role: 'assistant',
           content: result.response,
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         };
         setMessages((prev) => [...prev, assistantMessage]);
       } catch (error) {
         console.error('AI Assistant Error:', error);
         const errorMessage: Message = {
           role: 'assistant',
-          content: 'Sorry, I ran into a problem. Please try again.',
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          content: 'Sorry, I encountered an error. Please try again.',
         };
         setMessages((prev) => [...prev, errorMessage]);
       }
@@ -247,119 +134,197 @@ export default function AssistantPage() {
   };
 
   return (
-    <div className="container mx-auto p-4 sm:p-6 lg:p-8 opacity-0 animate-fade-in-up">
-        <div className="grid lg:grid-cols-[350px_1fr] gap-8">
-            <aside className="hidden lg:block space-y-8">
-                <QuickSearchCard />
-                <ScanProductCard />
-                <LeaderboardPreviewCard />
-            </aside>
-            
-            <main className="h-[85vh] min-h-[600px]">
-                <div className="flex h-full flex-col rounded-2xl border bg-card shadow-sm">
-                    <header className="flex items-center gap-4 border-b p-4">
-                        <div className="relative">
-                            <Avatar className="h-11 w-11 border-2 border-primary">
-                                <AvatarFallback className="bg-primary/20">
-                                    <Home className="h-6 w-6 text-primary" />
-                                </AvatarFallback>
-                            </Avatar>
-                            <span className="absolute bottom-0 right-0 block h-3 w-3 rounded-full bg-green-500 border-2 border-card" />
-                        </div>
-                        <div>
-                            <h2 className="font-bold text-lg">Eco-Assistant</h2>
-                            <p className="text-sm text-green-400 flex items-center gap-1.5">
-                                Online & Ready
-                            </p>
-                        </div>
-                        <Button variant="ghost" size="icon" className="ml-auto text-muted-foreground">
-                            <MoreHorizontal />
-                        </Button>
-                    </header>
-                    
-                    <ScrollArea className="flex-1" ref={scrollAreaRef}>
-                        <div className="p-6 space-y-6">
-                            {messages.map((message, index) => (
-                                <div
-                                key={index}
-                                className={cn(
-                                    'flex items-end gap-3',
-                                    message.role === 'user' ? 'justify-end' : 'justify-start'
-                                )}
-                                >
-                                {message.role === 'assistant' && (
-                                    <Avatar className="h-9 w-9 border-2 border-secondary">
-                                      <AvatarFallback className="bg-secondary">
-                                          <Sparkles className="h-5 w-5" />
-                                      </AvatarFallback>
-                                    </Avatar>
-                                )}
-                                <div
-                                    className={cn(
-                                    'max-w-xl rounded-2xl p-4',
-                                    message.role === 'user'
-                                        ? 'bg-primary text-primary-foreground rounded-br-none'
-                                        : 'bg-secondary rounded-bl-none'
-                                    )}
-                                >
-                                    <p className="text-sm leading-relaxed">{message.content}</p>
-                                    {message.isRich && message.product && <ProductRecommendation product={message.product} />}
-                                    {message.isRich && message.actions && <SuggestedActions actions={message.actions} onActionClick={(action) => handleSendMessage(action)} />}
-                                    {message.timestamp && <p className="text-xs mt-2 opacity-60 text-right">{message.timestamp}</p>}
-                                </div>
-                                {message.role === 'user' && (
-                                    <Avatar className="h-9 w-9">
-                                      <AvatarImage src={user?.photoURL ?? undefined} />
-                                      <AvatarFallback>{getInitials(user?.displayName)}</AvatarFallback>
-                                    </Avatar>
-                                )}
-                                </div>
-                            ))}
-                            {isPending && (
-                                <div className="flex items-end gap-3 justify-start">
-                                    <Avatar className="h-9 w-9 border-2 border-secondary">
-                                      <AvatarFallback className="bg-secondary">
-                                          <Sparkles />
-                                      </AvatarFallback>
-                                    </Avatar>
-                                    <div className="max-w-md rounded-2xl p-4 bg-secondary flex items-center">
-                                        <Loader2 className="h-5 w-5 animate-spin" />
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-                    </ScrollArea>
-                    <div className="border-t p-4 bg-card rounded-b-2xl">
-                        <div className="relative flex items-center gap-2">
-                            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground">
-                                <Paperclip className="h-5 w-5" />
-                            </Button>
-                            <Input
-                                value={input}
-                                onChange={(e) => setInput(e.target.value)}
-                                onKeyDown={(e) => e.key === 'Enter' && !isPending && handleSendMessage()}
-                                placeholder="Ask your eco-question here..."
-                                className="flex-1 rounded-full bg-background border-border h-12 px-5 pr-12 focus-visible:ring-primary"
-                                disabled={isPending}
-                            />
-                            <Button variant="ghost" size="icon" className="absolute right-[68px] text-muted-foreground hover:text-foreground">
-                                <Mic className="h-5 w-5" />
-                            </Button>
-                            <Button
-                                type="submit"
-                                size="icon"
-                                className="rounded-full bg-primary h-10 w-10 shrink-0"
-                                onClick={() => handleSendMessage()}
-                                disabled={isPending}
-                            >
-                                <Send className="h-5 w-5" />
-                                <span className="sr-only">Send</span>
-                            </Button>
-                        </div>
+    <div className="flex h-[calc(100vh-6rem)] w-full flex-col relative overflow-hidden">
+        {/* Background Atmospheric Effects */}
+        <div className="fixed inset-0 pointer-events-none opacity-[0.1] bg-forest-texture -z-10" />
+        <div className="fixed top-[-10%] right-[-10%] w-[600px] h-[600px] bg-ecosnap-green/5 rounded-full blur-[120px] pointer-events-none -z-10" />
+        <div className="fixed bottom-[-10%] left-[-10%] w-[500px] h-[500px] bg-ecosnap-purple/5 rounded-full blur-[100px] pointer-events-none -z-10" />
+
+        <main className="flex-1 flex w-full max-w-7xl mx-auto px-4 sm:px-6 pb-6 overflow-hidden relative z-10 gap-6">
+            {/* Left Sidebar */}
+            <aside className="hidden lg:flex flex-col w-72 flex-shrink-0 gap-6 overflow-y-auto chat-scroll pr-2 animate-fade-in-up">
+                <div className="glass-card-muted rounded-[32px] p-6 border border-white/5">
+                    <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-ecosnap-text-muted mb-6">Quick Guidance</h3>
+                    <div className="space-y-3">
+                        <SidebarButton icon={Leaf} label="What is an Eco-Score?" colorClass="text-ecosnap-green" />
+                        <SidebarButton icon={Recycle} label="How to recycle plastic?" colorClass="text-ecosnap-pink" />
+                        <SidebarButton icon={Lightbulb} label="Ethical alternatives" colorClass="text-ecosnap-purple" />
                     </div>
                 </div>
-            </main>
-        </div>
+                
+                <div className="glass-card-muted rounded-[32px] p-6 flex-1 border border-white/5">
+                    <div className="flex items-center justify-between mb-6">
+                        <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-ecosnap-text-muted">History</h3>
+                        <History className="h-4 w-4 text-ecosnap-text-muted cursor-pointer hover:text-white transition-colors" />
+                    </div>
+                    <div className="space-y-6">
+                        {[
+                            { date: 'Yesterday', title: 'Coffee pods impact study...' },
+                            { date: 'Oct 24, 2023', title: 'Sustainable fashion brands list' },
+                            { date: 'Oct 20, 2023', title: 'Understanding carbon credits' },
+                            { date: 'Oct 18, 2023', title: 'Biodegradable soap options' }
+                        ].map((item, i) => (
+                            <div key={i} className="group cursor-pointer">
+                                <div className="text-[10px] font-bold text-ecosnap-text-muted mb-1 uppercase tracking-wider">{item.date}</div>
+                                <div className="text-sm text-white/70 group-hover:text-white truncate transition-colors">{item.title}</div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </aside>
+
+            {/* Main Chat Section */}
+            <section className="flex-1 flex flex-col glass-card rounded-[40px] overflow-hidden border-white/10 shadow-2xl relative animate-fade-in-up" style={{ animationDelay: '0.1s' }}>
+                {/* Chat Header */}
+                <div className="px-8 py-5 border-b border-white/10 flex items-center justify-between bg-white/5 backdrop-blur-md z-20">
+                    <div className="flex items-center gap-4">
+                        <div className="w-10 h-10 rounded-full bg-primary-gradient flex items-center justify-center text-white shadow-lg shadow-pink-900/20">
+                            <Sparkles className="h-5 w-5" />
+                        </div>
+                        <div>
+                            <h2 className="font-bold text-white text-lg">Ecosnap Assistant</h2>
+                            <div className="flex items-center gap-1.5">
+                                <span className="w-2 h-2 rounded-full bg-ecosnap-green animate-pulse"></span>
+                                <span className="text-[10px] font-bold text-ecosnap-text-muted uppercase tracking-wider">Ready to guide you</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <Button variant="ghost" size="icon" className="text-ecosnap-text-muted hover:text-white hover:bg-white/5 rounded-full">
+                            <Share className="h-5 w-5" />
+                        </Button>
+                        <Button variant="ghost" size="icon" className="text-ecosnap-text-muted hover:text-white hover:bg-white/5 rounded-full">
+                            <MoreHorizontal className="h-5 w-5" />
+                        </Button>
+                    </div>
+                </div>
+
+                {/* Messages Container */}
+                <ScrollArea className="flex-1" ref={scrollAreaRef}>
+                    <div className="p-8 space-y-10">
+                        {messages.map((message, index) => (
+                            <div
+                                key={index}
+                                className={cn(
+                                    'flex gap-4',
+                                    message.role === 'user' ? 'flex-row-reverse' : 'max-w-3xl'
+                                )}
+                            >
+                                {message.role === 'assistant' && (
+                                    <div className="w-8 h-8 rounded-full bg-ecosnap-purple/20 flex-shrink-0 flex items-center justify-center text-ecosnap-purple mt-1 border border-ecosnap-purple/30">
+                                        <Sparkles className="h-4 w-4" />
+                                    </div>
+                                )}
+                                
+                                <div className={cn(
+                                    "space-y-4",
+                                    message.role === 'user' ? "max-w-xl" : "w-full"
+                                )}>
+                                    <div className={cn(
+                                        "p-6 rounded-3xl border transition-all duration-300",
+                                        message.role === 'user' 
+                                            ? "bg-ecosnap-pink/10 border-ecosnap-pink/20 rounded-tr-none text-right" 
+                                            : "glass-card-muted border-white/10 rounded-tl-none"
+                                    )}>
+                                        <p className="text-ecosnap-off-white leading-relaxed text-sm md:text-base whitespace-pre-wrap">
+                                            {message.content}
+                                        </p>
+
+                                        {message.isRich && message.richData && message.richData.type === 'comparison' && (
+                                            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                {message.richData.items.map((item, i) => (
+                                                    <div key={i} className="bg-white/5 p-4 rounded-2xl border border-white/10 hover:bg-white/10 transition-colors group">
+                                                        <div className={cn("flex items-center gap-2 mb-2", item.color)}>
+                                                            <item.icon className="h-4 w-4" />
+                                                            <span className="text-[10px] font-bold uppercase tracking-wider">{item.label}</span>
+                                                        </div>
+                                                        <p className="text-xl font-headline font-bold text-white group-hover:scale-105 transition-transform origin-left">{item.value}</p>
+                                                        <p className="text-[10px] text-ecosnap-text-muted mt-1 uppercase tracking-tight">{item.sub}</p>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {message.role === 'assistant' && index === 0 && (
+                                        <div className="flex flex-wrap gap-2">
+                                            {["Is bamboo sustainable?", "Top 5 eco snacks", "How to compost?"].map((q) => (
+                                                <button 
+                                                    key={q}
+                                                    onClick={() => handleSendMessage(q)}
+                                                    className="px-4 py-2 rounded-full glass-card-muted border border-white/10 text-[10px] font-bold uppercase tracking-wider text-ecosnap-text-muted hover:text-white hover:bg-white/10 hover:border-ecosnap-pink/30 transition-all"
+                                                >
+                                                    "{q}"
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+
+                                {message.role === 'user' && (
+                                    <Avatar className="w-8 h-8 rounded-full flex-shrink-0 mt-1 ring-1 ring-white/10">
+                                        <AvatarImage src={user?.photoURL ?? undefined} />
+                                        <AvatarFallback className="bg-ecosnap-pink/20 text-ecosnap-pink text-[10px] font-bold">
+                                            {getInitials(user?.displayName)}
+                                        </AvatarFallback>
+                                    </Avatar>
+                                )}
+                            </div>
+                        ))}
+                        
+                        {isPending && (
+                            <div className="flex gap-4 max-w-3xl animate-pulse">
+                                <div className="w-8 h-8 rounded-full bg-ecosnap-purple/20 flex-shrink-0 flex items-center justify-center text-ecosnap-purple mt-1 border border-ecosnap-purple/30">
+                                    <Sparkles className="h-4 w-4" />
+                                </div>
+                                <div className="glass-card-muted p-6 rounded-3xl rounded-tl-none border border-white/10 flex items-center gap-3">
+                                    <Loader2 className="h-4 w-4 animate-spin text-ecosnap-purple" />
+                                    <span className="text-xs font-bold uppercase tracking-widest text-ecosnap-text-muted">Eco Assistant is thinking...</span>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </ScrollArea>
+
+                {/* Input Area */}
+                <div className="p-8 pt-2 bg-gradient-to-t from-ecosnap-forest to-transparent relative z-20">
+                    <div className="relative max-w-4xl mx-auto group">
+                        {/* Focus Glow */}
+                        <div className="absolute -inset-1 bg-primary-gradient rounded-full blur opacity-10 group-focus-within:opacity-25 transition duration-500"></div>
+                        
+                        <div className="relative flex items-center bg-ecosnap-teal-dark border border-white/10 rounded-full p-2 pl-6 focus-within:border-ecosnap-pink/50 focus-within:ring-1 focus-within:ring-ecosnap-pink/20 transition-all shadow-2xl">
+                            <input
+                                value={input}
+                                onChange={(e) => setInput(e.target.value)}
+                                onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
+                                className="flex-1 bg-transparent border-none text-ecosnap-off-white placeholder:text-ecosnap-text-muted focus:ring-0 text-base py-3"
+                                placeholder="Ask Ecosnap AI anything about sustainability..."
+                                disabled={isPending}
+                            />
+                            
+                            <div className="flex items-center gap-1 pr-2">
+                                <Button variant="ghost" size="icon" className="text-ecosnap-text-muted hover:text-white hover:bg-white/5 rounded-full h-10 w-10">
+                                    <Camera className="h-5 w-5" />
+                                </Button>
+                                <Button variant="ghost" size="icon" className="text-ecosnap-text-muted hover:text-white hover:bg-white/5 rounded-full h-10 w-10">
+                                    <Mic className="h-5 w-5" />
+                                </Button>
+                                <Button 
+                                    onClick={() => handleSendMessage()}
+                                    disabled={!input.trim() || isPending}
+                                    className="bg-primary-gradient text-white h-11 w-11 rounded-full hover:scale-105 transition-all flex items-center justify-center shadow-lg shadow-pink-900/40 p-0"
+                                >
+                                    {isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+                    <p className="text-center text-[9px] font-bold text-ecosnap-text-muted mt-4 uppercase tracking-[0.3em] opacity-60">
+                        Eco Assistant is evolving. Accuracy helps us grow.
+                    </p>
+                </div>
+            </section>
+        </main>
     </div>
   );
 }
