@@ -7,6 +7,7 @@ import { Button } from './ui/button';
 import { Menu, ArrowRight, LogOut, User as UserIcon } from 'lucide-react';
 import { Skeleton } from './ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
+import { ThemeToggle } from './theme-toggle';
 import {
   Sheet,
   SheetContent,
@@ -116,13 +117,13 @@ export function MainSidebar() {
   };
 
   return (
-    <header className="fixed top-0 z-50 w-full bg-transparent pt-4">
+    <header className="fixed top-0 z-50 w-full bg-background/80 backdrop-blur-md border-b border-border pt-4">
       <div className="container flex h-16 items-center justify-between">
-        <div className="md:w-1/3">
+        <div className="md:w-1/4">
           <Logo />
         </div>
 
-        <div className="hidden md:flex justify-center md:w-1/3">
+        <div className="hidden md:flex justify-center md:w-2/4">
           <SpotlightNavbar
             items={navItems}
             defaultActiveIndex={activeIndex === -1 ? undefined : activeIndex}
@@ -130,7 +131,9 @@ export function MainSidebar() {
           />
         </div>
 
-        <div className="flex items-center justify-end md:w-1/3 gap-4">
+        <div className="flex items-center justify-end md:w-1/4 gap-2">
+          <ThemeToggle />
+          
           {isUserLoading ? (
             <Skeleton className="h-9 w-9 rounded-full" />
           ) : user ? (
@@ -188,7 +191,7 @@ export function MainSidebar() {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="text-foreground hover:text-foreground hover:bg-white/10"
+                  className="text-foreground"
                 >
                   <Menu />
                   <span className="sr-only">Toggle Menu</span>
@@ -212,10 +215,14 @@ export function MainSidebar() {
                       </SheetClose>
                     ))}
                   </div>
-                  <div className="py-6">
+                  <div className="py-6 flex flex-col gap-4">
+                    <div className="flex items-center justify-between px-2">
+                      <span className="text-sm font-medium">Theme</span>
+                      <ThemeToggle />
+                    </div>
                     {user ? (
                       <SheetClose asChild>
-                        <Link href="/profile" className="flex items-center gap-4">
+                        <Link href="/profile" className="flex items-center gap-4 p-2 rounded-lg hover:bg-accent">
                           <Avatar className="h-12 w-12 border-2 border-primary">
                             <AvatarImage
                               src={user.photoURL ?? undefined}

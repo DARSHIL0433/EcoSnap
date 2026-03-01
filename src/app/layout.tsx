@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import { Toaster } from '@/components/ui/toaster';
 import { AppProviders } from '@/components/app-providers';
 import { Inter, Playfair_Display } from 'next/font/google';
 
@@ -54,7 +53,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${headlineFont.variable} dark`}>
+    <html lang="en" className={`${inter.variable} ${headlineFont.variable}`} suppressHydrationWarning>
       <body className="font-body antialiased" suppressHydrationWarning={true}>
         <AppProviders>{children}</AppProviders>
       </body>
