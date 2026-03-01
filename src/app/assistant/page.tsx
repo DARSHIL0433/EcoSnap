@@ -1,17 +1,13 @@
 'use client';
 
 import { useState, useTransition, useRef, useEffect } from 'react';
-import Link from 'next/link';
-import Image from 'next/image';
 import { ecoAssistant, EcoAssistantOutput } from '@/ai/flows/eco-assistant-flow';
-import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useUser } from '@/firebase';
 import { 
   Loader2, 
   Sparkles, 
-  Settings, 
   History, 
   Leaf, 
   Recycle, 
@@ -22,10 +18,13 @@ import {
   Mic, 
   Send,
   Droplet,
-  Cloud
+  Cloud,
+  Settings,
+  MicOff
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { useToast } from '@/hooks/use-toast';
 
 // --- Types ---
 
@@ -45,58 +44,38 @@ interface Message {
   };
 }
 
+interface HistoryItem {
+  id: string;
+  date: string;
+  title: string;
+}
+
 // --- Initial Data ---
 
 const initialMessages: Message[] = [
   {
     role: 'assistant',
     content: "Hello! I'm your Ecosnap guide. I can help you understand the environmental footprint of your purchases or find more sustainable alternatives. \n\nWhat's on your mind today? You can try asking about a specific material or scan a product barcode to get started.",
-  },
-  {
-    role: 'user',
-    content: "Is this oat milk brand better for the planet than almond milk? I just scanned it in the app.",
-  },
-  {
-    role: 'assistant',
-    content: "Great question! Based on my analysis, oat milk generally has a lower environmental impact compared to almond milk. Here's why:",
-    isRich: true,
-    richData: {
-      type: 'comparison',
-      items: [
-        { label: 'Water Usage', value: '80% Less', sub: 'Compared to almonds', icon: Droplet, color: 'text-ecosnap-green' },
-        { label: 'Carbon footprint', value: 'Minimal', sub: 'Low production emissions', icon: Cloud, color: 'text-ecosnap-purple' }
-      ]
-    }
   }
 ];
-
-// --- Sub-components ---
-
-function SidebarButton({ icon: Icon, label, colorClass }: { icon: any, label: string, colorClass: string }) {
-    return (
-        <button className="w-full text-left p-3 rounded-2xl bg-white/5 hover:bg-white/10 transition-all border border-white/5 flex items-center gap-3 group">
-            <Icon className={cn("h-5 w-5 transition-transform group-hover:scale-110", colorClass)} />
-            <span className="text-sm text-ecosnap-off-white font-medium">{label}</span>
-        </button>
-    );
-}
-
-const getInitials = (name: string | null | undefined) => {
-  if (!name) return 'U';
-  const names = name.split(' ');
-  if (names.length > 1) {
-    return `${names[0][0]}${names[names.length - 1][0]}`;
-  }
-  return name[0];
-};
 
 export default function AssistantPage() {
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [input, setInput] = useState('');
+  const [historyItems, setHistoryItems] = useState<HistoryItem[]>([
+    { id: '1', date: 'Yesterday', title: 'Coffee pods impact study' },
+    { id: '2', date: 'Oct 24, 2023', title: 'Sustainable fashion brands' }
+  ]);
   const [isPending, startTransition] = useTransition();
+  const [isListening, setIsListening] = useState(false);
   const { user } = useUser();
+  const { toast } = useToast();
+  
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const recognitionRef = useRef<any>(null);
 
+  // Auto-scroll to bottom on new messages
   useEffect(() => {
     if (scrollAreaRef.current) {
         const viewport = scrollAreaRef.current.querySelector('[data-radix-scroll-area-viewport]');
@@ -104,7 +83,34 @@ export default function AssistantPage() {
             viewport.scrollTo({ top: viewport.scrollHeight, behavior: 'smooth' });
         }
     }
-  }, [messages]);
+  }, [messages, isPending]);
+
+  // Speech Recognition Setup
+  useEffect(() => {
+    if (typeof window !== 'undefined' && ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)) {
+      const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+      recognitionRef.current = new SpeechRecognition();
+      recognitionRef.current.continuous = false;
+      recognitionRef.current.interimResults = false;
+
+      recognitionRef.current.onresult = (event: any) => {
+        const transcript = event.results[0][0].transcript;
+        setInput(transcript);
+        setIsListening(false);
+      };
+
+      recognitionRef.current.onerror = () => {
+        setIsListening(false);
+        toast({
+          variant: 'destructive',
+          title: 'Speech Error',
+          description: 'Could not capture audio. Please try typing.',
+        });
+      };
+
+      recognitionRef.current.onend = () => setIsListening(false);
+    }
+  }, [toast]);
 
   const handleSendMessage = (messageContent?: string) => {
     const text = messageContent || input;
@@ -112,29 +118,96 @@ export default function AssistantPage() {
 
     const userMessage: Message = { role: 'user', content: text };
     setMessages((prev) => [...prev, userMessage]);
+    
+    // Add to history if it's the first user message of the session
+    if (messages.length === 1) {
+        const newHistory: HistoryItem = {
+            id: Date.now().toString(),
+            date: 'Just now',
+            title: text.length > 30 ? text.substring(0, 30) + '...' : text
+        };
+        setHistoryItems(prev => [newHistory, ...prev]);
+    }
+
     if (!messageContent) setInput('');
 
     startTransition(async () => {
       try {
         const result: EcoAssistantOutput = await ecoAssistant({ query: text });
+        
+        // Check for specific keywords to show rich UI (mocking rich detection logic)
+        let richData: Message['richData'] | undefined = undefined;
+        if (text.toLowerCase().includes('milk') || text.toLowerCase().includes('compare')) {
+            richData = {
+                type: 'comparison',
+                items: [
+                    { label: 'Water Usage', value: '80% Less', sub: 'Resource Efficiency', icon: Droplet, color: 'text-ecosnap-green' },
+                    { label: 'Carbon footprint', value: 'Minimal', sub: 'Low Emissions', icon: Cloud, color: 'text-ecosnap-purple' }
+                ]
+            };
+        }
+
         const assistantMessage: Message = {
           role: 'assistant',
           content: result.response,
+          isRich: !!richData,
+          richData: richData
         };
         setMessages((prev) => [...prev, assistantMessage]);
       } catch (error) {
         console.error('AI Assistant Error:', error);
         const errorMessage: Message = {
           role: 'assistant',
-          content: 'Sorry, I encountered an error. Please try again.',
+          content: 'Sorry, I encountered an error processing that request. Please try again.',
         };
         setMessages((prev) => [...prev, errorMessage]);
       }
     });
   };
 
+  const toggleMic = () => {
+    if (!recognitionRef.current) {
+        toast({
+            title: "Not Supported",
+            description: "Speech recognition is not supported in this browser."
+        });
+        return;
+    }
+
+    if (isListening) {
+        recognitionRef.current.stop();
+    } else {
+        setIsListening(true);
+        recognitionRef.current.start();
+    }
+  };
+
+  const handleCameraClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+        toast({
+            title: "Image Uploaded",
+            description: "Analyzing image sustainability features...",
+        });
+        handleSendMessage(`I've uploaded an image of a product. Can you tell me if it looks eco-friendly? (Simulated visual scan)`);
+    }
+  };
+
+  const getInitials = (name: string | null | undefined) => {
+    if (!name) return 'U';
+    const names = name.split(' ');
+    if (names.length > 1) {
+      return `${names[0][0]}${names[names.length - 1][0]}`;
+    }
+    return name[0];
+  };
+
   return (
-    <div className="flex h-[calc(100vh-6rem)] w-full flex-col relative overflow-hidden">
+    <div className="flex h-[calc(100vh-6rem)] w-full flex-col relative overflow-hidden bg-ecosnap-forest">
         {/* Background Atmospheric Effects */}
         <div className="fixed inset-0 pointer-events-none opacity-[0.1] bg-forest-texture -z-10" />
         <div className="fixed top-[-10%] right-[-10%] w-[600px] h-[600px] bg-ecosnap-green/5 rounded-full blur-[120px] pointer-events-none -z-10" />
@@ -146,9 +219,20 @@ export default function AssistantPage() {
                 <div className="glass-card-muted rounded-[32px] p-6 border border-white/5">
                     <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-ecosnap-text-muted mb-6">Quick Guidance</h3>
                     <div className="space-y-3">
-                        <SidebarButton icon={Leaf} label="What is an Eco-Score?" colorClass="text-ecosnap-green" />
-                        <SidebarButton icon={Recycle} label="How to recycle plastic?" colorClass="text-ecosnap-pink" />
-                        <SidebarButton icon={Lightbulb} label="Ethical alternatives" colorClass="text-ecosnap-purple" />
+                        {[
+                            { icon: Leaf, label: "What is an Eco-Score?", query: "Can you explain what an Eco-Score is and how it is calculated?", color: "text-ecosnap-green" },
+                            { icon: Recycle, label: "How to recycle plastic?", query: "What are the best practices for recycling different types of plastic?", color: "text-ecosnap-pink" },
+                            { icon: Lightbulb, label: "Ethical alternatives", query: "Can you suggest some ethical alternatives to common household products?", color: "text-ecosnap-purple" }
+                        ].map((item, idx) => (
+                            <button 
+                                key={idx}
+                                onClick={() => handleSendMessage(item.query)}
+                                className="w-full text-left p-3 rounded-2xl bg-white/5 hover:bg-white/10 transition-all border border-white/5 flex items-center gap-3 group"
+                            >
+                                <item.icon className={cn("h-5 w-5 transition-transform group-hover:scale-110", item.color)} />
+                                <span className="text-sm text-ecosnap-off-white font-medium">{item.label}</span>
+                            </button>
+                        ))}
                     </div>
                 </div>
                 
@@ -158,13 +242,8 @@ export default function AssistantPage() {
                         <History className="h-4 w-4 text-ecosnap-text-muted cursor-pointer hover:text-white transition-colors" />
                     </div>
                     <div className="space-y-6">
-                        {[
-                            { date: 'Yesterday', title: 'Coffee pods impact study...' },
-                            { date: 'Oct 24, 2023', title: 'Sustainable fashion brands list' },
-                            { date: 'Oct 20, 2023', title: 'Understanding carbon credits' },
-                            { date: 'Oct 18, 2023', title: 'Biodegradable soap options' }
-                        ].map((item, i) => (
-                            <div key={i} className="group cursor-pointer">
+                        {historyItems.map((item) => (
+                            <div key={item.id} className="group cursor-pointer">
                                 <div className="text-[10px] font-bold text-ecosnap-text-muted mb-1 uppercase tracking-wider">{item.date}</div>
                                 <div className="text-sm text-white/70 group-hover:text-white truncate transition-colors">{item.title}</div>
                             </div>
@@ -298,16 +377,36 @@ export default function AssistantPage() {
                                 onChange={(e) => setInput(e.target.value)}
                                 onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
                                 className="flex-1 bg-transparent border-none text-ecosnap-off-white placeholder:text-ecosnap-text-muted focus:ring-0 text-base py-3"
-                                placeholder="Ask Ecosnap AI anything about sustainability..."
+                                placeholder={isListening ? "Listening..." : "Ask Ecosnap AI anything about sustainability..."}
                                 disabled={isPending}
                             />
                             
                             <div className="flex items-center gap-1 pr-2">
-                                <Button variant="ghost" size="icon" className="text-ecosnap-text-muted hover:text-white hover:bg-white/5 rounded-full h-10 w-10">
+                                <input 
+                                    type="file" 
+                                    ref={fileInputRef} 
+                                    className="hidden" 
+                                    accept="image/*"
+                                    onChange={handleFileChange}
+                                />
+                                <Button 
+                                    variant="ghost" 
+                                    size="icon" 
+                                    onClick={handleCameraClick}
+                                    className="text-ecosnap-text-muted hover:text-white hover:bg-white/5 rounded-full h-10 w-10"
+                                >
                                     <Camera className="h-5 w-5" />
                                 </Button>
-                                <Button variant="ghost" size="icon" className="text-ecosnap-text-muted hover:text-white hover:bg-white/5 rounded-full h-10 w-10">
-                                    <Mic className="h-5 w-5" />
+                                <Button 
+                                    variant="ghost" 
+                                    size="icon" 
+                                    onClick={toggleMic}
+                                    className={cn(
+                                        "rounded-full h-10 w-10 transition-colors",
+                                        isListening ? "bg-ecosnap-pink/20 text-ecosnap-pink" : "text-ecosnap-text-muted hover:text-white hover:bg-white/5"
+                                    )}
+                                >
+                                    {isListening ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
                                 </Button>
                                 <Button 
                                     onClick={() => handleSendMessage()}
