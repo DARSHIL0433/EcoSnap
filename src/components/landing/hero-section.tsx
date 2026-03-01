@@ -1,9 +1,8 @@
-
 'use client';
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { ChevronRight, Sparkles, Leaf, CheckCircle2, Search } from 'lucide-react';
+import { ArrowRight, Sparkles, Leaf } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { motion } from 'framer-motion';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -20,26 +19,27 @@ const floatingAnimation = {
   }
 };
 
-const Card = ({ children, className }: { children: React.ReactNode; className?: string }) => (
-  <div className={`rounded-2xl border border-white/10 bg-black/40 p-4 backdrop-blur-xl shadow-2xl ${className}`}>
-    {children}
-  </div>
-);
-
-const highlights = [
-  "AI-powered insights",
-  "Instant eco score",
-  "No signup required"
-];
+const floatingAnimationDelayed = {
+  initial: { y: 0 },
+  animate: {
+    y: [10, -10, 10],
+    transition: {
+      duration: 6,
+      repeat: Infinity,
+      ease: "easeInOut",
+      delay: 2
+    }
+  }
+};
 
 export function HeroSection() {
   const heroBg = PlaceHolderImages.find(p => p.id === 'hero-background');
   
   const avatars = [
-    'https://picsum.photos/seed/user1/40/40',
-    'https://picsum.photos/seed/user2/40/40',
-    'https://picsum.photos/seed/user3/40/40',
-    'https://picsum.photos/seed/user4/40/40',
+    'https://lh3.googleusercontent.com/aida-public/AB6AXuA7E3eBv_EqvS_je0tGvUhiue-j7Q9dbx-NKZZGAoUO0ZX1-6ivzKKagGRaij8Bm5yZ7d-_TftlL9CKMWB2ZOkfe6GjiZYZgiI73ZTFW1X0mdRmBt8fN54TLp4LiQYr_RInTYff0oOjw0e184aOyUQmCCZgjCxce9bvtAQgjft3usU467GIuTRbhh09YTdFMaKePBWTbJPkW1psdie4MG5NuVZyvghGJ6Ay1zG4s3ZjCA3FUYt6SFeZXqDXppaSxA-AHpm-D6YK5ng',
+    'https://lh3.googleusercontent.com/aida-public/AB6AXuCBzG7Nh2wdyCT3kxThNfi9iLzkOYLlYkoVw5_0x4u2bR0WfC2Vn0rwoivE_WkaTYspQYC5pH9t3jrp0WrCdZod_kjg4uzxqPk3drKmMK7YtDTdBT7ruIwBuBQ4XBqXvXdq2GQZAZVIHzIvaURo0xW9XsQqoOv34px_ZVHlYeWh9_p_FYh-jZXk2-5UbM7Y6s7uA868w026zeRlez8e0SXISeaxurFkSiRjE775gUcwBLqHKKhoQweJfPMvjFlEwgeFnMHTYVFzDuo',
+    'https://lh3.googleusercontent.com/aida-public/AB6AXuC9j1YnCJoS9m2g1f6hhT9QohOGaj0aPD6v8SDOqSJCfheQ4XuZ3FnY3DqW8oRyNh-e92Lnt4Yso7kgDkSUAlo3x_6DVsZCnSdQANL2DWqsCGeuHwu9fLfFObpLjsQ7wfhk2J9OIMfQfyQIhRD8fn9O7uBHX5PfGAc2OjguIEK1xo_bpMmdKQLC2NFb88jiBNQZaewo-2ID4nmkrQOi9VKhQbbFVkQmjdAotT3bfczmjuXVhEc_lZRl6xkbHz0l28EeF8X4QnQAW04',
+    'https://lh3.googleusercontent.com/aida-public/AB6AXuBddBdnfgjNCPqqXy1rQRDpBSWCrw855zgwM7ntLf8-bbeUgEOFGzJ7lJ-bUnf6K8Ei1unr7FX882lVn6jgrGVF8sxze0VFGb-p-qkT_QmOY_pP0xhUb7afIvykGfTS4jCDko7QCGPJGmGz43rmC4_i_4stFmoWrMoeid2DIddGQE54JXdKTVNUt_UMJVVHcRRfgjIr-PCwkse5rcBB8FoXApsKKNyr0GguxX_uH7VkZZtrEQ36cXOfIpbZDnWiocndokl826LwkqI',
   ];
 
   return (
@@ -56,7 +56,6 @@ export function HeroSection() {
             priority
           />
         )}
-        {/* Dark Overlay for contrast */}
         <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px]" />
         <div className="absolute inset-0 bg-gradient-to-b from-background via-transparent to-background" />
       </div>
@@ -64,55 +63,40 @@ export function HeroSection() {
       <div className="container relative z-10 mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-16 items-center">
           
-          {/* Left Content */}
+          {/* Left Content Column */}
           <motion.div 
             initial={{ opacity: 0, x: -30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8 }}
             className="max-w-2xl"
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold uppercase tracking-wider mb-6">
-              <Sparkles className="h-3 w-3" />
-              Revolutionizing Sustainable Shopping
-            </div>
-            
-            <h1 className="font-headline text-6xl font-black text-white md:text-7xl lg:text-8xl leading-[1.1] tracking-tight">
-              Small Snaps.
-              <br />
-              Global <span className="text-primary">Impact.</span>
+            <h1 className="font-headline text-6xl md:text-7xl lg:text-8xl font-black text-white leading-[1.1] tracking-tight mb-8">
+              Scan Smart.<br />
+              Live <span className="text-primary">Green.</span>
             </h1>
             
-            <p className="mt-8 text-xl text-neutral-300 leading-relaxed max-w-xl">
-              Empowering you to make sustainable choices, one scan at a time. Get instant eco-scores and discover greener alternatives with a single snap.
+            <p className="text-lg md:text-xl text-neutral-300 leading-relaxed max-w-xl mb-10">
+              Discover the environmental impact of everyday products in seconds. 
+              Scan items, get instant eco-scores, compare sustainable alternatives, 
+              and make smarter choices for a better planet.
             </p>
             
-            <div className="mt-10 flex flex-wrap gap-4 items-center">
+            <div className="flex flex-wrap gap-4 mb-12 items-center">
               <Link 
                 href="/dashboard" 
-                className="group relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-purple-600 to-pink-600 px-8 py-4 text-lg font-bold text-white transition-all hover:scale-105 active:scale-95 shadow-[0_0_20px_rgba(147,51,234,0.3)]"
+                className="group relative inline-flex items-center gap-3 overflow-hidden rounded-full bg-gradient-to-r from-[#BA68C8] to-[#F06292] px-8 py-4 text-lg font-bold text-white transition-all hover:scale-105 active:scale-95 shadow-lg hover:shadow-xl"
               >
-                Start Scanning <ChevronRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+                Start Scanning <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
               </Link>
               <Link 
-                href="/search" 
+                href="/#how-it-works" 
                 className="group inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-8 py-4 text-lg font-semibold text-white backdrop-blur-sm transition-all hover:bg-white/10"
               >
-                <Search className="h-5 w-5" />
-                Try Smart Search
+                How It Works
               </Link>
             </div>
 
-            {/* Highlights List */}
-            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3">
-              {highlights.map((text, i) => (
-                <div key={i} className="flex items-center gap-2 text-sm font-medium text-neutral-400">
-                  <CheckCircle2 className="h-4 w-4 text-primary" />
-                  {text}
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-12 flex items-center gap-4">
+            <div className="flex items-center gap-4">
               <div className="flex -space-x-3">
                 {avatars.map((src, i) => (
                   <Avatar key={i} className="h-10 w-10 border-2 border-background shadow-lg">
@@ -127,91 +111,96 @@ export function HeroSection() {
             </div>
           </motion.div>
 
-          {/* Right Visual Content */}
-          <div className="relative hidden lg:flex justify-center items-center h-[600px]">
+          {/* Right Visual Column */}
+          <div className="relative flex justify-center items-center h-[600px]">
             
-            {/* Central Decorative Glow */}
-            <div className="absolute w-[400px] h-[400px] rounded-full bg-gradient-to-br from-primary/20 via-blue-500/10 to-purple-500/20 blur-[80px] animate-pulse" />
-            
-            {/* 3D-like Decorative Sphere */}
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
-              className="absolute w-72 h-72 rounded-full border border-white/10 bg-gradient-to-br from-white/10 to-transparent backdrop-blur-sm shadow-inner"
-            />
-
-            {/* Floating Card: Eco Score */}
+            {/* Central Iridescent Sphere */}
             <motion.div
               variants={floatingAnimation}
               initial="initial"
               animate="animate"
-              className="absolute -top-10 right-0 z-20"
+              className="absolute w-[400px] h-[400px] md:w-[500px] md:h-[500px] rounded-full overflow-hidden"
             >
-              <Card className="w-56 border-green-500/30">
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="p-2 rounded-lg bg-green-500/20">
-                    <Leaf className="h-5 w-5 text-green-400" />
-                  </div>
-                  <span className="text-sm font-bold text-neutral-300">Eco Analysis</span>
-                </div>
-                <div className="flex items-baseline justify-between">
-                  <p className="text-2xl font-black text-white">Excellent</p>
-                  <span className="text-green-400 font-bold">92/100</span>
-                </div>
-                <p className="text-xs text-neutral-500 mt-1 mb-3">Recyclable Packaging</p>
-                <div className="flex gap-1.5">
-                  {[1, 2, 3, 4, 5].map(i => <div key={i} className="h-1.5 flex-1 rounded-full bg-green-400" />)}
-                </div>
-              </Card>
+              <Image 
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuA024-gNGjVWtg34iC0xp4txI4mSXUtzXR47VbxmxsgAAUNHM9yAOewhHd7oG6l71ZkEn8HxRnXy-NnNkGynaYpBb-e2er3EvKzANaFTJ7g4fojBLbFGdMzDxx9y9wzcHzVjRGQDzlkMFXOKoqW0nz4f0Yxv_wd96euOz2rfkNxb22N90dUMmZKPPB3HIJHrXpuHnrTsSTdgWtDUCk_CD0mm9qefQn3KibbkhBmIIg9nRG_WcdE3hPtf2MXbWDsXtwkGRkxKeDHUVg"
+                alt="Eco Visual Sphere"
+                fill
+                className="object-cover"
+              />
             </motion.div>
 
-            {/* Floating Card: AI Suggestion */}
+            {/* Floating Card: Eco Score */}
             <motion.div
-              animate={{ 
-                y: [0, -15, 0],
-                x: [0, 5, 0]
-              }}
-              transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-              className="absolute top-20 -left-10 z-20"
+              variants={floatingAnimationDelayed}
+              initial="initial"
+              animate="animate"
+              className="absolute top-10 -right-4 md:right-0 z-20"
             >
-              <Card className="flex items-center gap-3 px-4 py-3 border-pink-500/30">
-                <div className="p-1.5 rounded-md bg-pink-500/20">
-                  <Sparkles className="h-4 w-4 text-pink-400" />
+              <div className="w-52 p-5 rounded-3xl border border-white/10 bg-black/40 backdrop-blur-xl shadow-2xl">
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="p-1 rounded-lg bg-green-500/20 text-green-400">
+                    <Leaf className="h-5 w-5" />
+                  </div>
+                  <span className="font-bold text-neutral-200">Eco Score</span>
+                </div>
+                <div className="mb-2 flex items-center gap-2">
+                  <span className="text-xl font-bold text-white">Green</span>
+                  <span className="text-green-400 text-lg">🌿</span>
+                </div>
+                <div className="text-[10px] uppercase tracking-wider text-neutral-500 mb-2 font-bold">Carbon Impact</div>
+                <div className="flex gap-1">
+                  {[1, 2, 3].map(i => <div key={i} className="w-3 h-3 rounded-full bg-green-400 shadow-[0_0_8px_hsl(var(--primary))]" />)}
+                  {[4, 5].map(i => <div key={i} className="w-3 h-3 rounded-full bg-white/10" />)}
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Floating Card: AI Suggestion Status */}
+            <motion.div
+              variants={floatingAnimation}
+              initial="initial"
+              animate="animate"
+              className="absolute bottom-20 -left-10 z-20"
+            >
+              <div className="px-6 py-4 rounded-2xl border border-white/10 bg-black/40 backdrop-blur-xl shadow-2xl flex items-center gap-4">
+                <div className="p-2 rounded-xl bg-pink-500/20 text-pink-400">
+                  <Sparkles className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-white leading-none">AI Insight Ready</p>
-                  <p className="text-[10px] text-neutral-500 mt-1">Carbon footprint calculated</p>
+                  <div className="font-bold text-sm text-white">AI Suggestion Ready</div>
+                  <div className="text-xs text-neutral-400">Analyzing product sustainability...</div>
                 </div>
-              </Card>
+              </div>
             </motion.div>
 
-            {/* Floating Card: AI Assistant Chat */}
+            {/* Floating Card: AI Chat Bubble Preview */}
             <motion.div
-              animate={{ 
-                y: [0, 20, 0],
-                x: [0, -10, 0]
-              }}
-              transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
-              className="absolute bottom-10 -right-4 z-20"
+              variants={floatingAnimationDelayed}
+              initial="initial"
+              animate="animate"
+              className="absolute -bottom-10 right-4 md:right-10 z-20"
             >
-              <Card className="w-80 border-purple-500/30">
-                <div className="flex items-start gap-3">
-                  <Avatar className="h-8 w-8 border border-white/10 shrink-0">
-                    <AvatarImage src="https://picsum.photos/seed/user5/40/40" />
+              <div className="w-72 md:w-80 p-6 rounded-[32px] border border-white/10 bg-black/40 backdrop-blur-xl shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
+                <div className="flex items-center gap-3 mb-4">
+                  <Avatar className="h-10 w-10 border-2 border-white/20 shadow-sm">
+                    <AvatarImage src="https://lh3.googleusercontent.com/aida-public/AB6AXuBhuqFNAol96mYMzShp31nADARys6tJVylsHYhRyuqFv1_t7ERkgsey4GV2W-zTQV0VYLDftCK8WdR_2MQWusM9Cc0rkSKTa_Iilbvxp_RRHM8XpEMKz_DkMYJr60HwWu4EZ2TtTxrP1zqExVWGQrTRIFhKFaqruYNtoa6Z4VqxKYDCMaKZC88Dn54wjmNTKvp51Bxklx4UPb3FXeHqExphl_ZJ0Y80ghQipOHM9TF9RxyI-bOtgkv1zc1BL4He8ctBj3dhrGz18D8" />
                     <AvatarFallback>U</AvatarFallback>
                   </Avatar>
-                  <div className="space-y-1.5">
-                    <p className="text-[11px] text-neutral-300 font-medium">Is this detergent plastic-free?</p>
-                    <div className="flex items-center gap-2 pt-2 border-t border-white/5">
-                      <Sparkles className="h-3 w-3 text-purple-400 shrink-0" />
-                      <p className="text-[10px] text-neutral-400 leading-tight">
-                        <span className="text-white font-bold">EcoSnap AI:</span> Yes! It uses cardboard packaging. Score: 9.2
-                      </p>
-                    </div>
-                  </div>
+                  <p className="text-sm font-medium text-neutral-300 leading-tight">User: Is this product eco-friendly?</p>
                 </div>
-              </Card>
+                <div className="flex gap-3">
+                  <Sparkles className="h-[18px] w-[18px] text-purple-400 shrink-0 mt-1" />
+                  <p className="text-sm text-neutral-400">
+                    <span className="font-bold text-white">Ecosnap AI:</span> Checking carbon footprint & packaging impact...
+                  </p>
+                </div>
+              </div>
             </motion.div>
+
+            {/* Decorative Icon Accent */}
+            <div className="absolute top-1/4 left-1/4 p-2.5 rounded-xl bg-pink-500/20 text-pink-400 border border-pink-500/30 shadow-lg z-20 backdrop-blur-md">
+              <Sparkles className="h-6 w-6" />
+            </div>
 
           </div>
         </div>
