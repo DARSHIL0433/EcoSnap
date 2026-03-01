@@ -8,6 +8,7 @@ import RecommendationsCard from '../dashboard/components/recommendations-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { motion } from 'framer-motion';
 
 const SkeletonCard = () => (
     <div>
@@ -62,16 +63,26 @@ export default function SearchPage() {
 
   return (
     <div className="container mx-auto p-4 sm:p-6 lg:p-8">
-      <div className="space-y-2 opacity-0 animate-fade-in-up">
+      <motion.div 
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+        className="space-y-2"
+      >
         <h1 className="font-headline text-4xl md:text-5xl font-bold tracking-tight">
           Smart Product Search
         </h1>
         <p className="text-lg text-muted-foreground">
           Find products and compare their eco-impact.
         </p>
-      </div>
+      </motion.div>
       
-      <div className="mt-12 opacity-0 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
+      <motion.div 
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 1.2, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+        className="mt-12"
+      >
         <div className="flex w-full max-w-3xl mx-auto flex-col sm:flex-row items-stretch space-y-3 sm:space-y-0 sm:space-x-3">
             {/* Premium Input Container */}
             <div className="relative flex-grow group">
@@ -142,7 +153,7 @@ export default function SearchPage() {
             </div>
           )}
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

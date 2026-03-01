@@ -51,9 +51,9 @@ export function HeroSection() {
           
           {/* Left Content Column */}
           <motion.div 
-            initial={{ opacity: 0, x: -30 }}
+            initial={{ opacity: 0, x: -50 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
+            transition={{ duration: 1.5, ease: [0.16, 1, 0.3, 1] }}
             className="max-w-2xl"
           >
             <h1 className="font-headline text-6xl md:text-7xl lg:text-8xl font-normal text-foreground leading-[1.1] tracking-tight mb-8">
@@ -98,7 +98,12 @@ export function HeroSection() {
           </motion.div>
 
           {/* Right Visual Column */}
-          <div className="relative flex justify-center items-center h-[600px]">
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.9, x: 30 }}
+            animate={{ opacity: 1, scale: 1, x: 0 }}
+            transition={{ duration: 1.8, ease: [0.16, 1, 0.3, 1] }}
+            className="relative flex justify-center items-center h-[600px]"
+          >
             
             {/* Soft background glow for the sphere */}
             <div className="absolute w-[600px] h-[600px] bg-ecosnap-green/10 rounded-full blur-[100px] -z-10"></div>
@@ -192,7 +197,7 @@ export function HeroSection() {
               <Sparkles className="h-6 w-6" />
             </div>
 
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>
