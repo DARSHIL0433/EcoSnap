@@ -24,13 +24,18 @@ export default {
       colors: {
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
+        ecosnap: {
+          pink: '#E91E63',
+          purple: '#9C27B0',
+          green: '#4CAF50',
+          forest: '#06201b',
+          'teal-dark': '#0a2e28',
+          'off-white': '#e8f3f1',
+          'text-muted': '#a0b9b5',
+        },
         card: {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
-        },
-        popover: {
-          DEFAULT: 'hsl(var(--popover))',
-          foreground: 'hsl(var(--popover-foreground))',
         },
         primary: {
           DEFAULT: 'hsl(var(--primary))',
@@ -120,7 +125,11 @@ export default {
       },
       transitionTimingFunction: {
         'custom-ease': 'cubic-bezier(0.15, 0.83, 0.66, 1)',
-      }
+      },
+      backgroundImage: {
+        'primary-gradient': 'linear-gradient(90deg, #BA68C8 0%, #F06292 100%)',
+        'forest-texture': "url('https://www.transparenttextures.com/patterns/dark-leather.png')",
+      },
     },
   },
   plugins: [require('tailwindcss-animate')],
