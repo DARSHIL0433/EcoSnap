@@ -40,10 +40,10 @@ export function HeroSection() {
   ];
 
   return (
-    <section className="relative min-h-screen w-full overflow-hidden flex items-center pt-12 bg-ecosnap-forest">
+    <section className="relative min-h-screen w-full overflow-hidden flex items-center pt-12 bg-background dark:bg-ecosnap-forest">
       {/* Background Texture & Effects */}
-      <div className="absolute inset-0 pointer-events-none opacity-[0.15] bg-forest-texture z-0" />
-      <div className="absolute inset-0 bg-gradient-to-b from-ecosnap-forest via-transparent to-ecosnap-forest z-0" />
+      <div className="absolute inset-0 pointer-events-none opacity-[0.15] bg-forest-texture z-0 hidden dark:block" />
+      <div className="absolute inset-0 bg-gradient-to-b from-background via-transparent to-background dark:from-ecosnap-forest dark:to-ecosnap-forest z-0" />
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-ecosnap-green/5 rounded-full blur-[120px] pointer-events-none z-0" />
 
       <div className="container relative z-10 mx-auto px-4 sm:px-6 lg:px-8">
@@ -56,12 +56,12 @@ export function HeroSection() {
             transition={{ duration: 0.8 }}
             className="max-w-2xl"
           >
-            <h1 className="font-headline text-6xl md:text-7xl lg:text-8xl font-normal text-white leading-[1.1] tracking-tight mb-8">
+            <h1 className="font-headline text-6xl md:text-7xl lg:text-8xl font-normal text-foreground leading-[1.1] tracking-tight mb-8">
               Small Snaps.<br />
               <span className="text-ecosnap-green">Global Impact.</span>
             </h1>
             
-            <p className="text-lg md:text-xl text-ecosnap-text-muted leading-relaxed max-w-xl mb-10">
+            <p className="text-lg md:text-xl text-muted-foreground dark:text-ecosnap-text-muted leading-relaxed max-w-xl mb-10">
               Discover the environmental impact of everyday products in seconds. 
               Scan items, get instant eco-scores, compare sustainable alternatives, 
               and make smarter choices for a better planet.
@@ -76,7 +76,7 @@ export function HeroSection() {
               </Link>
               <Link 
                 href="/#how-it-works" 
-                className="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-8 py-4 text-lg font-semibold text-white backdrop-blur-md transition-all hover:bg-white/10"
+                className="group inline-flex items-center gap-2 rounded-full border border-border bg-background dark:bg-white/5 px-8 py-4 text-lg font-semibold text-foreground dark:text-white backdrop-blur-md transition-all hover:bg-muted dark:hover:bg-white/10"
               >
                 How It Works
               </Link>
@@ -85,13 +85,13 @@ export function HeroSection() {
             <div className="flex items-center gap-4">
               <div className="flex -space-x-3">
                 {avatars.map((src, i) => (
-                  <Avatar key={i} className="h-10 w-10 border-2 border-ecosnap-forest shadow-lg">
+                  <Avatar key={i} className="h-10 w-10 border-2 border-background dark:border-ecosnap-forest shadow-lg">
                     <AvatarImage src={src} />
                     <AvatarFallback>U</AvatarFallback>
                   </Avatar>
                 ))}
               </div>
-              <p className="text-sm font-medium text-ecosnap-text-muted">
+              <p className="text-sm font-medium text-muted-foreground dark:text-ecosnap-text-muted">
                 <span className="text-ecosnap-green font-bold">500+</span> Eco Warriors Making a Difference
               </p>
             </div>
@@ -108,7 +108,7 @@ export function HeroSection() {
               variants={floatingAnimation}
               initial="initial"
               animate="animate"
-              className="absolute w-[450px] h-[450px] md:w-[550px] md:h-[550px] rounded-full overflow-hidden ring-1 ring-white/10 shadow-2xl"
+              className="absolute w-[450px] h-[450px] md:w-[550px] md:h-[550px] rounded-full overflow-hidden ring-1 ring-border dark:ring-white/10 shadow-2xl"
             >
               <Image 
                 src="https://lh3.googleusercontent.com/aida-public/AB6AXuA024-gNGjVWtg34iC0xp4txI4mSXUtzXR47VbxmxsgAAUNHM9yAOewhHd7oG6l71ZkEn8HxRnXy-NnNkGynaYpBb-e2er3EvKzANaFTJ7g4fojBLbFGdMzDxx9y9wzcHzVjRGQDzlkMFXOKoqW0nz4f0Yxv_wd96euOz2rfkNxb22N90dUMmZKPPB3HIJHrXpuHnrTsSTdgWtDUCk_CD0mm9qefQn3KibbkhBmIIg9nRG_WcdE3hPtf2MXbWDsXtwkGRkxKeDHUVg"
@@ -126,21 +126,21 @@ export function HeroSection() {
               animate="animate"
               className="absolute top-10 -right-4 md:right-0 z-20"
             >
-              <div className="w-52 p-5 rounded-3xl border border-white/10 bg-white/5 backdrop-blur-xl shadow-2xl">
+              <div className="w-52 p-5 rounded-3xl border border-border dark:border-white/10 bg-card/80 dark:bg-white/5 backdrop-blur-xl shadow-2xl">
                 <div className="flex items-center gap-2 mb-2">
                   <div className="p-1.5 rounded-lg bg-ecosnap-green/20 text-ecosnap-green">
                     <Leaf className="h-5 w-5" />
                   </div>
-                  <span className="font-bold text-white">Eco Score</span>
+                  <span className="font-bold text-foreground dark:text-white">Eco Score</span>
                 </div>
                 <div className="mb-2 flex items-center gap-2">
-                  <span className="text-xl font-bold text-white">Green</span>
+                  <span className="text-xl font-bold text-foreground dark:text-white">Green</span>
                   <span className="text-ecosnap-green text-lg">🌿</span>
                 </div>
-                <div className="text-[10px] uppercase tracking-wider text-ecosnap-text-muted mb-2 font-bold">Carbon Impact</div>
+                <div className="text-[10px] uppercase tracking-wider text-muted-foreground dark:text-ecosnap-text-muted mb-2 font-bold">Carbon Impact</div>
                 <div className="flex gap-1">
                   {[1, 2, 3].map(i => <div key={i} className="w-3 h-3 rounded-full bg-ecosnap-green shadow-[0_0_8px_rgba(76,175,80,0.5)]" />)}
-                  {[4, 5].map(i => <div key={i} className="w-3 h-3 rounded-full bg-white/20" />)}
+                  {[4, 5].map(i => <div key={i} className="w-3 h-3 rounded-full bg-muted dark:bg-white/20" />)}
                 </div>
               </div>
             </motion.div>
@@ -152,13 +152,13 @@ export function HeroSection() {
               animate="animate"
               className="absolute bottom-20 -left-10 z-20"
             >
-              <div className="px-6 py-4 rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl shadow-2xl flex items-center gap-4">
+              <div className="px-6 py-4 rounded-2xl border border-border dark:border-white/10 bg-card/80 dark:bg-white/5 backdrop-blur-xl shadow-2xl flex items-center gap-4">
                 <div className="p-2.5 rounded-xl bg-ecosnap-pink/20 text-ecosnap-pink">
                   <Sparkles className="h-5 w-5" />
                 </div>
                 <div>
-                  <div className="font-bold text-sm text-white">AI Suggestion Ready</div>
-                  <div className="text-xs text-ecosnap-text-muted">Analyzing product sustainability...</div>
+                  <div className="font-bold text-sm text-foreground dark:text-white">AI Suggestion Ready</div>
+                  <div className="text-xs text-muted-foreground dark:text-ecosnap-text-muted">Analyzing product sustainability...</div>
                 </div>
               </div>
             </motion.div>
@@ -170,25 +170,25 @@ export function HeroSection() {
               animate="animate"
               className="absolute -bottom-4 right-4 md:right-10 z-20"
             >
-              <div className="w-72 md:w-80 p-6 rounded-[32px] border border-white/10 bg-white/5 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
+              <div className="w-72 md:w-80 p-6 rounded-[32px] border border-border dark:border-white/10 bg-card/90 dark:bg-white/5 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.1)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
                 <div className="flex items-center gap-3 mb-4">
-                  <Avatar className="h-10 w-10 border-2 border-white/10 shadow-sm bg-pink-900/30">
+                  <Avatar className="h-10 w-10 border-2 border-border dark:border-white/10 shadow-sm bg-pink-900/30">
                     <AvatarImage src="https://lh3.googleusercontent.com/aida-public/AB6AXuBhuqFNAol96mYMzShp31nADARys6tJVylsHYhRyuqFv1_t7ERkgsey4GV2W-zTQV0VYLDftCK8WdR_2MQWusM9Cc0rkSKTa_Iilbvxp_RRHM8XpEMKz_DkMYJr60HwWu4EZ2TtTxrP1zqExVWGQrTRIFhKFaqruYNtoa6Z4VqxKYDCMaKZC88Dn54wjmNTKvp51Bxklx4UPb3FXeHqExphl_ZJ0Y80ghQipOHM9TF9RxyI-bOtgkv1zc1BL4He8ctBj3dhrGz18D8" />
                     <AvatarFallback>U</AvatarFallback>
                   </Avatar>
-                  <p className="text-sm font-medium text-white/90 leading-tight">User: Is this product eco-friendly?</p>
+                  <p className="text-sm font-medium text-foreground dark:text-white/90 leading-tight">User: Is this product eco-friendly?</p>
                 </div>
                 <div className="flex gap-3">
                   <Sparkles className="h-[18px] w-[18px] text-ecosnap-purple shrink-0 mt-1" />
-                  <p className="text-sm text-ecosnap-text-muted">
-                    <span className="font-bold text-white">Ecosnap AI:</span> Checking carbon footprint & packaging impact...
+                  <p className="text-sm text-muted-foreground dark:text-ecosnap-text-muted">
+                    <span className="font-bold text-foreground dark:text-white">Ecosnap AI:</span> Checking carbon footprint & packaging impact...
                   </p>
                 </div>
               </div>
             </motion.div>
 
             {/* Decorative Icon Accent */}
-            <div className="absolute top-1/4 left-1/4 p-2.5 rounded-xl bg-white/5 backdrop-blur-xl border border-white/10 text-ecosnap-pink shadow-lg z-20">
+            <div className="absolute top-1/4 left-1/4 p-2.5 rounded-xl bg-card/80 dark:bg-white/5 backdrop-blur-xl border border-border dark:border-white/10 text-ecosnap-pink shadow-lg z-20">
               <Sparkles className="h-6 w-6" />
             </div>
 
