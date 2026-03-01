@@ -56,9 +56,9 @@ export function HeroSection() {
             transition={{ duration: 0.8 }}
             className="max-w-2xl"
           >
-            <h1 className="font-headline text-6xl md:text-7xl lg:text-8xl font-black text-white leading-[1.1] tracking-tight mb-8">
-              Scan Smart.<br />
-              <span className="text-ecosnap-green">Live Green.</span>
+            <h1 className="font-headline text-6xl md:text-7xl lg:text-8xl font-normal text-white leading-[1.1] tracking-tight mb-8">
+              Small Snaps.<br />
+              <span className="text-ecosnap-green">Global Impact.</span>
             </h1>
             
             <p className="text-lg md:text-xl text-ecosnap-text-muted leading-relaxed max-w-xl mb-10">

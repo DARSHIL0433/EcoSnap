@@ -11,7 +11,7 @@ const inter = Inter({
 
 const headlineFont = Playfair_Display({
   subsets: ['latin'],
-  weight: ['700', '900'],
+  weight: ['400', '700', '900'],
   variable: '--font-headline',
 });
 
