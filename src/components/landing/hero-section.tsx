@@ -40,7 +40,7 @@ export function HeroSection() {
   ];
 
   return (
-    <section className="relative min-h-screen w-full overflow-hidden flex items-center pt-20 bg-ecosnap-forest">
+    <section className="relative min-h-screen w-full overflow-hidden flex items-center pt-12 bg-ecosnap-forest">
       {/* Background Texture & Effects */}
       <div className="absolute inset-0 pointer-events-none opacity-[0.15] bg-forest-texture z-0" />
       <div className="absolute inset-0 bg-gradient-to-b from-ecosnap-forest via-transparent to-ecosnap-forest z-0" />
@@ -168,7 +168,7 @@ export function HeroSection() {
               variants={floatingAnimationDelayed}
               initial="initial"
               animate="animate"
-              className="absolute -bottom-10 right-4 md:right-10 z-20"
+              className="absolute -bottom-4 right-4 md:right-10 z-20"
             >
               <div className="w-72 md:w-80 p-6 rounded-[32px] border border-white/10 bg-white/5 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
                 <div className="flex items-center gap-3 mb-4">
