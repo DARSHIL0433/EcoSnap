@@ -32,9 +32,9 @@
     },
     {
       "id": "hero-background",
-      "description": "A beautiful mountain landscape for the hero section background.",
-      "imageUrl": "https://images.unsplash.com/photo-1695112577118-d44f734ce6fb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxNXx8bGFuZHNjYXBlJTIwbmF0dXJlJTIwaW1hZ2V8ZW58MHx8fHwxNzcxMzI3MDY2fDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "mountain valley"
+      "description": "A beautiful landscape of hills for the hero section background.",
+      "imageUrl": "https://images.unsplash.com/photo-1720787138704-3bc5ea25fea4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxOXx8aGlsbHMlMjBpbWFnZXxlbnwwfHx8fDE3NzE0MzkzOTN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "hills image"
     }
   ]
 }
